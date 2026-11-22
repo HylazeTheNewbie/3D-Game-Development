@@ -50,7 +50,7 @@ public class MenuManager : MonoBehaviour
         ApplyVolume("SFXVolume", sfx);
 
         // Main buttons
-        //startButton.onClick.AddListener(StartGame);
+        startButton.onClick.AddListener(StartGame);
         settingsButton.onClick.AddListener(() => ShowPanel(settingsPanel));
         exitButton.onClick.AddListener(ExitGame);
 
@@ -93,10 +93,10 @@ public class MenuManager : MonoBehaviour
         mixer.SetFloat(parameter, Mathf.Log10(Mathf.Max(value, 0.0001f)) * 20f);
     }
 
-    /*void StartGame()
+    void StartGame()
     {
         SceneManager.LoadScene(gameSceneName);
-    }*/
+    }
 
     void ExitGame()
     {
