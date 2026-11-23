@@ -1,22 +1,14 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-[RequireComponent(typeof(CharacterController))]
 public class PlayerController : MonoBehaviour
 {
-    public float walkSpeed = 2f;
-    public float runSpeed = 5f;
-    public float gravity = -20f;
-
-    CharacterController cc;
     Animator anim;
     InputAction moveAction;
     InputAction sprintAction;
-    float verticalVelocity;
 
     void Awake()
     {
-        cc = GetComponent<CharacterController>();
         anim = GetComponentInChildren<Animator>();
         moveAction = InputSystem.actions.FindAction("Player/Move");
         sprintAction = InputSystem.actions.FindAction("Player/Sprint");
@@ -24,23 +16,39 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
-        Vector2 input = moveAction.ReadValue<Vector2>();
-        bool walking = input.sqrMagnitude > 0.01f;
-        bool running = walking && sprintAction.IsPressed();
+        bool isMoving = moveAction.IsPressed();
+        bool isSprinting = sprintAction.IsPressed();
 
-        // Horizontal movement
-        Vector3 dir = transform.right * input.x + transform.forward * input.y;
-        float speed = running ? runSpeed : walkSpeed;
-        Vector3 horizontal = walking ? dir.normalized * speed : Vector3.zero;
+        // 0 = standing, 1 = walking, 2 = running
+        int state = 0;
+        if (isMoving && isSprinting)
+        {
+            state = 2;
+        }
+        else if (isMoving)
+        {
+            state = 1;
+        }
 
-        // Gravity
-        if (cc.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
-        verticalVelocity += gravity * Time.deltaTime;
+        switch (state)
+        {
+            case 0:
+                anim.SetBool("standing", true);
+                anim.SetBool("walking", false);
+                anim.SetBool("running", false);
+                break;
 
-        cc.Move((horizontal + Vector3.up * verticalVelocity) * Time.deltaTime);
+            case 1:
+                anim.SetBool("standing", false);
+                anim.SetBool("walking", true);
+                anim.SetBool("running", false);
+                break;
 
-        // Animation
-        anim.SetBool("walking", walking);
-        anim.SetBool("running", running);
+            case 2:
+                anim.SetBool("standing", false);
+                anim.SetBool("walking", false);
+                anim.SetBool("running", true);
+                break;
+        }
     }
 }
