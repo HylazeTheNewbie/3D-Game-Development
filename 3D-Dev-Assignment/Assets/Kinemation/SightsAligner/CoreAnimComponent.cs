@@ -107,17 +107,14 @@ namespace Kinemation.SightsAligner
             masterTransform.position = Vector3.Lerp(baseLoc, masterTransform.position, _smoothAim);
             masterTransform.rotation = Quaternion.Slerp(baseRot, masterTransform.rotation, _smoothAim);
         }
-        
+
         private void ApplyAiming(Vector3 loc, Quaternion rot)
         {
             Vector3 offset = -loc;
 
-            //1. Set master IK to the target
-            //2. Then rotate
-            //3. Finally applied local offset
             masterDynamic.obj.transform.position = aimTarget.position;
-            masterDynamic.obj.transform.rotation = rootBone.rotation * rot; 
-            AnimToolkitLib.MoveInBoneSpace(masterDynamic.obj.transform,masterDynamic.obj.transform, -offset);
+            masterDynamic.obj.transform.rotation = aimTarget.rotation * rot;
+            AnimToolkitLib.MoveInBoneSpace(masterDynamic.obj.transform, masterDynamic.obj.transform, -offset);
         }
 
         private void ApplyIK()

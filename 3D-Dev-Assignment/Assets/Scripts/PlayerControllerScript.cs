@@ -1,54 +1,218 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Kinemation.SightsAligner;
 
+[RequireComponent(typeof(CharacterController))]
 public class PlayerController : MonoBehaviour
 {
-    Animator anim;
-    InputAction moveAction;
-    InputAction sprintAction;
+    public float walkSpeed = 4f;
+    public float sprintSpeed = 7f;
+    public float mouseSensitivity = 0.15f;
+    public Transform cameraTransform;
+    public Transform spineBone;
 
+    Animator anim;
+    CharacterController controller;
+    CoreAnimComponent coreAnim;
+
+    InputAction moveAction;
+    InputAction lookAction;
+    InputAction sprintAction;
+    InputAction fireAction;
+    InputAction aimAction;
+
+    float runSpeed = 1f;
+    float xRotation = 0f;
+
+   
     void Awake()
     {
         anim = GetComponentInChildren<Animator>();
+        controller = GetComponent<CharacterController>();
+        coreAnim = GetComponent<CoreAnimComponent>();
+
+        if (cameraTransform == null && Camera.main != null)
+        {
+            cameraTransform = Camera.main.transform;
+        }
+
         moveAction = InputSystem.actions.FindAction("Player/Move");
+        lookAction = InputSystem.actions.FindAction("Player/Look");
         sprintAction = InputSystem.actions.FindAction("Player/Sprint");
+        fireAction = InputSystem.actions.FindAction("Player/Attack");
+        aimAction = new InputAction("Aim", InputActionType.Button, "<Mouse>/rightButton");
+    }
+
+    void Start()
+    {
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+
+        if (coreAnim != null)
+        {
+            coreAnim.Init(coreAnim.aimData, coreAnim.aimData.aimPoint);
+        }
+    }
+
+    void OnEnable()
+    {
+        if (moveAction != null) moveAction.Enable();
+        if (lookAction != null) lookAction.Enable();
+
+        if (aimAction != null)
+        {
+            aimAction.Enable();
+            aimAction.performed += OnAim;
+            aimAction.canceled += OnAim;
+        }
+
+        if (sprintAction != null)
+        {
+            sprintAction.Enable();
+            sprintAction.performed += OnSprint;
+            sprintAction.canceled += OnSprint;
+        }
+
+        if (fireAction != null)
+        {
+            fireAction.Enable();
+            fireAction.performed += OnFirePerformed;
+            fireAction.canceled += OnFireCanceled;
+        }
+    }
+
+    void OnDisable()
+    {
+        if (moveAction != null) moveAction.Disable();
+        if (lookAction != null) lookAction.Disable();
+
+        if (aimAction != null)
+        {
+            aimAction.performed -= OnAim;
+            aimAction.canceled -= OnAim;
+            aimAction.Disable();
+        }
+
+        if (sprintAction != null)
+        {
+            sprintAction.performed -= OnSprint;
+            sprintAction.canceled -= OnSprint;
+            sprintAction.Disable();
+        }
+
+        if (fireAction != null)
+        {
+            fireAction.performed -= OnFirePerformed;
+            fireAction.canceled -= OnFireCanceled;
+            fireAction.Disable();
+        }
     }
 
     void Update()
     {
-        bool isMoving = moveAction.IsPressed();
-        bool isSprinting = sprintAction.IsPressed();
+        HandleLook();
+        HandleMovement();
+    }
 
-        // 0 = standing, 1 = walking, 2 = running
-        int state = 0;
-        if (isMoving && isSprinting)
+    void LateUpdate()
+    {
+        if (spineBone != null)
         {
-            state = 2;
+            spineBone.Rotate(Vector3.right, xRotation, Space.Self);
         }
-        else if (isMoving)
+    }
+
+    void HandleLook()
+    {
+        if (lookAction == null) return;
+
+        Vector2 lookInput = lookAction.ReadValue<Vector2>();
+        float mouseX = lookInput.x * mouseSensitivity;
+        float mouseY = lookInput.y * mouseSensitivity;
+
+        transform.Rotate(Vector3.up * mouseX);
+
+        if (cameraTransform != null)
         {
-            state = 1;
+            xRotation -= mouseY;
+            xRotation = Mathf.Clamp(xRotation, -85f, 85f);
+            cameraTransform.localRotation = Quaternion.Euler(xRotation, 0f, 0f);
+        }
+    }
+
+    void HandleMovement()
+    {
+        if (moveAction == null) return;
+
+        Vector2 moveInput = moveAction.ReadValue<Vector2>();
+
+        if (anim != null)
+        {
+            anim.SetFloat("moveX", moveInput.x * runSpeed, 0.1f, Time.deltaTime);
+            anim.SetFloat("moveY", moveInput.y * runSpeed, 0.1f, Time.deltaTime);
         }
 
-        switch (state)
+        if (controller != null)
         {
-            case 0:
-                anim.SetBool("standing", true);
-                anim.SetBool("walking", false);
-                anim.SetBool("running", false);
-                break;
+            Vector3 moveDir = transform.right * moveInput.x + transform.forward * moveInput.y;
+            if (moveDir.sqrMagnitude > 1f)
+            {
+                moveDir.Normalize();
+            }
 
-            case 1:
-                anim.SetBool("standing", false);
-                anim.SetBool("walking", true);
-                anim.SetBool("running", false);
-                break;
+            float currentSpeed;
+            if (runSpeed > 1f)
+            {
+                currentSpeed = sprintSpeed;
+            }
+            else
+            {
+                currentSpeed = walkSpeed;
+            }
 
-            case 2:
-                anim.SetBool("standing", false);
-                anim.SetBool("walking", false);
-                anim.SetBool("running", true);
-                break;
+            controller.SimpleMove(moveDir * currentSpeed);
+        }
+    }
+
+    void OnSprint(InputAction.CallbackContext context)
+    {
+        if (context.performed)
+        {
+            runSpeed = 2f;
+        }
+        else
+        {
+            runSpeed = 1f;
+        }
+    }
+
+    void OnAim(InputAction.CallbackContext context)
+    {
+        if (coreAnim == null) return;
+
+        if (context.performed)
+        {
+            coreAnim.aiming = true;
+        }
+        else
+        {
+            coreAnim.aiming = false;
+        }
+    }
+
+    void OnFirePerformed(InputAction.CallbackContext context)
+    {
+        if (anim != null)
+        {
+            anim.SetBool("Fire", true);
+        }
+    }
+
+    void OnFireCanceled(InputAction.CallbackContext context)
+    {
+        if (anim != null)
+        {
+            anim.SetBool("Fire", false);
         }
     }
 }
