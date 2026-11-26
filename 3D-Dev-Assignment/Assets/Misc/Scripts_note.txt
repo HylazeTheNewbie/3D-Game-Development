@@ -1,0 +1,2 @@
+Note : 
+Kill enemy -> drop resource (DNA) -> lvl up -> config skill tree / active abilities
