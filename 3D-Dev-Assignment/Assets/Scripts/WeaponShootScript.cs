@@ -1,23 +1,18 @@
 using SwitchbackGames.BulletTracers;
 using System;
-using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Pool;
-using Kinemation.SightsAligner;
 
-[RequireComponent(typeof(AudioSource))]
-public class WeaponShoot : MonoBehaviour
+public class WeaponShootScript : MonoBehaviour
 {
     public Camera playerCamera;
     public Transform muzzlePoint;
-    public Transform weaponTransform;
-    public float maxRange = 1000f;
-    public float fireRate = 0.1f;
 
-    public int magazineSize = 30;
-    public float reloadDuration = 1.8f;
-    public AudioClip reloadSound;
+    public float maxRange = 1000f;
+    public float fireRate = 0.12f;
+    public float hipfireSpread = 0.05f;
+    public LayerMask hitLayers = ~0;
 
     public VisualTracer tracerPrefab;
     public SmokeTrail smokeTrailPrefab;
@@ -30,37 +25,31 @@ public class WeaponShoot : MonoBehaviour
 
     public AudioClip shootSound;
     [Range(0f, 1f)]
-    public float shootVolume = 0.8f;
+    public float shootVolume = 0.7f;
 
-    Animator anim;
-    CoreAnimComponent coreAnim;
-    AudioSource audioSource;
+    AudioSource[] audioSources;
+    int audioIndex;
     InputAction fireAction;
-    InputAction reloadAction;
     ObjectPool<VisualTracer> tracerPool;
     Action<VisualTracer> releaseTracerAction;
 
-    int currentAmmo;
-    bool isFiring;
-    bool isReloading;
     float nextFireTime;
 
     void Awake()
     {
-        anim = GetComponentInChildren<Animator>();
-        coreAnim = GetComponent<CoreAnimComponent>();
-        audioSource = GetComponent<AudioSource>();
-        audioSource.playOnAwake = false;
-
-        currentAmmo = magazineSize;
-
-        if (playerCamera == null)
+        audioSources = new AudioSource[5];
+        for (int i = 0; i < audioSources.Length; i++)
         {
-            playerCamera = Camera.main;
+            AudioSource source = gameObject.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.spatialBlend = 0f;
+            audioSources[i] = source;
         }
 
+        if (playerCamera == null)
+            playerCamera = Camera.main;
+
         fireAction = InputSystem.actions.FindAction("Player/Attack");
-        reloadAction = new InputAction("Reload", InputActionType.Button, "<Keyboard>/r");
 
         if (tracerPrefab != null)
         {
@@ -73,35 +62,16 @@ public class WeaponShoot : MonoBehaviour
                 defaultCapacity: 20,
                 maxSize: 100
             );
-            releaseTracerAction = t =>
-            {
-                if (t != null && tracerPool != null)
-                {
-                    tracerPool.Release(t);
-                }
-            };
+            releaseTracerAction = t => { if (t != null && tracerPool != null) tracerPool.Release(t); };
         }
     }
-    void OnDestroy()
-    {
-            if (tracerPool != null)
-            {
-                tracerPool.Clear();
-            }
-    }
+
     void OnEnable()
     {
         if (fireAction != null)
         {
             fireAction.Enable();
-            fireAction.performed += OnFirePerformed;
-            fireAction.canceled += OnFireCanceled;
-        }
-
-        if (reloadAction != null)
-        {
-            reloadAction.Enable();
-            reloadAction.performed += OnReloadPerformed;
+            fireAction.started += OnFireStarted;
         }
     }
 
@@ -109,129 +79,63 @@ public class WeaponShoot : MonoBehaviour
     {
         if (fireAction != null)
         {
-            fireAction.performed -= OnFirePerformed;
-            fireAction.canceled -= OnFireCanceled;
+            fireAction.started -= OnFireStarted;
             fireAction.Disable();
         }
+    }
 
-        if (reloadAction != null)
-        {
-            reloadAction.performed -= OnReloadPerformed;
-            reloadAction.Disable();
-        }
+    void OnDestroy()
+    {
+        tracerPool?.Clear();
     }
 
     void Update()
     {
-        if (isReloading) return;
-
-        if (isFiring && Time.time >= nextFireTime)
+        if (fireAction != null && fireAction.IsPressed() && Time.time >= nextFireTime)
         {
-            if (currentAmmo > 0)
-            {
-                nextFireTime = Time.time + fireRate;
-                Shoot();
-            }
-            else
-            {
-                StartCoroutine(ReloadRoutine());
-            }
+            nextFireTime = Time.time + fireRate;
+            Shoot();
         }
     }
 
-    void OnFirePerformed(InputAction.CallbackContext context)
+    void OnFireStarted(InputAction.CallbackContext context)
     {
-        isFiring = true;
-    }
-
-    void OnFireCanceled(InputAction.CallbackContext context)
-    {
-        isFiring = false;
-    }
-
-    void OnReloadPerformed(InputAction.CallbackContext context)
-    {
-        if (!isReloading && currentAmmo < magazineSize)
+        if (Time.time >= nextFireTime)
         {
-            StartCoroutine(ReloadRoutine());
+            nextFireTime = Time.time + fireRate;
+            Shoot();
         }
-    }
-
-    IEnumerator ReloadRoutine()
-    {
-        isReloading = true;
-        isFiring = false;
-
-        if (anim != null)
-        {
-            anim.SetBool("Fire", false);
-        }
-
-        if (reloadSound != null && audioSource != null)
-        {
-            audioSource.pitch = 1f;
-            audioSource.PlayOneShot(reloadSound, shootVolume);
-        }
-
-        if (coreAnim != null)
-        {
-            coreAnim.aiming = false;
-        }
-
-        Quaternion originalRot = Quaternion.identity;
-        Vector3 originalPos = Vector3.zero;
-
-        if (weaponTransform != null)
-        {
-            originalRot = weaponTransform.localRotation;
-            originalPos = weaponTransform.localPosition;
-            weaponTransform.localRotation = originalRot * Quaternion.Euler(25f, 0f, -35f);
-            weaponTransform.localPosition = originalPos + new Vector3(0f, -0.08f, 0f);
-        }
-
-        yield return new WaitForSeconds(reloadDuration);
-
-        if (weaponTransform != null)
-        {
-            weaponTransform.localRotation = originalRot;
-            weaponTransform.localPosition = originalPos;
-        }
-
-        currentAmmo = magazineSize;
-        isReloading = false;
     }
 
     void Shoot()
     {
         if (playerCamera == null || muzzlePoint == null) return;
 
-        currentAmmo--;
+        PlayShootSound();
+        PlayMuzzleParticle(muzzleFlash);
+        PlayMuzzleParticle(muzzleSparks);
+        PlayMuzzleParticle(muzzleSmoke);
 
-        if (shootSound != null && audioSource != null)
-        {
-            audioSource.pitch = UnityEngine.Random.Range(0.95f, 1.05f);
-            audioSource.PlayOneShot(shootSound, shootVolume);
-        }
+        Vector3 rayOrigin = playerCamera.transform.position;
+        Vector3 rayDirection = playerCamera.transform.forward;
 
-        if (muzzleFlash != null) muzzleFlash.Play(true);
-        if (muzzleSparks != null) muzzleSparks.Play(true);
-        if (muzzleSmoke != null) muzzleSmoke.Play(true);
+        rayDirection += new Vector3(
+            UnityEngine.Random.Range(-hipfireSpread, hipfireSpread),
+            UnityEngine.Random.Range(-hipfireSpread, hipfireSpread),
+            UnityEngine.Random.Range(-hipfireSpread, hipfireSpread)
+        );
+        rayDirection.Normalize();
 
-        Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
         Vector3 targetPoint;
 
-        if (Physics.Raycast(ray, out RaycastHit hit, maxRange))
+        if (Physics.Raycast(rayOrigin, rayDirection, out RaycastHit hit, maxRange, hitLayers))
         {
             targetPoint = hit.point;
-
-            if (impactPrefab != null)
-            {
-                Instantiate(impactPrefab, hit.point + hit.normal * 0.01f, Quaternion.LookRotation(hit.normal));
-            }
+            OnHit(hit);
         }
         else
         {
-            targetPoint = ray.origin + ray.direction * maxRange;
+            targetPoint = rayOrigin + rayDirection * maxRange;
         }
 
         if (tracerPool != null)
@@ -245,6 +149,45 @@ public class WeaponShoot : MonoBehaviour
         {
             SmokeTrail smoke = Instantiate(smokeTrailPrefab, muzzlePoint.position, Quaternion.identity);
             smoke.Initialize(muzzlePoint, targetPoint, smokeSpeed);
+        }
+    }
+
+    void OnHit(RaycastHit hit)
+    {
+        if (impactPrefab != null)
+        {
+            Instantiate(impactPrefab, hit.point + hit.normal * 0.01f, Quaternion.LookRotation(hit.normal));
+        }
+
+        EnemyScript enemy = hit.collider.GetComponentInParent<EnemyScript>();
+        if (enemy != null)
+        {
+            bool isHeadshot = (hit.collider == enemy.headCollider);
+            enemy.OnHit(hit.collider);
+        }
+        
+    }
+
+    void PlayShootSound()
+    {
+        if (shootSound == null || audioSources == null) return;
+
+        AudioSource current = audioSources[audioIndex];
+        current.Stop();
+        current.clip = shootSound;
+        current.volume = shootVolume;
+        current.pitch = 1f;
+        current.Play();
+
+        audioIndex = (audioIndex + 1) % audioSources.Length;
+    }
+
+    void PlayMuzzleParticle(ParticleSystem ps)
+    {
+        if (ps != null)
+        {
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            ps.Play(true);
         }
     }
 }
