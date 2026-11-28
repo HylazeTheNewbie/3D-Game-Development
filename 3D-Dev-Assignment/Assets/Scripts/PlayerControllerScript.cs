@@ -7,6 +7,7 @@ public class PlayerController : MonoBehaviour
 {
     public float walkSpeed = 4f;
     public float sprintSpeed = 7f;
+    public float jumpSpeed = 8f;
     public float mouseSensitivity = 0.15f;
     public Transform cameraTransform;
     public Transform spineBone;
@@ -18,13 +19,14 @@ public class PlayerController : MonoBehaviour
     InputAction moveAction;
     InputAction lookAction;
     InputAction sprintAction;
+    InputAction jumpAction;
     InputAction fireAction;
     InputAction aimAction;
 
     float runSpeed = 1f;
     float xRotation = 0f;
+    float currentJump = 0f;
 
-   
     void Awake()
     {
         anim = GetComponentInChildren<Animator>();
@@ -39,6 +41,7 @@ public class PlayerController : MonoBehaviour
         moveAction = InputSystem.actions.FindAction("Player/Move");
         lookAction = InputSystem.actions.FindAction("Player/Look");
         sprintAction = InputSystem.actions.FindAction("Player/Sprint");
+        jumpAction = InputSystem.actions.FindAction("Player/Jump");
         fireAction = InputSystem.actions.FindAction("Player/Attack");
         aimAction = new InputAction("Aim", InputActionType.Button, "<Mouse>/rightButton");
     }
@@ -73,6 +76,12 @@ public class PlayerController : MonoBehaviour
             sprintAction.canceled += OnSprint;
         }
 
+        if (jumpAction != null)
+        {
+            jumpAction.Enable();
+            jumpAction.performed += OnJump;
+        }
+
         if (fireAction != null)
         {
             fireAction.Enable();
@@ -98,6 +107,12 @@ public class PlayerController : MonoBehaviour
             sprintAction.performed -= OnSprint;
             sprintAction.canceled -= OnSprint;
             sprintAction.Disable();
+        }
+
+        if (jumpAction != null)
+        {
+            jumpAction.performed -= OnJump;
+            jumpAction.Disable();
         }
 
         if (fireAction != null)
@@ -171,6 +186,25 @@ public class PlayerController : MonoBehaviour
             }
 
             controller.SimpleMove(moveDir * currentSpeed);
+
+            if (currentJump > 0f)
+            {
+                controller.Move(Vector3.up * currentJump * Time.deltaTime);
+                currentJump = Mathf.MoveTowards(currentJump, 0f, jumpSpeed * 3f * Time.deltaTime);
+            }
+        }
+    }
+
+    void OnJump(InputAction.CallbackContext context)
+    {
+        if (controller != null && controller.isGrounded)
+        {
+            currentJump = jumpSpeed;
+
+            if (anim != null)
+            {
+                anim.SetTrigger("Jump");
+            }
         }
     }
 
