@@ -9,8 +9,14 @@ EditorBuildSettings:
     path: Assets/Scenes/MainMenu.unity
     guid: 066e4fd784f610c488a2356c55361671
   - enabled: 1
+    path: Assets/Scenes/TutorialScene.unity
+    guid: 2815380ad9968d047b098f3bc63d25e2
+  - enabled: 1
     path: Assets/Scenes/GameScene.unity
     guid: d2e73b43c5ff76c4f9a6f9449fff40ab
+  - enabled: 1
+    path: Assets/Scenes/BossScene.unity
+    guid: fc5067439d25cf94b94ac0479a7380c2
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
