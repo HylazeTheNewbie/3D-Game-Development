@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 4fac23f352d90c44cbcb9c2e86a57603
+guid: 03f9e0d7c59a63a46b1c0e781f5cec5a
 DefaultImporter:
   externalObjects: {}
   userData: 
@@ -9,6 +9,6 @@ AssetOrigin:
   serializedVersion: 1
   productId: 421028
   packageName: Bullet Tracers & Smoke Trails VFX
-  packageVersion: 1.0
+  packageVersion: 1.0.1
   assetPath: Assets/SwitchbackGames/BulletTracers/Documentation/Bullet Tracers Documentation.pdf
-  uploadId: 1057122
+  uploadId: 1062010

@@ -15,6 +15,7 @@ namespace SwitchbackGames.BulletTracers
     // package, whichever the project is set to, so no setup is needed.
     public class HitscanShooter : MonoBehaviour
     {
+        public MuzzleFlashLight muzzleLight;
         [Header("References")]
         [Tooltip("The Main Camera that is used in your scene.")]
         [SerializeField] private Camera playerCamera;
@@ -114,6 +115,7 @@ namespace SwitchbackGames.BulletTracers
             // Muzzle effects play straight away on each shot. These sit on the
             // weapon, so leave them parented to the muzzle in the scene
             if (muzzleFlash != null && muzzleFlashEnabled) muzzleFlash.Play();
+            if (muzzleLight != null) muzzleLight.Flash();
             if (sparks != null && sparksEnabled) sparks.Play();
             if (muzzleSmoke != null && muzzleSmokeEnabled) muzzleSmoke.Play();
 
