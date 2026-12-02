@@ -1601,6 +1601,7 @@ GameObject:
   - component: {fileID: 407143133587993595}
   - component: {fileID: 840399612812828248}
   - component: {fileID: 4442652515885959244}
+  - component: {fileID: 3772297491029132818}
   m_Layer: 0
   m_Name: Bacteria
   m_TagString: Enemy
@@ -1665,8 +1666,8 @@ MonoBehaviour:
   headCollider: {fileID: 840399612812828248}
   bodyCollider: {fileID: 4442652515885959244}
   maxHealth: 100
-  moveSpeed: 3
-  chaseRange: 25
+  moveSpeed: 10
+  chaseRange: 300
   attackRange: 2.2
   attackDamage: 15
   attackCooldown: 3
@@ -1708,12 +1709,34 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
   m_Size: {x: 2, y: 6.3, z: 2}
   m_Center: {x: 0, y: 3, z: 0.5}
+--- !u!64 &3772297491029132818
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8379173101542777425}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 0}
 --- !u!1 &8568039616626701941
 GameObject:
   m_ObjectHideFlags: 0
