@@ -3,6 +3,7 @@ using UnityEngine;
 
 public class Level1Script : MonoBehaviour
 {
+    public static bool levelStarted = false;
     public static bool talkedToStarterNpc = false;
     public static bool talkedToHelpNpc = false;
     public static bool rescuedAllRedCells = false;
@@ -11,6 +12,7 @@ public class Level1Script : MonoBehaviour
     public static bool openedFinalGate = false;
 
     [Header("Debug Test Toggles")]
+    public bool debugLevelStarted = true;
     public bool debugTalkedToStarterNpc;
     public bool debugTalkedToHelpNpc;
     public bool debugRescuedAllRedCells;
@@ -18,24 +20,39 @@ public class Level1Script : MonoBehaviour
     public bool debugHasGateKey;
     public bool debugOpenedFinalGate;
 
-    [Header("Quest 1 - Rescue & Return")]
+    [Header("Quest 1 - NPCs, Rescue & Return")]
+    public GameObject starterNpcObject;
+    public GameObject returnReportNpcObject;
+    public List<GameObject> starterWalls = new List<GameObject>();
     public List<GameObject> quest1ExitWalls = new List<GameObject>();
     public List<GameObject> redBloodCells = new List<GameObject>();
 
-    [Header("Quest 2 - Key & Final Gate")]
+    [Header("Quest 2 - Key, Gate & Portal")]
     public GameObject gateKeyObject;
     public Transform keySpawnPoint;
     public GameObject finalGateInstance;
     public string gateOpenTriggerName = "Open";
-    public List<GameObject> level2ExitWalls = new List<GameObject>();
+    public string gateCloseTriggerName = "Close";
     public GameObject level2PortalTrigger;
 
-    bool rescueClearedHandled;
-    bool quest2StartedHandled;
-    bool gateOpenedHandled;
+    bool lastDebugLevelStarted;
+    bool lastDebugStarter;
+    bool lastDebugHelp;
+    bool lastDebugRescued;
+    bool lastDebugFinishQ1;
+    bool lastDebugHasKey;
+    bool lastDebugOpenedGate;
+
+    bool appliedLevelStartedState;
+    bool appliedStarterState;
+    bool appliedRescuedState;
+    bool appliedFinishQ1State;
+    bool appliedHasKeyState;
+    bool appliedOpenedGateState;
 
     void Awake()
     {
+        levelStarted = debugLevelStarted;
         talkedToStarterNpc = false;
         talkedToHelpNpc = false;
         rescuedAllRedCells = false;
@@ -50,15 +67,35 @@ public class Level1Script : MonoBehaviour
         debugHasGateKey = false;
         debugOpenedFinalGate = false;
 
-        rescueClearedHandled = false;
-        quest2StartedHandled = false;
-        gateOpenedHandled = false;
+        lastDebugLevelStarted = debugLevelStarted;
+        lastDebugStarter = false;
+        lastDebugHelp = false;
+        lastDebugRescued = false;
+        lastDebugFinishQ1 = false;
+        lastDebugHasKey = false;
+        lastDebugOpenedGate = false;
+
+        appliedLevelStartedState = !debugLevelStarted;
+        appliedStarterState = false;
+        appliedRescuedState = false;
+        appliedFinishQ1State = false;
+        appliedHasKeyState = false;
+        appliedOpenedGateState = false;
     }
 
     void Start()
     {
+        InitializeSceneState();
+    }
+
+    void InitializeSceneState()
+    {
+        if (starterNpcObject != null) starterNpcObject.SetActive(true);
+        if (returnReportNpcObject != null) returnReportNpcObject.SetActive(false);
+
+        SetObjectsActive(starterWalls, true);
         SetObjectsActive(quest1ExitWalls, true);
-        SetObjectsActive(level2ExitWalls, true);
+        SetObjectsActive(redBloodCells, true);
 
         if (level2PortalTrigger != null) level2PortalTrigger.SetActive(false);
 
@@ -75,49 +112,113 @@ public class Level1Script : MonoBehaviour
 
     void Update()
     {
-        SyncDebugToggles();
+        SyncToggle(ref debugLevelStarted, ref lastDebugLevelStarted, ref levelStarted);
 
-        if (!rescuedAllRedCells && redBloodCells.Count > 0 && AreAllRedCellsRescued())
+        if (levelStarted != appliedLevelStartedState)
+        {
+            appliedLevelStartedState = levelStarted;
+            ApplyLevelStartedState(levelStarted);
+        }
+
+        if (!levelStarted) return;
+
+        SyncToggle(ref debugTalkedToStarterNpc, ref lastDebugStarter, ref talkedToStarterNpc);
+        SyncToggle(ref debugTalkedToHelpNpc, ref lastDebugHelp, ref talkedToHelpNpc);
+
+        if (!rescuedAllRedCells && !debugRescuedAllRedCells && redBloodCells.Count > 0 && AreAllRedCellsRescued())
         {
             rescuedAllRedCells = true;
-            debugRescuedAllRedCells = true;
+        }
+        SyncToggle(ref debugRescuedAllRedCells, ref lastDebugRescued, ref rescuedAllRedCells);
+
+        SyncToggle(ref debugFinishQuest1, ref lastDebugFinishQ1, ref finishQuest1);
+        SyncToggle(ref debugHasGateKey, ref lastDebugHasKey, ref hasGateKey);
+        SyncToggle(ref debugOpenedFinalGate, ref lastDebugOpenedGate, ref openedFinalGate);
+
+        if (talkedToStarterNpc != appliedStarterState)
+        {
+            appliedStarterState = talkedToStarterNpc;
+            ApplyStarterTalkedState(talkedToStarterNpc);
         }
 
-        if (rescuedAllRedCells && !rescueClearedHandled)
+        if (rescuedAllRedCells != appliedRescuedState)
         {
-            rescueClearedHandled = true;
+            appliedRescuedState = rescuedAllRedCells;
+            ApplyRescuedState(rescuedAllRedCells);
         }
 
-        if (finishQuest1 && !quest2StartedHandled)
+        if (finishQuest1 != appliedFinishQ1State)
         {
-            OnStartQuest2();
+            appliedFinishQ1State = finishQuest1;
+            ApplyFinishQuest1State(finishQuest1);
         }
 
-        if (openedFinalGate && !gateOpenedHandled)
+        if (hasGateKey != appliedHasKeyState)
         {
-            OnFinalGateOpened();
+            appliedHasKeyState = hasGateKey;
+            ApplyHasKeyState(hasGateKey);
+        }
+
+        if (openedFinalGate != appliedOpenedGateState)
+        {
+            appliedOpenedGateState = openedFinalGate;
+            ApplyOpenedGateState(openedFinalGate);
         }
     }
 
-    void SyncDebugToggles()
+    void SyncToggle(ref bool debugBool, ref bool lastDebugBool, ref bool staticBool)
     {
-        if (debugTalkedToStarterNpc) talkedToStarterNpc = true;
-        else if (talkedToStarterNpc) debugTalkedToStarterNpc = true;
+        if (debugBool != lastDebugBool)
+        {
+            staticBool = debugBool;
+            lastDebugBool = debugBool;
+        }
+        else if (staticBool != debugBool)
+        {
+            debugBool = staticBool;
+            lastDebugBool = staticBool;
+        }
+    }
 
-        if (debugTalkedToHelpNpc) talkedToHelpNpc = true;
-        else if (talkedToHelpNpc) debugTalkedToHelpNpc = true;
+    public void SetLevelStarted()
+    {
+        levelStarted = true;
+    }
 
-        if (debugRescuedAllRedCells) rescuedAllRedCells = true;
-        else if (rescuedAllRedCells) debugRescuedAllRedCells = true;
+    public void SetTalkedToStarterNpc()
+    {
+        if (!levelStarted) return;
+        talkedToStarterNpc = true;
+    }
 
-        if (debugFinishQuest1) finishQuest1 = true;
-        else if (finishQuest1) debugFinishQuest1 = true;
+    public void SetTalkedToHelpNpc()
+    {
+        if (!levelStarted) return;
+        talkedToHelpNpc = true;
+    }
 
-        if (debugHasGateKey) hasGateKey = true;
-        else if (hasGateKey) debugHasGateKey = true;
+    public void SetFinishQuest1()
+    {
+        if (!levelStarted) return;
+        finishQuest1 = true;
+    }
 
-        if (debugOpenedFinalGate) openedFinalGate = true;
-        else if (openedFinalGate) debugOpenedFinalGate = true;
+    public void SetHasGateKey()
+    {
+        if (!levelStarted) return;
+        hasGateKey = true;
+    }
+
+    public void SetOpenedFinalGate()
+    {
+        if (!levelStarted || !hasGateKey) return;
+        openedFinalGate = true;
+    }
+
+    public void SetOpenedFinalGate(bool value)
+    {
+        if (!levelStarted) return;
+        openedFinalGate = value;
     }
 
     bool AreAllRedCellsRescued()
@@ -132,27 +233,86 @@ public class Level1Script : MonoBehaviour
         return true;
     }
 
-    void OnStartQuest2()
+    void ApplyLevelStartedState(bool started)
     {
-        quest2StartedHandled = true;
-        SetObjectsActive(quest1ExitWalls, false);
+        if (!started)
+        {
+            talkedToStarterNpc = false;
+            talkedToHelpNpc = false;
+            rescuedAllRedCells = false;
+            finishQuest1 = false;
+            hasGateKey = false;
+            openedFinalGate = false;
+
+            debugTalkedToStarterNpc = false;
+            debugTalkedToHelpNpc = false;
+            debugRescuedAllRedCells = false;
+            debugFinishQuest1 = false;
+            debugHasGateKey = false;
+            debugOpenedFinalGate = false;
+
+            lastDebugStarter = false;
+            lastDebugHelp = false;
+            lastDebugRescued = false;
+            lastDebugFinishQ1 = false;
+            lastDebugHasKey = false;
+            lastDebugOpenedGate = false;
+
+            appliedStarterState = false;
+            appliedRescuedState = false;
+            appliedFinishQ1State = false;
+            appliedHasKeyState = false;
+            appliedOpenedGateState = false;
+
+            InitializeSceneState();
+        }
     }
 
-    void OnFinalGateOpened()
+    void ApplyStarterTalkedState(bool talked)
     {
-        gateOpenedHandled = true;
+        SetObjectsActive(starterWalls, !talked);
+    }
+
+    void ApplyRescuedState(bool rescued)
+    {
+        SetObjectsActive(redBloodCells, !rescued);
+
+        if (starterNpcObject != null) starterNpcObject.SetActive(!rescued);
+        if (returnReportNpcObject != null) returnReportNpcObject.SetActive(rescued);
+    }
+
+    void ApplyFinishQuest1State(bool finished)
+    {
+        SetObjectsActive(quest1ExitWalls, !finished);
+    }
+
+    void ApplyHasKeyState(bool hasKey)
+    {
+        if (gateKeyObject != null)
+        {
+            gateKeyObject.SetActive(!hasKey);
+        }
+    }
+
+    void ApplyOpenedGateState(bool opened)
+    {
+        if (level2PortalTrigger != null)
+        {
+            level2PortalTrigger.SetActive(opened);
+        }
 
         if (finalGateInstance != null)
         {
             Animator gateAnim = finalGateInstance.GetComponentInChildren<Animator>();
-            if (gateAnim != null && !string.IsNullOrEmpty(gateOpenTriggerName))
+            if (gateAnim != null)
             {
-                gateAnim.SetTrigger(gateOpenTriggerName);
+                string triggerName = opened ? gateOpenTriggerName : gateCloseTriggerName;
+                if (!string.IsNullOrEmpty(triggerName))
+                {
+                    gateAnim.SetTrigger(triggerName);
+                }
             }
         }
-
-        SetObjectsActive(level2ExitWalls, false);
-        if (level2PortalTrigger != null) level2PortalTrigger.SetActive(true);
     }
 
     void SetObjectsActive(List<GameObject> objects, bool active)
