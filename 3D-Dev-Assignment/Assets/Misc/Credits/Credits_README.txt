@@ -1,0 +1,1 @@
+1. Tycho Magnetic Anomaly (Biological Spawner Cell)
