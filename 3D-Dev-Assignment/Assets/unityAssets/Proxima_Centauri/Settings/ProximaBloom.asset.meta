@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: cdb703dd71f8fe84f80c7d4a30b359ba
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 11400000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 416838
+  packageName: Proxima Centauri
+  packageVersion: 1.0
+  assetPath: Assets/Proxima_Centauri/Settings/ProximaBloom.asset
+  uploadId: 1019220

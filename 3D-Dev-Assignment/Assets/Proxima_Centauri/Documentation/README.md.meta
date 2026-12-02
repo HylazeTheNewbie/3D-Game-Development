@@ -1,14 +1,7 @@
 fileFormatVersion: 2
-guid: bbb9053baac1c04489164ba2ffab39bd
+guid: 7114200b9b6623a4685475851eb38f63
 TextScriptImporter:
   externalObjects: {}
   userData: 
   assetBundleName: 
   assetBundleVariant: 
-AssetOrigin:
-  serializedVersion: 1
-  productId: 416838
-  packageName: Proxima Centauri
-  packageVersion: 1.0
-  assetPath: Assets/Proxima_Centauri/Documentation/README.md
-  uploadId: 1019220

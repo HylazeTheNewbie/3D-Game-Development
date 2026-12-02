@@ -1,15 +1,8 @@
 fileFormatVersion: 2
-guid: 3626e7f3e0e0a534daa54b49cc2e6ad3
+guid: 154e7449e2420b6439d86d33d326688b
 NativeFormatImporter:
   externalObjects: {}
   mainObjectFileID: 11400000
   userData: 
   assetBundleName: 
   assetBundleVariant: 
-AssetOrigin:
-  serializedVersion: 1
-  productId: 416838
-  packageName: Proxima Centauri
-  packageVersion: 1.0
-  assetPath: Assets/Proxima_Centauri/Settings/ProximaRenderer.asset
-  uploadId: 1019220

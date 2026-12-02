@@ -1,14 +1,7 @@
 fileFormatVersion: 2
-guid: 7e0eec535f05d4f4db61fbf5aa83b649
+guid: efb36a55b91a94841873a804b1d88597
 DefaultImporter:
   externalObjects: {}
   userData: 
   assetBundleName: 
   assetBundleVariant: 
-AssetOrigin:
-  serializedVersion: 1
-  productId: 416838
-  packageName: Proxima Centauri
-  packageVersion: 1.0
-  assetPath: Assets/Proxima_Centauri/Scenes/Overview.unity
-  uploadId: 1019220

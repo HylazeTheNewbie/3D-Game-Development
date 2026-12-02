@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: aa928f0759e6bea45aa850a4de257ee1
+guid: 7aab6cd78288eec40bb5a62b9e44553f
 ShaderImporter:
   externalObjects: {}
   defaultTextures: []
@@ -7,10 +7,3 @@ ShaderImporter:
   userData: 
   assetBundleName: 
   assetBundleVariant: 
-AssetOrigin:
-  serializedVersion: 1
-  productId: 416838
-  packageName: Proxima Centauri
-  packageVersion: 1.0
-  assetPath: Assets/Proxima_Centauri/Shaders/ProximaPlasma.shader
-  uploadId: 1019220

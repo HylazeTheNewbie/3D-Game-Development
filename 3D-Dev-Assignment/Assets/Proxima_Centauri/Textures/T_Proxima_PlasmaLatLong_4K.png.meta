@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 5ec60cd0773840b459ec47127f757b2f
+guid: 0dfffd29a8c2d6841bae6938f20ee3f8
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -130,10 +130,3 @@ TextureImporter:
   userData: 
   assetBundleName: 
   assetBundleVariant: 
-AssetOrigin:
-  serializedVersion: 1
-  productId: 416838
-  packageName: Proxima Centauri
-  packageVersion: 1.0
-  assetPath: Assets/Proxima_Centauri/Textures/T_Proxima_PlasmaLatLong_4K.png
-  uploadId: 1019220
