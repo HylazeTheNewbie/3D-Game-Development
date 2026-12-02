@@ -2381,7 +2381,7 @@ CharacterController:
   m_Height: 2
   m_Radius: 0.5
   m_SlopeLimit: 45
-  m_StepOffset: 0.3
+  m_StepOffset: 0.5
   m_SkinWidth: 0.08
   m_MinMoveDistance: 0.001
   m_Center: {x: 0, y: 2, z: 0}
@@ -2491,8 +2491,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 24ec4f14a031e4f4e98b3ae6ca588956, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
-  walkSpeed: 8
-  sprintSpeed: 15
+  walkSpeed: 10
+  sprintSpeed: 25
   jumpSpeed: 30
   mouseSensitivity: 0.15
   cameraTransform: {fileID: 1099957267570582098}
@@ -2517,7 +2517,7 @@ CapsuleCollider:
   m_Enabled: 1
   serializedVersion: 2
   m_Radius: 1
-  m_Height: 10
+  m_Height: 8
   m_Direction: 1
   m_Center: {x: 0, y: 3, z: 0}
 --- !u!4 &8071752954631516270 stripped
