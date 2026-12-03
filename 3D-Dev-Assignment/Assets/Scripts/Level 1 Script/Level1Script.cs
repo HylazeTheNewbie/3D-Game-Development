@@ -20,8 +20,9 @@ public class Level1Script : MonoBehaviour
     public bool debugHasGateKey;
     public bool debugOpenedFinalGate;
 
-    [Header("Quest 1 - NPCs, Rescue & Return")]
+    [Header("Quest 1 - 3 NPCs, Rescue & Return")]
     public GameObject starterNpcObject;
+    public GameObject helpNpcObject;
     public GameObject returnReportNpcObject;
     public List<GameObject> starterWalls = new List<GameObject>();
     public List<GameObject> quest1ExitWalls = new List<GameObject>();
@@ -91,6 +92,7 @@ public class Level1Script : MonoBehaviour
     void InitializeSceneState()
     {
         if (starterNpcObject != null) starterNpcObject.SetActive(true);
+        if (helpNpcObject != null) helpNpcObject.SetActive(true);
         if (returnReportNpcObject != null) returnReportNpcObject.SetActive(false);
 
         SetObjectsActive(starterWalls, true);
@@ -278,6 +280,7 @@ public class Level1Script : MonoBehaviour
         SetObjectsActive(redBloodCells, !rescued);
 
         if (starterNpcObject != null) starterNpcObject.SetActive(!rescued);
+        if (helpNpcObject != null) helpNpcObject.SetActive(!rescued);
         if (returnReportNpcObject != null) returnReportNpcObject.SetActive(rescued);
     }
 
