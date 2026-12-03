@@ -96,7 +96,7 @@ TextureImporter:
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   - serializedVersion: 4
-    buildTarget: Android
+    buildTarget: WebGL
     maxTextureSize: 1024
     resizeAlgorithm: 0
     textureFormat: -1
@@ -135,5 +135,5 @@ AssetOrigin:
   productId: 19370
   packageName: Tent Pack
   packageVersion: v1
-  assetPath: Assets/TentPack/Textures/tent_no_symbol_d.png
+  assetPath: Assets/unityAssets/TentPack/Textures/tent_no_symbol_d.png
   uploadId: 8439
