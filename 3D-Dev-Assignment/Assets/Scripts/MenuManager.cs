@@ -1,6 +1,6 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Audio;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class MenuManager : MonoBehaviour
@@ -12,7 +12,6 @@ public class MenuManager : MonoBehaviour
     [SerializeField] private GameObject controlsPanel;
 
     [Header("Main Buttons")]
-    [SerializeField] private Button startButton;
     [SerializeField] private Button settingsButton;
     [SerializeField] private Button exitButton;
 
@@ -32,53 +31,124 @@ public class MenuManager : MonoBehaviour
     [Header("Audio")]
     [SerializeField] private AudioMixer mixer;
 
-    [SerializeField] private string gameSceneName = "GameScene";
+    [Header("Animation")]
+    [SerializeField] private float slideTime = 0.5f;   // seconds
+
+    // Directions: +1 = top of the screen, -1 = bottom of the screen
+    const float Top = 1f;
+    const float Bottom = -1f;
+    const float Stay = 0f;
+
+    bool isBusy = false;   // true while a panel is moving
+    Vector2 mainHome, settingsHome, musicHome, controlsHome;
 
     void Start()
     {
-        Cursor.lockState = CursorLockMode.None;//mouse open
+        Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+
+        // Remember where each panel sits on the screen (this is its "center")
+        mainHome = GetRect(mainPanel).anchoredPosition;
+        settingsHome = GetRect(settingsPanel).anchoredPosition;
+        musicHome = GetRect(musicPanel).anchoredPosition;
+        controlsHome = GetRect(controlsPanel).anchoredPosition;
 
         // Load saved volumes
         float music = PlayerPrefs.GetFloat("MusicVolume", 1);
         float sfx = PlayerPrefs.GetFloat("SFXVolume", 1);
-        //Moves the sliders to the saved values without triggering the “value changed” event.
         musicSlider.SetValueWithoutNotify(music);
         sfxSlider.SetValueWithoutNotify(sfx);
-        //Sends the saved volumes to the mixer. The text in quotes is the exposed parameter name in the mixer.
         ApplyVolume("MusicVolume", music);
         ApplyVolume("SFXVolume", sfx);
 
-        // Main buttons
-        //startButton.onClick.AddListener(StartGame);
-        settingsButton.onClick.AddListener(() => ShowPanel(settingsPanel));
+        // Main panel
+        settingsButton.onClick.AddListener(() =>
+            Go(mainPanel, Stay, settingsPanel, Bottom));
         exitButton.onClick.AddListener(ExitGame);
 
-        // Settings buttons
-        musicButton.onClick.AddListener(() => ShowPanel(musicPanel));
-        controlsButton.onClick.AddListener(() => ShowPanel(controlsPanel));
-        backButton.onClick.AddListener(() => ShowPanel(mainPanel));
+        // Setting panel
+        musicButton.onClick.AddListener(() =>
+            Go(settingsPanel, Top, musicPanel, Bottom));
+        controlsButton.onClick.AddListener(() =>
+            Go(settingsPanel, Top, controlsPanel, Bottom));
+        backButton.onClick.AddListener(() =>
+            Go(settingsPanel, Bottom, mainPanel, Stay));
 
-        // Back buttons in sub-panels go to Settings
-        musicBackButton.onClick.AddListener(() => ShowPanel(settingsPanel));
-        controlsBackButton.onClick.AddListener(() => ShowPanel(settingsPanel));
+        // Music and control panels go back to Setting
+        musicBackButton.onClick.AddListener(() =>
+            Go(musicPanel, Bottom, settingsPanel, Top));
+        controlsBackButton.onClick.AddListener(() =>
+            Go(controlsPanel, Bottom, settingsPanel, Top));
 
         // Sliders
         musicSlider.onValueChanged.AddListener(v => SetVolume("MusicVolume", v));
         sfxSlider.onValueChanged.AddListener(v => SetVolume("SFXVolume", v));
 
-        ShowPanel(mainPanel);
-    }
-
-    // Shows one panel and hides all the others
-    void ShowPanel(GameObject panelToShow)
-    {
-        mainPanel.SetActive(false);
+        // Start with only the main panel visible (no animation)
+        mainPanel.SetActive(true);
         settingsPanel.SetActive(false);
         musicPanel.SetActive(false);
         controlsPanel.SetActive(false);
+    }
 
-        panelToShow.SetActive(true);
+    RectTransform GetRect(GameObject panel)
+    {
+        return panel.GetComponent<RectTransform>();
+    }
+
+    // Home position of a panel
+    Vector2 HomeOf(GameObject panel)
+    {
+        if (panel == mainPanel) return mainHome;
+        if (panel == settingsPanel) return settingsHome;
+        if (panel == musicPanel) return musicHome;
+        return controlsHome;
+    }
+
+    // outPanel leaves toward outDir, inPanel arrives from inDir
+    void Go(GameObject outPanel, float outDir, GameObject inPanel, float inDir)
+    {
+        if (isBusy) return;   // ignore clicks while moving
+        StartCoroutine(Transition(outPanel, outDir, inPanel, inDir));
+    }
+
+    IEnumerator Transition(GameObject outPanel, float outDir, GameObject inPanel, float inDir)
+    {
+        isBusy = true;
+
+        RectTransform outRect = GetRect(outPanel);
+        RectTransform inRect = GetRect(inPanel);
+        Vector2 outHome = HomeOf(outPanel);
+        Vector2 inHome = HomeOf(inPanel);
+
+        // How far is "off the screen"? One canvas height
+        float height = ((RectTransform)inPanel.transform.parent).rect.height;
+
+        Vector2 inStart = inHome + new Vector2(0, inDir * height);
+        Vector2 outEnd = outHome + new Vector2(0, outDir * height);
+
+        // Put the new panel at its starting spot, then show it
+        inRect.anchoredPosition = inStart;
+        inPanel.SetActive(true);
+
+        float timer = 0f;
+        while (timer < slideTime)
+        {
+            timer += Time.unscaledDeltaTime;
+            float t = Mathf.SmoothStep(0f, 1f, timer / slideTime);   // easing
+
+            inRect.anchoredPosition = Vector2.Lerp(inStart, inHome, t);
+            outRect.anchoredPosition = Vector2.Lerp(outHome, outEnd, t);
+
+            yield return null;
+        }
+
+        // Finish: hide the old panel and put both back at their home spots
+        inRect.anchoredPosition = inHome;
+        outPanel.SetActive(false);
+        outRect.anchoredPosition = outHome;
+
+        isBusy = false;
     }
 
     void SetVolume(string parameter, float value)
@@ -89,14 +159,8 @@ public class MenuManager : MonoBehaviour
 
     void ApplyVolume(string parameter, float value)
     {
-        // Slider 0.0001-1 -> decibels (-80 to 0)
         mixer.SetFloat(parameter, Mathf.Log10(Mathf.Max(value, 0.0001f)) * 20f);
     }
-
-    /*void StartGame()
-    {
-        SceneManager.LoadScene(gameSceneName);
-    }*/
 
     void ExitGame()
     {
