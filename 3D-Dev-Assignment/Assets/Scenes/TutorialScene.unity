@@ -12318,11 +12318,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FadeSceneButton
   sceneName: MainMenu
   startSound: {fileID: 0}
---- !u!4 &1816041468 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 4706685872018293925, guid: 719c9b97e25fc744e9f6f78d99497ceb, type: 3}
-  m_PrefabInstance: {fileID: 2264283356132090015}
-  m_PrefabAsset: {fileID: 0}
 --- !u!114 &1825853744 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8881649430737150531, guid: 3fbf8a05aaa271a40a8ef56b5d878c09, type: 3}
