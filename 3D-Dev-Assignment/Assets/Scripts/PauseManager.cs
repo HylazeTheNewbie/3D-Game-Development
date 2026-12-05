@@ -65,6 +65,10 @@ public class PauseManager : MonoBehaviour
 
     void Start()
     {
+        //unloack cursor and set time scale to 1 on start
+        Time.timeScale = 1f;
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
         // Load saved volume settings
         float music = PlayerPrefs.GetFloat(musicVolumeParam, 1f);
         float sfx = PlayerPrefs.GetFloat(sfxVolumeParam, 1f);
