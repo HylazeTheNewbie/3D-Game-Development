@@ -125,6 +125,11 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
+        if (Time.timeScale == 0)//pause all the input
+        {
+            return;
+        }
+        
         HandleLook();
         HandleMovement();
     }
@@ -197,6 +202,10 @@ public class PlayerController : MonoBehaviour
 
     void OnJump(InputAction.CallbackContext context)
     {
+        if (Time.timeScale == 0f)
+        {
+            return;
+        }
         if (controller != null && controller.isGrounded)
         {
             currentJump = jumpSpeed;
@@ -236,6 +245,10 @@ public class PlayerController : MonoBehaviour
 
     void OnFirePerformed(InputAction.CallbackContext context)
     {
+        if (Time.timeScale == 0f)
+        {
+            return;
+        }
         if (anim != null)
         {
             anim.SetBool("Fire", true);

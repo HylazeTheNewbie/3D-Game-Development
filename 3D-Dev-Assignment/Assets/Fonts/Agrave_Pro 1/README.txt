@@ -7,18 +7,18 @@ Agrave Pro is a variable font with this axis:
   wght
 
 This means all the styles are contained in a single file:
-  AgravePro-VariableFont_wght.ttf
+  Agrave_Pro/AgravePro-VariableFont_wght.ttf
 
 If your app fully supports variable fonts, you can now pick intermediate styles
 that aren’t available as static fonts. Not all apps support variable fonts, and
 in those cases you can use the static font files for Agrave Pro:
-  static/AgravePro-Thin.ttf
-  static/AgravePro-ExtraLight.ttf
-  static/AgravePro-Light.ttf
-  static/AgravePro-Regular.ttf
-  static/AgravePro-Medium.ttf
-  static/AgravePro-SemiBold.ttf
-  static/AgravePro-Bold.ttf
+  Agrave_Pro/static/AgravePro-Thin.ttf
+  Agrave_Pro/static/AgravePro-ExtraLight.ttf
+  Agrave_Pro/static/AgravePro-Light.ttf
+  Agrave_Pro/static/AgravePro-Regular.ttf
+  Agrave_Pro/static/AgravePro-Medium.ttf
+  Agrave_Pro/static/AgravePro-SemiBold.ttf
+  Agrave_Pro/static/AgravePro-Bold.ttf
 
 Get started
 -----------

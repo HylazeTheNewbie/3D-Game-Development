@@ -1687,7 +1687,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b665f0209f2e6d40aee5f3847b0bd96, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FadeSceneButton
-  sceneName: GameScene
+  sceneName: TutorialScene
   startSound: {fileID: 0}
 --- !u!1001 &1466358859378230049
 PrefabInstance:
