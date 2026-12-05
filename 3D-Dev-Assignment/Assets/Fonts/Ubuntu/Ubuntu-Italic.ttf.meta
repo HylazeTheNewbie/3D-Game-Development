@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 0bfdddd7955bb384487c617236b126d8
+guid: 4c665beaa32e8bd40a3d382f29c77a02
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Agrave Pro
+  - Ubuntu
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0
