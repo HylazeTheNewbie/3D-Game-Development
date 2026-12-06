@@ -57,10 +57,10 @@ public class PauseManager : MonoBehaviour
     void Awake()
     {
         // Cache home positions before anything moves
-        pauseHome = GetRect(pausePanel).anchoredPosition;
-        settingsHome = GetRect(settingsPanel).anchoredPosition;
-        musicHome = GetRect(musicPanel).anchoredPosition;
-        controlsHome = GetRect(controlsPanel).anchoredPosition;
+        pauseHome = GetHome(pausePanel);
+        settingsHome = GetHome(settingsPanel);
+        musicHome = GetHome(musicPanel);
+        controlsHome = GetHome(controlsPanel);
     }
 
     void Start()
@@ -93,25 +93,40 @@ public class PauseManager : MonoBehaviour
             pauseHudButton.onClick.AddListener(PauseGame);
 
         // Pause Panel Buttons
-        continueButton.onClick.AddListener(ResumeGame);
-        settingsButton.onClick.AddListener(() => Go(pausePanel, Stay, settingsPanel, Bottom));
+        if (continueButton != null)
+            continueButton.onClick.AddListener(ResumeGame);
+        if (settingsButton != null && pausePanel != null && settingsPanel != null)
+            settingsButton.onClick.AddListener(() => Go(pausePanel, Stay, settingsPanel, Bottom));
 
         // Reset Time.timeScale before FadeSceneButton triggers SceneFader
         if (mainMenuButton != null)
             mainMenuButton.onClick.AddListener(() => Time.timeScale = 1f);
 
         // Settings Panel Buttons (matches your MenuManager slide directions)
-        musicButton.onClick.AddListener(() => Go(settingsPanel, Top, musicPanel, Bottom));
-        controlsButton.onClick.AddListener(() => Go(settingsPanel, Top, controlsPanel, Bottom));
-        settingsBackButton.onClick.AddListener(() => Go(settingsPanel, Bottom, pausePanel, Stay));
+        if (musicButton != null)
+        {
+            musicButton.interactable = musicPanel != null;
+            if (musicPanel != null && settingsPanel != null)
+                musicButton.onClick.AddListener(() => Go(settingsPanel, Top, musicPanel, Bottom));
+        }
+        if (controlsButton != null)
+        {
+            controlsButton.interactable = controlsPanel != null;
+            if (controlsPanel != null && settingsPanel != null)
+                controlsButton.onClick.AddListener(() => Go(settingsPanel, Top, controlsPanel, Bottom));
+        }
+        if (settingsBackButton != null && settingsPanel != null && pausePanel != null)
+            settingsBackButton.onClick.AddListener(() => Go(settingsPanel, Bottom, pausePanel, Stay));
 
         // Sub-panels back to Settings
-        musicBackButton.onClick.AddListener(() => Go(musicPanel, Bottom, settingsPanel, Top));
-        controlsBackButton.onClick.AddListener(() => Go(controlsPanel, Bottom, settingsPanel, Top));
+        if (musicBackButton != null && musicPanel != null && settingsPanel != null)
+            musicBackButton.onClick.AddListener(() => Go(musicPanel, Bottom, settingsPanel, Top));
+        if (controlsBackButton != null && controlsPanel != null && settingsPanel != null)
+            controlsBackButton.onClick.AddListener(() => Go(controlsPanel, Bottom, settingsPanel, Top));
 
         // Ensure clean unpaused state on scene start
         ResetPanelsToDefault();
-        pauseOverlayRoot.SetActive(false);
+        if (pauseOverlayRoot != null) pauseOverlayRoot.SetActive(false);
         if (pauseHudButton != null) pauseHudButton.gameObject.SetActive(true);
     }
 
@@ -148,7 +163,7 @@ public class PauseManager : MonoBehaviour
         if (pauseHudButton != null) pauseHudButton.gameObject.SetActive(false);
 
         ResetPanelsToDefault();
-        pauseOverlayRoot.SetActive(true);
+        if (pauseOverlayRoot != null) pauseOverlayRoot.SetActive(true);
     }
 
     public void ResumeGame()
@@ -161,24 +176,36 @@ public class PauseManager : MonoBehaviour
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
 
-        pauseOverlayRoot.SetActive(false);
+        if (pauseOverlayRoot != null) pauseOverlayRoot.SetActive(false);
         if (pauseHudButton != null) pauseHudButton.gameObject.SetActive(true);
     }
 
     void ResetPanelsToDefault()
     {
-        GetRect(pausePanel).anchoredPosition = pauseHome;
-        GetRect(settingsPanel).anchoredPosition = settingsHome;
-        GetRect(musicPanel).anchoredPosition = musicHome;
-        GetRect(controlsPanel).anchoredPosition = controlsHome;
+        SetPosition(pausePanel, pauseHome);
+        SetPosition(settingsPanel, settingsHome);
+        SetPosition(musicPanel, musicHome);
+        SetPosition(controlsPanel, controlsHome);
 
-        pausePanel.SetActive(true);
-        settingsPanel.SetActive(false);
-        musicPanel.SetActive(false);
-        controlsPanel.SetActive(false);
+        if (pausePanel != null) pausePanel.SetActive(true);
+        if (settingsPanel != null) settingsPanel.SetActive(false);
+        if (musicPanel != null) musicPanel.SetActive(false);
+        if (controlsPanel != null) controlsPanel.SetActive(false);
     }
 
-    RectTransform GetRect(GameObject panel) => panel.GetComponent<RectTransform>();
+    RectTransform GetRect(GameObject panel) => panel != null ? panel.GetComponent<RectTransform>() : null;
+
+    Vector2 GetHome(GameObject panel)
+    {
+        RectTransform rect = GetRect(panel);
+        return rect != null ? rect.anchoredPosition : Vector2.zero;
+    }
+
+    void SetPosition(GameObject panel, Vector2 position)
+    {
+        RectTransform rect = GetRect(panel);
+        if (rect != null) rect.anchoredPosition = position;
+    }
 
     Vector2 HomeOf(GameObject panel)
     {
@@ -190,7 +217,7 @@ public class PauseManager : MonoBehaviour
 
     void Go(GameObject outPanel, float outDir, GameObject inPanel, float inDir)
     {
-        if (isBusy) return;
+        if (isBusy || outPanel == null || inPanel == null) return;
         StartCoroutine(Transition(outPanel, outDir, inPanel, inDir));
     }
 
@@ -200,10 +227,16 @@ public class PauseManager : MonoBehaviour
 
         RectTransform outRect = GetRect(outPanel);
         RectTransform inRect = GetRect(inPanel);
+        RectTransform parentRect = inPanel.transform.parent as RectTransform;
+        if (outRect == null || inRect == null || parentRect == null)
+        {
+            isBusy = false;
+            yield break;
+        }
         Vector2 outHome = HomeOf(outPanel);
         Vector2 inHome = HomeOf(inPanel);
 
-        float height = ((RectTransform)inPanel.transform.parent).rect.height;
+        float height = parentRect.rect.height;
 
         Vector2 inStart = inHome + new Vector2(0, inDir * height);
         Vector2 outEnd = outHome + new Vector2(0, outDir * height);

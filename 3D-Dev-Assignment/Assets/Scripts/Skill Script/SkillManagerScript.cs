@@ -32,8 +32,8 @@ public class SkillManagerScript : MonoBehaviour
 
     static readonly Dictionary<string, SkillInfo> skills = new Dictionary<string, SkillInfo>
     {
-        { ActiveSkill1,  new SkillInfo("Active Skill 1",  "Active. Placeholder description for active skill 1.", true) },
-        { ActiveSkill2,  new SkillInfo("Active Skill 2",  "Active. Placeholder description for active skill 2.", true) },
+        { ActiveSkill1,  new SkillInfo("Throw Grenade",  "Active. Throw a grenade that explode on impact.", true) },
+        { ActiveSkill2,  new SkillInfo("Fever",  "Active. Buffing yourself while debuffing enemies.", true) },
         { PassiveSkill1, new SkillInfo("Passive Skill 1", "", false) },
         { PassiveSkill2, new SkillInfo("Passive Skill 2", "", false) },
     };
@@ -179,6 +179,21 @@ public class SkillManagerScript : MonoBehaviour
         }
 
         //PLACEHOLDER: replace with the real ability later
+        if (id == ActiveSkill1)
+        {
+            GrenadeThrowScript grenadeThrower = FindAnyObjectByType<GrenadeThrowScript>();
+
+            if (grenadeThrower == null)
+            {
+                Debug.LogWarning("[Skills] No GrenadeThrowScript found in the scene.");
+                return false;
+            }
+
+            grenadeThrower.ThrowGrenade();
+        }
+        else if (id == ActiveSkill2) { 
+            Debug.Log("<color=orange>[Skills] Fever activated (placeholder)</color>"); 
+        }
         Debug.Log("<color=orange>[Skills] " + skills[id].name + " USED</color>");
         return true;
     }
