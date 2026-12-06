@@ -11,6 +11,14 @@ public class EnemySpawnZoneScript : MonoBehaviour
     public int maxActiveEnemies = 10;
     public float spawnInterval = 2f;
 
+    [Header("Spawn Limits & Timing")]
+    public bool limitTotalSpawns = true;
+    public int maxTotalSpawns = 20;
+    public float startDelay = 0f;
+    public bool limitSpawnDuration = false;
+    public float spawnDuration = 60f;
+    public bool autoStartOnEnable = true;
+
     [Header("Spawn Zone")]
     public Vector3 zoneSize = new Vector3(10f, 0f, 10f);
     public LayerMask groundLayer = ~0;
@@ -19,7 +27,15 @@ public class EnemySpawnZoneScript : MonoBehaviour
     ObjectPool<EnemyScript> enemyPool;
     Action<EnemyScript> releaseAction;
     int activeCount;
+    int totalSpawnedCount;
     float nextSpawnTime;
+    float spawnerStartTime;
+    bool isSpawningActive;
+
+    public int ActiveCount => activeCount;
+    public int TotalSpawnedCount => totalSpawnedCount;
+    public bool IsSpawningActive => isSpawningActive;
+    public bool IsAllCleared => (!isSpawningActive || (limitTotalSpawns && totalSpawnedCount >= maxTotalSpawns)) && activeCount <= 0;
 
     void Awake()
     {
@@ -63,6 +79,14 @@ public class EnemySpawnZoneScript : MonoBehaviour
         };
     }
 
+    void OnEnable()
+    {
+        if (autoStartOnEnable)
+        {
+            StartSpawning();
+        }
+    }
+
     void OnDestroy()
     {
         enemyPool?.Clear();
@@ -70,7 +94,19 @@ public class EnemySpawnZoneScript : MonoBehaviour
 
     void Update()
     {
-        if (enemyPool == null) return;
+        if (enemyPool == null || !isSpawningActive) return;
+
+        if (limitTotalSpawns && totalSpawnedCount >= maxTotalSpawns)
+        {
+            isSpawningActive = false;
+            return;
+        }
+
+        if (limitSpawnDuration && Time.time >= spawnerStartTime + spawnDuration)
+        {
+            isSpawningActive = false;
+            return;
+        }
 
         if (activeCount < maxActiveEnemies && Time.time >= nextSpawnTime)
         {
@@ -79,9 +115,28 @@ public class EnemySpawnZoneScript : MonoBehaviour
         }
     }
 
+    public void StartSpawning()
+    {
+        spawnerStartTime = Time.time;
+        nextSpawnTime = Time.time + startDelay;
+        isSpawningActive = true;
+    }
+
+    public void StopSpawning()
+    {
+        isSpawningActive = false;
+    }
+
+    public void ResetSpawner()
+    {
+        totalSpawnedCount = 0;
+        StartSpawning();
+    }
+
     public void SpawnEnemy()
     {
         if (enemyPool == null || activeCount >= maxActiveEnemies) return;
+        if (limitTotalSpawns && totalSpawnedCount >= maxTotalSpawns) return;
 
         Vector3 spawnPos = GetRandomPointInZone();
         Quaternion spawnRot = Quaternion.Euler(0f, UnityEngine.Random.Range(0f, 360f), 0f);
@@ -90,6 +145,7 @@ public class EnemySpawnZoneScript : MonoBehaviour
         enemy.transform.SetPositionAndRotation(spawnPos, spawnRot);
         enemy.Initialize(releaseAction);
         activeCount++;
+        totalSpawnedCount++;
     }
 
     Vector3 GetRandomPointInZone()
