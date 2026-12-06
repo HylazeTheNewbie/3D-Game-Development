@@ -3530,6 +3530,22 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 37.803
       objectReference: {fileID: 0}
+    - target: {fileID: 6703625127984066889, guid: ee329c3cd08e58645834d20702d7f6c6, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6703625127984066889, guid: ee329c3cd08e58645834d20702d7f6c6, type: 3}
+      propertyPath: entries.Array.data[0].spurtLifetime
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 6985731357100520386, guid: ee329c3cd08e58645834d20702d7f6c6, type: 3}
+      propertyPath: sfxGroup
+      value: 
+      objectReference: {fileID: 1055291381192722830, guid: e3e8ae734ada1f241a0c511f69eb8f9c, type: 2}
+    - target: {fileID: 6985731357100520386, guid: ee329c3cd08e58645834d20702d7f6c6, type: 3}
+      propertyPath: playerCamera
+      value: 
+      objectReference: {fileID: 1099957267570582101}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:

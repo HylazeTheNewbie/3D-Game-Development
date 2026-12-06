@@ -1,6 +1,7 @@
-using SwitchbackGames.BulletTracers;
 using System;
+using SwitchbackGames.BulletTracers;
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.InputSystem;
 using UnityEngine.Pool;
 
@@ -35,6 +36,9 @@ public class WeaponShootScript : MonoBehaviour
 
     float nextFireTime;
 
+    //blood particle effect
+    HitEffectManager hitEffects;
+    public AudioMixerGroup sfxGroup;
     void Awake()
     {
         audioSources = new AudioSource[5];
@@ -43,6 +47,7 @@ public class WeaponShootScript : MonoBehaviour
             AudioSource source = gameObject.AddComponent<AudioSource>();
             source.playOnAwake = false;
             source.spatialBlend = 0f;
+            source.outputAudioMixerGroup = sfxGroup;   // here, once per speaker
             audioSources[i] = source;
         }
 
