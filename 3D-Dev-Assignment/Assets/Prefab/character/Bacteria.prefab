@@ -1601,7 +1601,7 @@ GameObject:
   - component: {fileID: 407143133587993595}
   - component: {fileID: 840399612812828248}
   - component: {fileID: 4442652515885959244}
-  - component: {fileID: 3772297491029132818}
+  - component: {fileID: 6384868939486761142}
   m_Layer: 0
   m_Name: Bacteria
   m_TagString: Enemy
@@ -1618,7 +1618,7 @@ Transform:
   m_GameObject: {fileID: 8379173101542777425}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 520.66266, y: 4.9947643, z: 198.26208}
+  m_LocalPosition: {x: 520.66266, y: 4.9947643, z: 198.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1715,28 +1715,33 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2, y: 6.3, z: 2}
   m_Center: {x: 0, y: 3, z: 0.5}
---- !u!64 &3772297491029132818
-MeshCollider:
+--- !u!54 &6384868939486761142
+Rigidbody:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8379173101542777425}
-  m_Material: {fileID: 0}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
   m_ExcludeLayers:
     serializedVersion: 2
     m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 0
-  m_CookingOptions: 30
-  m_Mesh: {fileID: 0}
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!1 &8568039616626701941
 GameObject:
   m_ObjectHideFlags: 0
