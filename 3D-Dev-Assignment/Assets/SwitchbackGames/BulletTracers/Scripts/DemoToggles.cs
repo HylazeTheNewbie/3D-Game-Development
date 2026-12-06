@@ -6,9 +6,9 @@ using UnityEngine.InputSystem;
 
 namespace SwitchbackGames.BulletTracers
 {
-    // Demo script. This allows for switching each effect on and off with the number keys (1-5)
+    // Demo script. Enables for switching each effect on and off with the number keys (1-5)
     // while the game is running so you can see what each effect does
-    // without having to exit play mode, remove a bunch of components and then pressing play repeatedly.
+    // without having to exit play mode, remove components and press play again.
     // This script is attached to the same object as HitscanShooter, or anywhere in the scene
     // with the shooter assigned.
     // Input works with either the old Input Manager or the Input System
@@ -16,9 +16,12 @@ namespace SwitchbackGames.BulletTracers
     public class DemoToggles : MonoBehaviour
     {
         [Header("References")]
+        [Tooltip("The shooter whose effects these keys switch on and off. " +
+                 "Left empty, it looks for one on this object.")]
         [SerializeField] private HitscanShooter shooter;
 
         [Header("Display")]
+        [Tooltip("Shows the current state of each effect on screen.")]
         [SerializeField] private bool showOverlay = true;
 
         private GUIStyle overlayStyle;

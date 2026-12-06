@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 54b06aa3a5016404a8400c6cf494e710
+guid: 56398a096f88c3c4299adbd7ec0e2e02
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -119,6 +119,6 @@ AssetOrigin:
   serializedVersion: 1
   productId: 421028
   packageName: Bullet Tracers & Smoke Trails VFX
-  packageVersion: 1.1.0
+  packageVersion: 1.0.1
   assetPath: Assets/SwitchbackGames/BulletTracers/Textures/TracerRound_TailThinner.png
-  uploadId: 1068956
+  uploadId: 1062010
