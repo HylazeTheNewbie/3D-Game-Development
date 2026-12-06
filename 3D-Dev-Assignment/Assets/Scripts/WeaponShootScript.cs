@@ -35,6 +35,8 @@ public class WeaponShootScript : MonoBehaviour
 
     float nextFireTime;
 
+    //blood particle effect
+    HitEffectManager hitEffects;
     void Awake()
     {
         audioSources = new AudioSource[5];
@@ -64,6 +66,10 @@ public class WeaponShootScript : MonoBehaviour
             );
             releaseTracerAction = t => { if (t != null && tracerPool != null) tracerPool.Release(t); };
         }
+
+        //blood effect
+        hitEffects = GetComponentInParent<HitEffectManager>();
+        if (hitEffects == null) hitEffects = FindFirstObjectByType<HitEffectManager>();
     }
 
     void OnEnable()
@@ -91,6 +97,10 @@ public class WeaponShootScript : MonoBehaviour
 
     void Update()
     {
+        if (Time.timeScale == 0)//pause all input
+        {
+            return;
+        }
         if (fireAction != null && fireAction.IsPressed() && Time.time >= nextFireTime)
         {
             nextFireTime = Time.time + fireRate;
@@ -100,6 +110,10 @@ public class WeaponShootScript : MonoBehaviour
 
     void OnFireStarted(InputAction.CallbackContext context)
     {
+        if (Time.timeScale == 0)
+        {
+            return;
+        }
         if (Time.time >= nextFireTime)
         {
             nextFireTime = Time.time + fireRate;
@@ -164,8 +178,22 @@ public class WeaponShootScript : MonoBehaviour
         {
             bool isHeadshot = (hit.collider == enemy.headCollider);
             enemy.OnHit(hit.collider);
+        }//
+        if (hitEffects != null)
+        {
+            hitEffects.Spawn(hit);
         }
-        
+        else if (impactPrefab != null)   // old behaviour if no manager exists
+        {
+            Instantiate(impactPrefab, hit.point + hit.normal * 0.01f, Quaternion.LookRotation(hit.normal));
+        }
+
+        /*EnemyScript enemy = hit.collider.GetComponentInParent<EnemyScript>();
+        if (enemy != null)
+        {
+            enemy.OnHit(hit.collider);
+        }*/
+
     }
 
     void PlayShootSound()

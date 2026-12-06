@@ -1,5 +1,12 @@
 fileFormatVersion: 2
 guid: 5ec60cd0773840b459ec47127f757b2f
+AssetOrigin:
+  serializedVersion: 1
+  productId: 416838
+  packageName: Proxima Centauri
+  packageVersion: 1.0
+  assetPath: Assets/Proxima_Centauri/Textures/T_Proxima_PlasmaLatLong_4K.png
+  uploadId: 1019220
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -108,6 +115,19 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WindowsStoreApps
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites: []
@@ -130,10 +150,3 @@ TextureImporter:
   userData: 
   assetBundleName: 
   assetBundleVariant: 
-AssetOrigin:
-  serializedVersion: 1
-  productId: 416838
-  packageName: Proxima Centauri
-  packageVersion: 1.0
-  assetPath: Assets/Proxima_Centauri/Textures/T_Proxima_PlasmaLatLong_4K.png
-  uploadId: 1019220
