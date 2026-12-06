@@ -17,6 +17,7 @@ namespace SwitchbackGames.BulletTracers
     {
         public MuzzleFlashLight muzzleLight;
         [Header("References")]
+        [Tooltip("The Main Camera that is used in your scene.")]
         [SerializeField] private Camera playerCamera;
 
         [Tooltip("This is the empty Muzzle object that you will position at the gun barrel tip")]
@@ -29,8 +30,10 @@ namespace SwitchbackGames.BulletTracers
         [Header("Visual Effects")]
         [SerializeField] private VisualTracer tracerPrefab;
         [SerializeField] private SmokeTrail smokePrefab;
+        [Tooltip("This is the bullet impact prefab")]
         [SerializeField] private GameObject impactPrefab;
 
+        [Tooltip("Simple hipfire spread. Can set to 0 in inspector if not required")]
         [SerializeField] private float hipfireSpread = 0.05f;
 
         private float nextFireTime = 0f;

@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: bdf254ce5e4df734ab97d9e45eaea7f8
+guid: 25cabfd8b6da9c946b952f3221e0f86c
 ScriptedImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -20,6 +20,6 @@ AssetOrigin:
   serializedVersion: 1
   productId: 421028
   packageName: Bullet Tracers & Smoke Trails VFX
-  packageVersion: 1.1.0
+  packageVersion: 1.0.1
   assetPath: Assets/SwitchbackGames/BulletTracers/Materials/Smoke Shader Graph.shadergraph
-  uploadId: 1068956
+  uploadId: 1062010

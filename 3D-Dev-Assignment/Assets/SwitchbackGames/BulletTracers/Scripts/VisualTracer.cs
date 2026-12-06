@@ -14,11 +14,11 @@ namespace SwitchbackGames.BulletTracers
     public class VisualTracer : MonoBehaviour
     {
         [Header("Tracer Settings")]
-        [Tooltip("Length of the streak")]
+        [Tooltip("Length of the streak, in metres.")]
         public float tracerLength = 15f;
-        [Tooltip("Shortest time a tracer stays on screen")]
+        [Tooltip("Shortest time a tracer stays on screen, in seconds.")]
         public float minLifetime = 0.10f;
-        [Tooltip("Longest time a tracer stays on screen Most tracers will land and disappear sooner.")]
+        [Tooltip("Longest time a tracer stays on screen, in seconds. Most tracers land and disappear sooner.")]
         public float maxLifetime = 3f;
 
         // Set on every shot from the shot distance, so it's hidden from the Inspector
@@ -47,21 +47,22 @@ namespace SwitchbackGames.BulletTracers
         public float lingerSpeed = 220f;
 
         [Header("Spawn Variation")]
-        [Tooltip("Closest the tail can start to the muzzle. Picked at random each shot.")]
+        [Tooltip("Closest the tail can start to the muzzle, in metres. Picked at random each shot.")]
         public float minMuzzleOffset = 0.3f;
-        [Tooltip("Furthest the tail can start from the muzzle.")]
+        [Tooltip("Furthest the tail can start from the muzzle, in metres.")]
         public float maxMuzzleOffset = 3f;
 
         [Header("Head Start")]
-        [Tooltip("Furthest down range a close shot can start. Keeps close tracers coming out of the gun.")]
+        [Tooltip("Furthest down range a close shot can start, in metres. Keeps close tracers coming out of the gun.")]
         public float closeMaxHeadStart = 0.5f;
-        [Tooltip("Furthest down range a long shot can start.")]
+        [Tooltip("Furthest down range a long shot can start, in metres.")]
         public float maxHeadStart = 20f;
         [Tooltip("Shots this close or closer use Close Max Head Start.")]
         public float headStartNearDistance = 5f;
         [Tooltip("Shots this far or further use Max Head Start. Shots in between blend from one to the other.")]
         public float headStartFarDistance = 60f;
 
+        private float baseStartWidth;
         private float baseEndWidth;
         private float baseWidthMultiplier;
 
@@ -108,6 +109,7 @@ namespace SwitchbackGames.BulletTracers
 
             // Store the prefab's width settings so every later change scales them
             // instead of replacing them
+            baseStartWidth = lineRenderer.startWidth;
             baseEndWidth = lineRenderer.endWidth;
             baseWidthMultiplier = lineRenderer.widthMultiplier;
         }
@@ -225,10 +227,17 @@ namespace SwitchbackGames.BulletTracers
                 }
                 else
                 {
-                    // Full length now, so the tail follows the tip down range.
-                    // Uses the same rule as while growing, so there's no jump
-                    // when the tracer switches from one to the other
-                    originPosition = ResolveTailAnchor();
+                    // Full length now, so the tail follows the tip down range
+                    Vector3 muzzlePos = muzzle.position;
+                    Vector3 toTip = tipPosition - muzzlePos;
+                    float muzzleToTip = toTip.magnitude;
+
+                    float clampedLength = Mathf.Min(activeTracerLength, muzzleToTip);
+
+                    if (muzzleToTip > 0.001f)
+                        originPosition = tipPosition - (toTip / muzzleToTip) * clampedLength;
+                    else
+                        originPosition = muzzlePos;
                 }
             }
             else
@@ -253,23 +262,15 @@ namespace SwitchbackGames.BulletTracers
             }
         }
 
-        // This is where the tail sits. It's always on the straight line from the gun to the
-        // tip, so the tracer can never distort or snap as you move. While the tracer
-        // is growing, the tail sits a random distance out from the gun so tracers
-        // don't all start from the same point and look like one solid beam. Once
-        // it's full length, the tail is pulled along to stay one length behind the tip.
+        // Where the tail sits while the tracer is still joined to the gun. Offset a
+        // random amount per shot so tracers do not all start from the same point
+        // and look like one solid beam.
         private Vector3 ResolveTailAnchor()
         {
             Vector3 muzzlePos = muzzle.position;
-            Vector3 toTip = tipPosition - muzzlePos;
-            float muzzleToTip = toTip.magnitude;
-            if (muzzleToTip < 0.001f) return muzzlePos;
-
-            float growingDistance = Mathf.Min(muzzleOffset, muzzleToTip * 0.5f);
-            float fullLengthDistance = muzzleToTip - activeTracerLength;
-            float tailDistance = Mathf.Max(growingDistance, fullLengthDistance);
-
-            return muzzlePos + (toTip / muzzleToTip) * tailDistance;
+            float along = Vector3.Dot(tipPosition - muzzlePos, shotDirection);
+            float maxAllowed = Mathf.Max(0f, along * 0.5f);
+            return muzzlePos + shotDirection * Mathf.Min(muzzleOffset, maxAllowed);
         }
 
         // Works out how wide the line needs to be to hold minScreenPixels on screen

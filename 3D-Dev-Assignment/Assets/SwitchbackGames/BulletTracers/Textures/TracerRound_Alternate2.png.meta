@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 4d4e9606792bff0439132d5e455f3eca
+guid: 1fe888121beeb544cb5addd1e640a5eb
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -119,6 +119,6 @@ AssetOrigin:
   serializedVersion: 1
   productId: 421028
   packageName: Bullet Tracers & Smoke Trails VFX
-  packageVersion: 1.1.0
+  packageVersion: 1.0.1
   assetPath: Assets/SwitchbackGames/BulletTracers/Textures/TracerRound_Alternate2.png
-  uploadId: 1068956
+  uploadId: 1062010
