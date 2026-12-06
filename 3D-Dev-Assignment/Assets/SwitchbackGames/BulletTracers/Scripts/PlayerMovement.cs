@@ -12,21 +12,16 @@ namespace SwitchbackGames.BulletTracers
     public class PlayerMovement : MonoBehaviour
     {
         [Header("Movement Settings")]
-        [Tooltip("Normal walking speed.")]
         [SerializeField] private float walkSpeed = 5f;
 
-        [Tooltip("Speed when holding Left Shift.")]
         [SerializeField] private float sprintSpeed = 8f;
 
-        [Tooltip("How high the player can jump.")]
         [SerializeField] private float jumpHeight = 1.5f;
 
         [Header("Physics")]
-        [Tooltip("Downward force applied to the player.")]
         [SerializeField] private float gravity = -15f; // Slightly higher than Earth gravity feels better in FPS games
 
         [Header("References")]
-        [Tooltip("Drag the Main Camera here so WASD knows which way we are looking.")]
         [SerializeField] private Transform cameraTransform;
 
         // Internal state
