@@ -37,10 +37,25 @@ public class EnemyScript : MonoBehaviour
     public float CurrentHealth => currentHealth;
     public bool IsDead => isDead;
 
+    float groundOffset;
+    bool offsetSet;
+
+    [Header("Drop")]
+    public GameObject dropPrefab;                              // the DNA pickup
+    public Vector3 dropOffset = new Vector3(0f, 0.5f, 0f);
+
+    [Header("Audio")]
+    public AudioClip attackHitSFX;
+    AudioSource audioSource;
+
     void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
         anim = GetComponentInChildren<Animator>();
+
+        //sound
+        audioSource = GetComponent<AudioSource>();
+        if (audioSource == null) audioSource = gameObject.AddComponent<AudioSource>();
     }
 
     void Start()
@@ -71,6 +86,8 @@ public class EnemyScript : MonoBehaviour
         {
             playerTarget = playerObj.transform;
             playerStateScript = playerObj.GetComponentInChildren<PlayerStateScript>();
+            if (playerStateScript == null)
+                playerStateScript = playerObj.GetComponentInParent<PlayerStateScript>();
         }
     }
 
@@ -96,6 +113,7 @@ public class EnemyScript : MonoBehaviour
         currentHealth = maxHealth;
         isDead = false;
         isAttacking = false;
+        offsetSet = false;
 
         if (headCollider != null) headCollider.enabled = true;
         if (bodyCollider != null) bodyCollider.enabled = true;
@@ -138,6 +156,7 @@ public class EnemyScript : MonoBehaviour
 
     void Update()
     {
+        if (Time.timeScale == 0f) return;   // paused
         if (isDead) return;
 
         SyncInspectorStats();
@@ -200,6 +219,9 @@ public class EnemyScript : MonoBehaviour
             float distance = Vector3.Distance(transform.position, playerTarget.position);
             if (distance <= attackRange + 0.5f && playerStateScript != null)
             {
+                if (attackHitSFX != null && audioSource != null)
+                    audioSource.PlayOneShot(attackHitSFX);
+
                 playerStateScript.TakeDamage(attackDamage);
             }
         }
@@ -222,8 +244,16 @@ public class EnemyScript : MonoBehaviour
 
             if (Terrain.activeTerrain != null)
             {
-                float terrainY = Terrain.activeTerrain.SampleHeight(transform.position) + Terrain.activeTerrain.transform.position.y;
-                transform.position = new Vector3(transform.position.x, terrainY, transform.position.z);
+                Terrain t = Terrain.activeTerrain;
+                float terrainY = t.SampleHeight(transform.position) + t.transform.position.y;
+
+                if (!offsetSet)                      // remember the height you placed it at
+                {
+                    groundOffset = transform.position.y - terrainY;
+                    offsetSet = true;
+                }
+
+                transform.position = new Vector3(transform.position.x, terrainY + groundOffset, transform.position.z);
             }
         }
 
@@ -295,5 +325,20 @@ public class EnemyScript : MonoBehaviour
             releaseCallback(this);
         else
             gameObject.SetActive(false);
+
+
+        //give dna
+        if (dropPrefab != null)
+        {
+            Vector3 spawnPos = transform.position + dropOffset;
+
+            // Raycast down from slightly above the enemy to find the exact floor surface
+            if (Physics.Raycast(transform.position + Vector3.up * 2f, Vector3.down, out RaycastHit hit, 10f))
+            {
+                spawnPos = hit.point + new Vector3(0f, dropOffset.y, 0f);
+            }
+
+            Instantiate(dropPrefab, spawnPos, Quaternion.identity);
+        }
     }
 }
