@@ -19,10 +19,10 @@ public sealed class BossAnimationEventReceiver : MonoBehaviour
 
     public void BossWarningOn() { GetComponent<BossAttackWarningVisuals>()?.ShowWarning(); Raise(warningStarted, nameof(BossWarningOn)); }
     public void BossWarningOff() { GetComponent<BossAttackWarningVisuals>()?.HideWarning(); Raise(warningEnded, nameof(BossWarningOff)); }
-    public void BossLaserCharge() => Raise(laserCharged, nameof(BossLaserCharge));
-    public void BossLaserStart() => Raise(laserStarted, nameof(BossLaserStart));
-    public void BossLaserStop() => Raise(laserEnded, nameof(BossLaserStop));
-    public void BossProjectileRelease() => Raise(projectileReleased, nameof(BossProjectileRelease));
+    public void BossLaserCharge() { GetComponent<BossLaserVisual>()?.Charge(); Raise(laserCharged, nameof(BossLaserCharge)); }
+    public void BossLaserStart() { GetComponent<BossLaserVisual>()?.StartBeam(); Raise(laserStarted, nameof(BossLaserStart)); }
+    public void BossLaserStop() { GetComponent<BossLaserVisual>()?.StopBeam(); Raise(laserEnded, nameof(BossLaserStop)); }
+    public void BossProjectileRelease() { GetComponent<BossProjectileVisual>()?.Fire(); Raise(projectileReleased, nameof(BossProjectileRelease)); }
     public void BossStompImpact() => Raise(stompImpacted, nameof(BossStompImpact));
 
     private void Raise(AnimationCue cue, string cueName)

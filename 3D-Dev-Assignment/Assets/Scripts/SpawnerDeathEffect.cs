@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.VFX;
-
+    
 /// <summary>
 /// Plays the spawner's one-shot shrink, subtle darkening, and blood scatter death sequence.
 /// </summary>

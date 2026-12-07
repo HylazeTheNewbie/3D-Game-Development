@@ -11,43 +11,50 @@ public sealed class BossNavMeshPursuit : MonoBehaviour
     private NavMeshAgent agent;
     private Animator animator;
     private float nextRepath;
-    private bool attackPaused;
-    private static readonly int MoveSpeedHash = Animator.StringToHash("MoveSpeed");
+
+    private static readonly int MoveSpeed = Animator.StringToHash("MoveSpeed");
 
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
         animator = GetComponent<Animator>();
-        if (target == null)
+
+        if (!target)
         {
-            var player = GameObject.FindGameObjectWithTag("Player");
-            if (player != null) target = player.transform;
+            GameObject player = GameObject.FindGameObjectWithTag("Player");
+            if (player) target = player.transform;
         }
     }
 
     private void Update()
     {
-        if (agent == null || !agent.enabled || !agent.isOnNavMesh) return;
-        if (animator != null)
+        if (!agent || !agent.enabled || !agent.isOnNavMesh) return;
+
+        bool holdForAnimation = false;
+        if (animator)
         {
             float speed = Mathf.Clamp(agent.velocity.magnitude, 0f, agent.speed);
-            animator.SetFloat(MoveSpeedHash, speed, animationDampTime, Time.deltaTime);
+            animator.SetFloat(MoveSpeed, speed, animationDampTime, Time.deltaTime);
+
+            holdForAnimation = animator.GetCurrentAnimatorStateInfo(0).IsTag("Stationary");
+            if (animator.IsInTransition(0))
+                holdForAnimation |= animator.GetNextAnimatorStateInfo(0).IsTag("Stationary");
         }
-        if (attackPaused) return;
-        if (target != null && Time.time >= nextRepath)
+
+        if (agent.isStopped != holdForAnimation)
+            agent.isStopped = holdForAnimation;
+
+        if (holdForAnimation) return;
+        if (target && Time.time >= nextRepath)
         {
             agent.SetDestination(target.position);
             nextRepath = Time.time + repathInterval;
         }
     }
 
-    public void SetAttackPaused(bool paused)
+    public void SetTarget(Transform value)
     {
-        attackPaused = paused;
-        if (agent != null && agent.enabled && agent.isOnNavMesh)
-            agent.isStopped = paused;
-        if (!paused) nextRepath = 0f;
+        target = value;
+        nextRepath = 0f;
     }
-
-    public void SetTarget(Transform value) { target = value; }
 }
