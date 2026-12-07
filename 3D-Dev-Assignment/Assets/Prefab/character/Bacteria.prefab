@@ -1673,6 +1673,9 @@ MonoBehaviour:
   attackCooldown: 3
   attackHitDelay: 0.35
   deathHideDelay: 1
+  dropPrefab: {fileID: 8427563471331105041, guid: cd11ea4007c3d2541a9fc5c54a517bb0, type: 3}
+  dropOffset: {x: 0, y: 0.5, z: 0}
+  attackHitSFX: {fileID: 8300000, guid: 2b052c91c288fde4a954d1d276ce57e4, type: 3}
 --- !u!65 &840399612812828248
 BoxCollider:
   m_ObjectHideFlags: 0

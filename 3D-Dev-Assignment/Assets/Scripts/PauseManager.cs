@@ -54,14 +54,26 @@ public class PauseManager : MonoBehaviour
 
     Vector2 pauseHome, settingsHome, musicHome, controlsHome;
 
-    void Awake()
+    /*void Awake()
     {
-        // Cache home positions before anything moves
+        // every panel fills 70% x 76% of the screen, centered
+        foreach (GameObject p in new[] { pausePanel, settingsPanel, musicPanel, controlsPanel })
+        {
+            RectTransform r = GetRect(p);
+            if (r == null) continue;
+            r.anchorMin = new Vector2(0.15f, 0.12f);
+            r.anchorMax = new Vector2(0.85f, 0.88f);
+            r.pivot = new Vector2(0.5f, 0.5f);
+            r.offsetMin = Vector2.zero;
+            r.offsetMax = Vector2.zero;
+            r.localScale = Vector3.one;
+        }
+
         pauseHome = GetHome(pausePanel);
         settingsHome = GetHome(settingsPanel);
         musicHome = GetHome(musicPanel);
         controlsHome = GetHome(controlsPanel);
-    }
+    }*/
 
     void Start()
     {
@@ -93,10 +105,11 @@ public class PauseManager : MonoBehaviour
             pauseHudButton.onClick.AddListener(PauseGame);
 
         // Pause Panel Buttons
-        if (continueButton != null)
+        if(continueButton != null)
             continueButton.onClick.AddListener(ResumeGame);
         if (settingsButton != null && pausePanel != null && settingsPanel != null)
-            settingsButton.onClick.AddListener(() => Go(pausePanel, Stay, settingsPanel, Bottom));
+            settingsButton.onClick.AddListener(() => Go(pausePanel, Top, settingsPanel, Bottom));  
+
 
         // Reset Time.timeScale before FadeSceneButton triggers SceneFader
         if (mainMenuButton != null)
@@ -116,7 +129,7 @@ public class PauseManager : MonoBehaviour
                 controlsButton.onClick.AddListener(() => Go(settingsPanel, Top, controlsPanel, Bottom));
         }
         if (settingsBackButton != null && settingsPanel != null && pausePanel != null)
-            settingsBackButton.onClick.AddListener(() => Go(settingsPanel, Bottom, pausePanel, Stay));
+            settingsBackButton.onClick.AddListener(() => Go(settingsPanel, Bottom, pausePanel, Top));
 
         // Sub-panels back to Settings
         if (musicBackButton != null && musicPanel != null && settingsPanel != null)
@@ -148,36 +161,6 @@ public class PauseManager : MonoBehaviour
 #else
         return Input.GetKeyDown(fallbackPauseKey);
 #endif
-    }
-
-    public void PauseGame()
-    {
-        if (isPaused) return;
-        isPaused = true;
-
-        Time.timeScale = 0f;
-
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
-
-        if (pauseHudButton != null) pauseHudButton.gameObject.SetActive(false);
-
-        ResetPanelsToDefault();
-        if (pauseOverlayRoot != null) pauseOverlayRoot.SetActive(true);
-    }
-
-    public void ResumeGame()
-    {
-        if (!isPaused || isBusy) return;
-        isPaused = false;
-
-        Time.timeScale = 1f;
-
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
-
-        if (pauseOverlayRoot != null) pauseOverlayRoot.SetActive(false);
-        if (pauseHudButton != null) pauseHudButton.gameObject.SetActive(true);
     }
 
     void ResetPanelsToDefault()
@@ -279,5 +262,91 @@ public class PauseManager : MonoBehaviour
     {
         // Safety net: never leave the game frozen if the scene unloads
         Time.timeScale = 1f;
+    }
+
+    // The pause panel slides up from the bottom
+    IEnumerator OpenRoutine()
+    {
+        isBusy = true;
+
+        RectTransform rect = GetRect(pausePanel);
+        float height = ((RectTransform)pausePanel.transform.parent).rect.height;
+        Vector2 start = pauseHome + new Vector2(0, -height);
+
+        rect.anchoredPosition = start;
+
+        float timer = 0f;
+        while (timer < slideTime)
+        {
+            timer += Time.unscaledDeltaTime;
+            float t = Mathf.SmoothStep(0f, 1f, timer / slideTime);
+            rect.anchoredPosition = Vector2.Lerp(start, pauseHome, t);
+            yield return null;
+        }
+
+        rect.anchoredPosition = pauseHome;
+        isBusy = false;
+    }
+
+    // Whichever panel is open slides down, then the game resumes
+    IEnumerator CloseRoutine()
+    {
+        isBusy = true;
+
+        // Find the panel that is showing (pause, settings, music or controls)
+        GameObject open = pausePanel;
+        foreach (GameObject p in new[] { settingsPanel, musicPanel, controlsPanel })
+        {
+            if (p != null && p.activeSelf) open = p;
+        }
+
+        RectTransform rect = GetRect(open);
+        Vector2 home = HomeOf(open);
+        float height = ((RectTransform)open.transform.parent).rect.height;
+        Vector2 end = home + new Vector2(0, -height);
+
+        float timer = 0f;
+        while (timer < slideTime)
+        {
+            timer += Time.unscaledDeltaTime;
+            float t = Mathf.SmoothStep(0f, 1f, timer / slideTime);
+            rect.anchoredPosition = Vector2.Lerp(home, end, t);
+            yield return null;
+        }
+
+        // Now really resume
+        isPaused = false;
+        Time.timeScale = 1f;
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+
+        if (pauseOverlayRoot != null) pauseOverlayRoot.SetActive(false);
+        if (pauseHudButton != null) pauseHudButton.gameObject.SetActive(true);
+
+        rect.anchoredPosition = home;   // ready for the next pause
+        isBusy = false;
+    }
+
+    public void PauseGame()
+    {
+        if (isPaused || isBusy) return;
+        isPaused = true;
+
+        Time.timeScale = 0f;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+
+        if (pauseHudButton != null) pauseHudButton.gameObject.SetActive(false);
+
+        ResetPanelsToDefault();
+        if (pauseOverlayRoot != null) pauseOverlayRoot.SetActive(true);
+
+        StartCoroutine(OpenRoutine());
+    }
+
+    public void ResumeGame()
+    {
+        if (!isPaused || isBusy) return;
+        StartCoroutine(CloseRoutine());
     }
 }
