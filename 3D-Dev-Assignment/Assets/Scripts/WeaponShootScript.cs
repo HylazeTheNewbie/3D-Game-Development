@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Reflection;
 using SwitchbackGames.BulletTracers;
 using UnityEngine;
@@ -16,30 +17,38 @@ public class WeaponShootScript : MonoBehaviour
     public Transform muzzlePoint;
     public TMP_Text ammoText;
     public GameObject weaponIconUI;
+    public PlayerStateScript playerState;
+    public HitEffectManager hitEffectManager;
 
     [Header("2. Fire Mode & Ballistics")]
     public bool isAutomatic = true;
-    public float fireRate = 0.12f;
+    public float fireRate = 0.11f;
     public int pelletsPerShot = 1;
-    public float maxRange = 1000f;
+    public float maxRange = 150f;
     public LayerMask hitLayers = ~0;
 
-    [Header("3. Damage Settings")]
-    public float damage = 25f;
+    [Header("3. Damage & Mobility")]
+    public float damage = 28f;
     public float headshotMultiplier = 2f;
+    public bool headshotInstantKill = true;
+    [Tooltip("Bonus damage per level from PlayerStateScript (0.15 = +15% per level)")]
+    public float damageBonusPerLevel = 0.15f;
+    [Tooltip("1.0 = normal speed, 1.15 = +15% faster (SMG), 0.92 = -8% slower (Shotgun)")]
+    public float moveSpeedMultiplier = 1f;
 
     [Header("4. Spread & Recoil")]
     public float hipfireSpread = 0.012f;
     public float adsSpread = 0.001f;
-    public float recoilKickback = 0.03f;
+    public float recoilKickback = 0.035f;
     public float recoilUpAngle = 0.8f;
     public float recoilReturnSpeed = 15f;
 
     [Header("5. Ammo & Reload (Manual R Key Only)")]
     public int magazineSize = 30;
     public int reserveAmmo = 90;
+    public int maxReserveAmmo = 90;
     public bool infiniteReserveAmmo = false;
-    public float reloadTime = 1.5f;
+    public float reloadTime = 1.6f;
 
     [Header("6. Procedural Reload Transform Animation")]
     public bool useProceduralReload = true;
@@ -64,6 +73,18 @@ public class WeaponShootScript : MonoBehaviour
     public AudioClip reloadSound;
     [Range(0f, 1f)] public float reloadVolume = 0.8f;
     public AudioClip emptyClickSound;
+
+    private static readonly Dictionary<(EntityId, string), float> _baseSpeedCache = new Dictionary<(EntityId, string), float>();
+    private static readonly HashSet<string> _targetSpeedFieldNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "movespeed", "walkspeed", "sprintspeed", "runspeed", "speed", "maxspeed"
+    };
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetSpeedCache()
+    {
+        _baseSpeedCache.Clear();
+    }
 
     private AudioSource[] _audioSources;
     private int _audioIndex;
@@ -111,6 +132,17 @@ public class WeaponShootScript : MonoBehaviour
 
         _proceduralWeapon = GetComponentInParent<ProceduralFPSWeaponScript>();
 
+        if (playerState == null)
+        {
+            playerState = GetComponentInParent<PlayerStateScript>();
+            if (playerState == null) playerState = FindFirstObjectByType<PlayerStateScript>();
+        }
+
+        if (hitEffectManager == null)
+        {
+            hitEffectManager = FindFirstObjectByType<HitEffectManager>();
+        }
+
         if (ammoText == null && transform.root != null)
         {
             WeaponShootScript[] siblingWeapons = transform.root.GetComponentsInChildren<WeaponShootScript>(true);
@@ -145,6 +177,18 @@ public class WeaponShootScript : MonoBehaviour
         }
     }
 
+    private float GetPlayerStateDamageMultiplier()
+    {
+        if (playerState == null)
+        {
+            playerState = GetComponentInParent<PlayerStateScript>();
+            if (playerState == null) playerState = FindFirstObjectByType<PlayerStateScript>();
+            if (playerState == null) return 1f;
+        }
+
+        return 1f + Mathf.Max(0, playerState.CurrentLevel - 1) * damageBonusPerLevel;
+    }
+
     private void OnEnable()
     {
         _isReloading = false;
@@ -166,6 +210,7 @@ public class WeaponShootScript : MonoBehaviour
             _reloadAction.Enable();
         }
 
+        ApplyMoveSpeedMultiplier(moveSpeedMultiplier);
         SetWeaponIconActive(true);
         UpdateAmmoUI();
     }
@@ -180,6 +225,7 @@ public class WeaponShootScript : MonoBehaviour
         _isReloading = false;
         _inReloadPose = false;
         RestoreAdsAfterReload();
+        ApplyMoveSpeedMultiplier(1f);
         SetWeaponIconActive(false);
 
         if (_fireAction != null)
@@ -261,10 +307,6 @@ public class WeaponShootScript : MonoBehaviour
 
     private void Shoot()
     {
-        if (Time.timeScale == 0f)//pause
-        {
-            return;
-        }
         if (playerCamera == null || muzzlePoint == null) return;
 
         float randomPitch = 1f + UnityEngine.Random.Range(-pitchVariation, pitchVariation);
@@ -311,6 +353,16 @@ public class WeaponShootScript : MonoBehaviour
                 if (hits[i].collider.isTrigger && enemy == null) continue;
 
                 targetPoint = hits[i].point;
+
+                if (hitEffectManager == null)
+                {
+                    hitEffectManager = FindFirstObjectByType<HitEffectManager>();
+                }
+                if (hitEffectManager != null)
+                {
+                    hitEffectManager.Spawn(hits[i]);
+                }
+
                 OnHit(hits[i], enemy);
                 break;
             }
@@ -332,15 +384,13 @@ public class WeaponShootScript : MonoBehaviour
 
     private void OnHit(RaycastHit hit, EnemyScript enemy)
     {
-        if (enemy == null)
-        {
-            Debug.Log($"[WeaponShoot] Hit non-enemy: {hit.collider.name}");
-            return;
-        }
+        if (enemy == null) return;
 
         bool isHeadshot = (hit.collider == enemy.headCollider);
-        float finalDamage = isHeadshot ? damage * headshotMultiplier : damage;
-        Debug.Log($"[WeaponShoot] Hit Enemy: {enemy.name} | Collider: {hit.collider.name} | Headshot: {isHeadshot} | Damage: {finalDamage}");
+        float scaledDamage = damage * GetPlayerStateDamageMultiplier();
+        float finalDamage = isHeadshot
+            ? (headshotInstantKill ? Mathf.Max(enemy.maxHealth, scaledDamage * headshotMultiplier) : scaledDamage * headshotMultiplier)
+            : scaledDamage;
 
         BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
         Type enemyType = enemy.GetType();
@@ -374,6 +424,42 @@ public class WeaponShootScript : MonoBehaviour
         }
 
         enemy.OnHit(hit.collider);
+    }
+
+    private void ApplyMoveSpeedMultiplier(float multiplier)
+    {
+        Transform root = transform.root;
+        if (root == null) return;
+
+        MonoBehaviour[] components = root.GetComponentsInChildren<MonoBehaviour>(true);
+        BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
+
+        for (int i = 0; i < components.Length; i++)
+        {
+            MonoBehaviour comp = components[i];
+            if (comp == null || comp is WeaponShootScript || comp is ProceduralFPSWeaponScript) continue;
+
+            Type type = comp.GetType();
+            string ns = type.Namespace ?? "";
+            if (ns.StartsWith("UnityEngine") || ns.StartsWith("TMPro") || ns.StartsWith("SwitchbackGames")) continue;
+
+            FieldInfo[] fields = type.GetFields(flags);
+            for (int f = 0; f < fields.Length; f++)
+            {
+                FieldInfo field = fields[f];
+                if (field.FieldType != typeof(float)) continue;
+                if (!_targetSpeedFieldNames.Contains(field.Name)) continue;
+
+                var key = (comp.GetEntityId(), field.Name);
+                if (!_baseSpeedCache.TryGetValue(key, out float baseVal))
+                {
+                    baseVal = (float)field.GetValue(comp);
+                    _baseSpeedCache[key] = baseVal;
+                }
+
+                field.SetValue(comp, baseVal * multiplier);
+            }
+        }
     }
 
     private void ApplyRecoilKick()
@@ -500,6 +586,23 @@ public class WeaponShootScript : MonoBehaviour
         {
             UpdateAmmoUI();
         }
+    }
+
+    public bool AddReserveAmmoPercent(float percent)
+    {
+        if (infiniteReserveAmmo) return false;
+
+        int cap = maxReserveAmmo > 0 ? maxReserveAmmo : reserveAmmo;
+        if (reserveAmmo >= cap) return false;
+
+        int addAmount = Mathf.Max(1, Mathf.CeilToInt(cap * percent));
+        reserveAmmo = Mathf.Min(cap, reserveAmmo + addAmount);
+
+        if (isActiveAndEnabled && !_isReloading)
+        {
+            UpdateAmmoUI();
+        }
+        return true;
     }
 
     private void PlaySound(AudioClip clip, float volume, float pitch)
