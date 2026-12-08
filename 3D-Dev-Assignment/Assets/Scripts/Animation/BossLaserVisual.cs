@@ -8,7 +8,7 @@ public sealed class BossLaserVisual : MonoBehaviour
     [SerializeField, Min(1f)] private float beamLength = 40f;
     private LineRenderer beam;
     private Vector3 aimDirection;
-    private bool tracking;
+    private bool tracking; public bool IsActive => beam && beam.enabled && tracking;
 
     private void Awake()
     {
@@ -51,5 +51,6 @@ public sealed class BossLaserVisual : MonoBehaviour
         beam.startWidth = .3f; beam.endWidth = .18f;
     }
 
+    public bool TryGetBeamSegment(out Vector3 start, out Vector3 end) { start = Origin; end = Origin + aimDirection * beamLength; return IsActive; }
     public void StopBeam() { if (beam) beam.enabled = false; tracking = false; }
 }

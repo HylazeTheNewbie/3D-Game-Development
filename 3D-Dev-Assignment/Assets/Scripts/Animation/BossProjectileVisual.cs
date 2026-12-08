@@ -65,7 +65,7 @@ public sealed class BossProjectileVisual : MonoBehaviour
         }
         orb.gameObject.SetActive(false);
         impact.transform.position=ground+Vector3.up*.06f; impact.transform.localScale=Vector3.one*impactRadius;
-        impact.gameObject.SetActive(true); yield return new WaitForSeconds(.5f);
+        impact.gameObject.SetActive(true); GetComponent<BossAnimationEventReceiver>()?.BossProjectileImpact(ground); yield return new WaitForSeconds(.5f);
         impact.gameObject.SetActive(false); flight=null;
     }
 }

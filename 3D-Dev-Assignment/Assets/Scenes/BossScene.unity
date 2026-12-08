@@ -449,6 +449,10 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: -19.01
       objectReference: {fileID: 0}
+    - target: {fileID: 5213257021135445274, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
+      propertyPath: healthSource
+      value: 
+      objectReference: {fileID: 466227069}
     - target: {fileID: 6061078875605590573, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.5
@@ -516,6 +520,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6869845077773531287, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
       insertIndex: -1
       addedObject: {fileID: 466227059}
+    - targetCorrespondingSourceObject: {fileID: 6869845077773531287, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 466227069}
+    - targetCorrespondingSourceObject: {fileID: 6869845077773531287, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 466227068}
   m_SourcePrefab: {fileID: 100100000, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
 --- !u!1 &466227057 stripped
 GameObject:
@@ -542,6 +552,46 @@ MonoBehaviour:
   bossHealth: {fileID: 1623378862}
   spawnerHealth: {fileID: 916372927}
   testStep: 10
+--- !u!114 &466227060 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5213257021135445274, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
+  m_PrefabInstance: {fileID: 466227056}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 466227057}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 92e6450db9dbb6a4ab1cd45abb92e735, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerStateScript
+--- !u!114 &466227068
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 466227057}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a8527dda790bee459a9d2eb9badf246, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealthAdapter
+  healthSource: {fileID: 466227069}
+  legacySource: {fileID: 466227060}
+--- !u!114 &466227069
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 466227057}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15b8c1a6bc19c9c49a59024f7b17bc7c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HealthComponent
+  maxHealth: 100
+  isInvulnerable: 0
+  currentHealth: 100
 --- !u!4 &616404171 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 400022, guid: 655a837a2979acd49b85d1a0401fc0aa, type: 3}
@@ -1686,6 +1736,18 @@ MonoBehaviour:
   stompImpacted:
     m_PersistentCalls:
       m_Calls: []
+  playerHealth: {fileID: 466227069}
+  damageGracePeriod: 0.5
+  punchDamage: 15
+  stabDamage: 25
+  projectileDamage: 20
+  stompDamage: 20
+  laserDamage: 5
+  punchRange: 6
+  stabRange: 7
+  stompRadius: 5
+  projectileRadius: 2.5
+  laserWidth: 1.2
 --- !u!114 &1623378865
 MonoBehaviour:
   m_ObjectHideFlags: 0
