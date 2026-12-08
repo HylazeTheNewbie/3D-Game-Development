@@ -1,15 +1,86 @@
 using System;
 using BloodyHell.Interface;
 using UnityEngine;
-public sealed class PlayerHealthAdapter : MonoBehaviour, IHealthDisplaySource {
- [SerializeField] private PlayerStateScript source;
- private float currentHealth; private float maxHealth; private bool hasStarted;
- public float CurrentHealth => source != null ? source.CurrentHealth : currentHealth;
- public float MaxHealth => source != null ? source.maxHealth : maxHealth;
- public event Action<float,float> OnHealthChanged;
- private void OnEnable(){if(source==null){source=GetComponent<PlayerStateScript>();if(source==null)source=GetComponentInChildren<PlayerStateScript>(true);if(source==null)source=GetComponentInParent<PlayerStateScript>();}if(source!=null)source.OnHealthChanged+=HandleHealthChanged;if(hasStarted)Refresh(true);}
- private void Start(){hasStarted=true;Refresh(true);}
- private void OnDisable(){if(source!=null)source.OnHealthChanged-=HandleHealthChanged;}
- private void HandleHealthChanged(float current,float maximum){currentHealth=current;maxHealth=maximum;OnHealthChanged?.Invoke(currentHealth,maxHealth);}
- private void Refresh(bool notify){if(source==null)return;currentHealth=source.CurrentHealth;maxHealth=source.maxHealth;if(notify)OnHealthChanged?.Invoke(currentHealth,maxHealth);}
+
+[DisallowMultipleComponent]
+public sealed class PlayerHealthAdapter : MonoBehaviour, IHealthDisplaySource
+{
+    [SerializeField] private HealthComponent healthSource;
+    [SerializeField] private PlayerStateScript legacySource;
+    private bool deathForwarded;
+
+    public float CurrentHealth => healthSource ? healthSource.CurrentHealth : legacySource ? legacySource.CurrentHealth : 0f;
+    public float MaxHealth => healthSource ? healthSource.MaxHealth : legacySource ? legacySource.maxHealth : 0f;
+    public event Action<float, float> OnHealthChanged;
+    public event Action OnKilled;
+
+    private void OnEnable()
+    {
+        if (!healthSource) healthSource = GetComponent<HealthComponent>();
+        if (!legacySource) legacySource = GetComponent<PlayerStateScript>();
+
+        if (healthSource)
+        {
+            healthSource.OnHealthChanged += HandleHealthChanged;
+            healthSource.OnKilled += HandleKilled;
+        }
+        else if (legacySource)
+        {
+            legacySource.OnHealthChanged += HandleLegacyHealthChanged;
+            legacySource.OnPlayerDeath += HandleLegacyKilled;
+        }
+    }
+
+    private void Start()
+    {
+        if (healthSource) SyncLegacyHealth(healthSource.CurrentHealth, healthSource.MaxHealth);
+        OnHealthChanged?.Invoke(CurrentHealth, MaxHealth);
+    }
+
+    private void OnDisable()
+    {
+        if (healthSource)
+        {
+            healthSource.OnHealthChanged -= HandleHealthChanged;
+            healthSource.OnKilled -= HandleKilled;
+        }
+        else if (legacySource)
+        {
+            legacySource.OnHealthChanged -= HandleLegacyHealthChanged;
+            legacySource.OnPlayerDeath -= HandleLegacyKilled;
+        }
+    }
+
+    private void HandleHealthChanged(float current, float maximum)
+    {
+        SyncLegacyHealth(current, maximum);
+        OnHealthChanged?.Invoke(current, maximum);
+    }
+
+    private void SyncLegacyHealth(float current, float maximum)
+    {
+        if (!legacySource) return;
+
+        legacySource.maxHealth = maximum;
+        float difference = legacySource.currentHealth - current;
+        if (difference > 0f) legacySource.TakeDamage(difference);
+        else if (difference < 0f) legacySource.Heal(-difference);
+    }
+
+    private void HandleKilled(DamageInfo info)
+    {
+        if (deathForwarded) return;
+        deathForwarded = true;
+        OnKilled?.Invoke();
+    }
+
+    private void HandleLegacyHealthChanged(float current, float maximum) =>
+        OnHealthChanged?.Invoke(current, maximum);
+
+    private void HandleLegacyKilled()
+    {
+        if (deathForwarded) return;
+        deathForwarded = true;
+        OnKilled?.Invoke();
+    }
 }

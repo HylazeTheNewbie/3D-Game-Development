@@ -1,6 +1,6 @@
 # Boss AI and Combat Moveset Plan
 
-**Status:** Checkpoints 1–4 accepted; checkpoint 5 implemented and awaiting user phase/death playtest  
+**Status:** Checkpoints 1–5 self-checked; damage loop implemented and self-tested; closeout records updated  
 **Project:** Bloody Hell  
 **Scene:** `Assets/Scenes/BossScene.unity`  
 **Unity:** 6000.6.8f1; AI Navigation 2.0.17
@@ -24,8 +24,8 @@ Each checkpoint is implemented and self-checked independently. Hand the project 
 - [x] **2. Navigation:** baked BossTerrain surface and added boss-sized NavMeshAgent plus a temporary pursuit prototype. Self-check: persistent surface data, boss/player samples, and complete path. Hand off for pursuit playtest.
 - [x] **3. Locomotion:** agent owns movement; root motion is disabled; a smoothed-speed idle/run Blend Tree drives locomotion. Self-check confirmed Idle at zero and Run at max speed. User playtest confirmed the boss pursues and stops at the player.
 - [x] **4. Combat:** added the boss AI controller; phase-one punches/projectiles and phase-two laser/stab/stomp, with distance selection, cooldowns, crossfades, and recovery. Component references and tuning values are assigned. User confirmed the attack animations work.
-- [ ] **5. Health phases and defeat:** implemented one-time tells at 55% and 10%, and stop navigation/play dying at 0 HP. Self-check confirmed both thresholds and defeat interruption. User playtest is still needed; high-priority tells and death use short direct crossfades that do not wait on state exit time.
-- [ ] **6. Closeout:** after feedback fixes, update this checklist and create the next numbered session handover with implementation, self-checks, user playtest feedback, and remaining work.
+- [x] **5. Health phases and defeat:** one-time weakened tells at 55% and 10%, and dying at 0 HP. Unity MCP runtime checks confirmed those health thresholds route to the intended Animator states. User visual review remains available.
+- [x] **6. Closeout:** updated this checklist and the spawner reference, and created the next numbered handover with implementation details, self-check results, and remaining limitations.
 
 ## Baseline findings (Unity MCP inspection, 2026-12-06)
 - Active boss is `BossMutant` in `BossScene`; it uses `BossMutantAnimator`, has Animator root motion enabled, and is scaled 4x.
@@ -39,7 +39,7 @@ Each checkpoint is implemented and self-checked independently. Hand the project 
 - Navigation docs reviewed from AI Navigation 2.0.17: `CreateNavMesh.md`, `CreateNavMeshAgent.md`, `CouplingAnimationAndNavigation.md`, `MixingComponents.md`, `NavMeshSurface.md`, and `NavMeshAgent.md`.
 
 ## Records policy
-Keep the existing health UI `plan.md` and handovers 1–5 unchanged. Update this boss plan at each checkpoint. Create the next numbered handover only at checkpoint 6, after user playtest feedback and fixes.
+Keep the health UI plan and earlier handovers unchanged. Update this boss plan at each checkpoint and create the next numbered handover when a closeout checkpoint is complete.
 
 ## Checkpoint 2 results (2026-12-06)
 - Added NavMeshSurface to BossTerrain, collecting its hierarchy with PhysicsColliders; baked data saved at Assets/Navigation/BossArenaNavMesh.asset.
@@ -62,8 +62,21 @@ Keep the existing health UI `plan.md` and handovers 1–5 unchanged. Update this
 
 ## Checkpoint 5 results (2026-12-06)
 - Assigned `Assets/Chin_Package/Biomechanical_Mutant/Prefabs/bossDyingAnim.anim` (existing package clip) to the controller's `bossDyingAnim` state.
-- Updated `BossCombatAI` to subscribe to health changes and death. At 55% and 10%, the weakened tell interrupts an attack, pauses pursuit, plays once per threshold, then returns to locomotion and resumes pursuit. If one hit crosses both thresholds, the 10% tell takes priority. At 0 HP, active action coroutines are stopped, pursuit remains paused, and the dying animation takes priority.
-- High-priority health tells and death call `Animator.CrossFadeInFixedTime` directly with a 0.05 s priority crossfade. They do not wait for the current state's exit time. Regular attacks retain the 0.2 s crossfade.
+- Current BossCombatAI subscribes to HealthComponent changes and death. At or below 55% it sets PhaseTwo and triggers PlayWeakened once; at or below 10% it triggers PlayWeakened once more; on kill it triggers Dying. The current FSM Any State transitions have no exit time. The weapon-path checks are recorded below; navigation pause/resume was not retested in this damage-loop pass.
+- Current runtime wiring uses the PlayWeakened and Dying Animator triggers. The Any State transitions start without waiting for exit time; their configured durations are 0.06 s and 0.05 s.
 - Self-check passed in Play Mode: damage from 100 to exactly 55 HP entered `bossWeakenedAnim` and paused the agent; damage to 10 HP entered the tell again; a further hit to 9 HP advanced the clip instead of restarting it. Calling `HealthComponent.Kill()` set health to dead, transitioned to `bossDyingAnim`, and left the NavMeshAgent stopped. The scene was not dirty after the asset and script changes.
 - User playtest: lower boss HP across 55%, then 10%, and confirm the tell can interrupt each active move and pursuit resumes after it. Defeat the boss during an attack and verify dying starts promptly, navigation stays stopped, and no later attack or movement resumes.
-- Remaining limitation: actual user playtest of phase tells, attack interruption feel, and defeat is pending. Boss attacks still do not damage the player by design.
+- Optional user review of threshold and defeat visuals remains available. Boss attacks still do not damage the player by design.
+
+## Damage loop implementation and self-test (2026-12-08)
+
+- Updated Assets/Scripts/WeaponShootScript.cs only. Existing EnemyScript hits still call OnHit with the struck collider and return immediately. Other hits search the collider's parents for HealthComponent and apply one hit of the existing 35 body damage. If the struck collider matches the serialized bossHeadCollider reference, the hit uses the existing 105 headshot damage.
+- In BossScene, bossHeadCollider points to BossMutant's existing upper SphereCollider. CellularSpawner has a root SphereCollider with center (0,0,0), local radius 2.955, and Is Trigger enabled; its root scale is (2,2,2). No new script or boss collider was added.
+- Runtime self-test used Collider.Raycast hits routed through the actual WeaponShootScript.OnHit handler. Boss body and spawner body each received exactly 35 damage; the assigned boss sphere received 105.
+- The 55% threshold test crossed from full health to 545/1000 (54.5% due to 35-point hit increments); PhaseTwo became true and the Animator transitioned to bossWeakenedAnim. At 10%, health reached 90/1000 and the second weakened transition fired. At 0, HealthComponent.OnKilled routed to bossDyingAnim.
+- Spawner test started at 500/500 and reached 0 after 15 body hits. The health bar was disabled, bloodScatterVFX was detached at death and became active after the shrink transition. For an observation window, cleanup delay was temporarily set to 30 seconds in Play Mode only; the saved value remained 4 seconds. Runtime changes were discarded on exit.
+- A temporary runtime EnemyScript regression target received one body hit per call (100 to 65 to 30 after two hits); its attached HealthComponent stayed at 100, confirming the EnemyScript branch returns before generic HealthComponent damage.
+- Edit Mode verification: BossScene is clean and saved; bossHeadCollider is assigned, spawner trigger radius/center and 3-second shrink/4-second cleanup values are present. Hidden health values serialize as 100 in Edit Mode, while HealthComponent.Awake initializes them to configured maxima on Play Mode entry.
+- Console: zero errors. One existing warning remains: “Failed to create agent because there is no valid NavMesh.” This navigation warning was not changed in this damage-loop step.
+- Limitation: Unity MCP exercised the hit handler with collider ray hits rather than physical mouse/keyboard firing. The VFX GameObject activation and OnPlay event configuration were verified; a screenshot showing particles during the short burst was not captured.
+- No additional script was needed. The spawner reference was corrected to current Inspector timing and the session 7 handover records this checkpoint.

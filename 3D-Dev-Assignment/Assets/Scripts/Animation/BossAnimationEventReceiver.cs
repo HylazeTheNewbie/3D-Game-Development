@@ -1,33 +1,15 @@
-using System;
-using UnityEngine;
-using UnityEngine.Events;
-
-[DisallowMultipleComponent]
-public sealed class BossAnimationEventReceiver : MonoBehaviour
-{
-    [Serializable] public sealed class AnimationCue : UnityEvent { }
-
-    [SerializeField] private AnimationCue warningStarted = new AnimationCue();
-    [SerializeField] private AnimationCue warningEnded = new AnimationCue();
-    [SerializeField] private AnimationCue laserCharged = new AnimationCue();
-    [SerializeField] private AnimationCue laserStarted = new AnimationCue();
-    [SerializeField] private AnimationCue laserEnded = new AnimationCue();
-    [SerializeField] private AnimationCue projectileReleased = new AnimationCue();
-    [SerializeField] private AnimationCue stompImpacted = new AnimationCue();
-
-    public event Action<string> AnimationEventReceived;
-
-    public void BossWarningOn() { GetComponent<BossAttackWarningVisuals>()?.ShowWarning(); Raise(warningStarted, nameof(BossWarningOn)); }
-    public void BossWarningOff() { GetComponent<BossAttackWarningVisuals>()?.HideWarning(); Raise(warningEnded, nameof(BossWarningOff)); }
-    public void BossLaserCharge() => Raise(laserCharged, nameof(BossLaserCharge));
-    public void BossLaserStart() => Raise(laserStarted, nameof(BossLaserStart));
-    public void BossLaserStop() => Raise(laserEnded, nameof(BossLaserStop));
-    public void BossProjectileRelease() => Raise(projectileReleased, nameof(BossProjectileRelease));
-    public void BossStompImpact() => Raise(stompImpacted, nameof(BossStompImpact));
-
-    private void Raise(AnimationCue cue, string cueName)
-    {
-        cue.Invoke();
-        AnimationEventReceived?.Invoke(cueName);
-    }
+using System; using BloodyHell.Interface; using UnityEngine; using UnityEngine.Events;
+[DisallowMultipleComponent] public sealed class BossAnimationEventReceiver:MonoBehaviour {
+[Serializable] public sealed class AnimationCue:UnityEvent{} [SerializeField] private AnimationCue warningStarted=new AnimationCue(),warningEnded=new AnimationCue(),laserCharged=new AnimationCue(),laserStarted=new AnimationCue(),laserEnded=new AnimationCue(),projectileReleased=new AnimationCue(),stompImpacted=new AnimationCue();
+[Header("Player Damage")] [SerializeField] private HealthComponent playerHealth; [SerializeField,Min(0)] private float damageGracePeriod=.5f; [SerializeField,Min(0)] private float punchDamage=15,stabDamage=25,projectileDamage=20,stompDamage=20,laserDamage=5; [SerializeField,Min(.1f)] private float punchRange=6,stabRange=7,stompRadius=5,projectileRadius=2.5f,laserWidth=1.2f; private float nextDamageTime;
+public event Action<string> AnimationEventReceived; private void Awake(){if(!playerHealth&&GameObject.Find("Player"))playerHealth=GameObject.Find("Player").GetComponent<HealthComponent>();}
+public void BossWarningOn(){GetComponent<BossAttackWarningVisuals>()?.ShowWarning();Raise(warningStarted,nameof(BossWarningOn));} public void BossWarningOff(){GetComponent<BossAttackWarningVisuals>()?.HideWarning();Raise(warningEnded,nameof(BossWarningOff));}
+public void BossLaserCharge(){GetComponent<BossLaserVisual>()?.Charge();Raise(laserCharged,nameof(BossLaserCharge));} public void BossLaserStart(){GetComponent<BossLaserVisual>()?.StartBeam();Raise(laserStarted,nameof(BossLaserStart));} public void BossLaserStop(){GetComponent<BossLaserVisual>()?.StopBeam();Raise(laserEnded,nameof(BossLaserStop));}
+public void BossProjectileRelease(){GetComponent<BossProjectileVisual>()?.Fire();Raise(projectileReleased,nameof(BossProjectileRelease));} public void BossProjectileImpact(Vector3 point){if(Near(point,projectileRadius))Damage(projectileDamage);}
+public void BossStompImpact(){if(Near(transform.position,stompRadius))Damage(stompDamage);Raise(stompImpacted,nameof(BossStompImpact));} public void BossPunchImpact(){if(InFront(punchRange))Damage(punchDamage);} public void BossStabImpact(){if(InFront(stabRange))Damage(stabDamage);}
+private void Update(){var laser=GetComponent<BossLaserVisual>();if(!laser||!laser.IsActive||!laser.TryGetBeamSegment(out var a,out var b)||!playerHealth||!playerHealth.IsAlive)return;Vector3 p=playerHealth.transform.position+Vector3.up;Vector3 ab=b-a;float t=Mathf.Clamp01(Vector3.Dot(p-a,ab)/Mathf.Max(.001f,ab.sqrMagnitude));if(Vector3.Distance(p,a+ab*t)<=laserWidth)Damage(laserDamage);}
+private bool Near(Vector3 point,float radius)=>playerHealth&&playerHealth.IsAlive&&Vector3.Distance(point,playerHealth.transform.position)<=radius;
+private bool InFront(float range){if(!playerHealth||!playerHealth.IsAlive)return false;Vector3 d=playerHealth.transform.position-transform.position;d.y=0;Vector3 f=transform.forward;f.y=0;return d.magnitude<=range&&Vector3.Angle(f,d)<=85;}
+private void Damage(float amount){if(!playerHealth||!playerHealth.IsAlive||Time.time<nextDamageTime)return;nextDamageTime=Time.time+damageGracePeriod;playerHealth.TakeDamage(new DamageInfo(amount));}
+private void Raise(AnimationCue cue,string name){cue.Invoke();AnimationEventReceived?.Invoke(name);}
 }

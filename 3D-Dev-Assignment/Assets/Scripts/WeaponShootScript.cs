@@ -23,6 +23,7 @@ public class WeaponShootScript : MonoBehaviour
     public int pelletsPerShot = 1;
     public float maxRange = 1000f;
     public LayerMask hitLayers = ~0;
+    [SerializeField] private Collider bossHeadCollider;
 
     [Header("3. Damage Settings")]
     public float damage = 25f;
