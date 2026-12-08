@@ -10,15 +10,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: eb582445856daa44289ba8815b62d73e, type: 3}
       propertyPath: m_LocalScale.x
-      value: 5
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: eb582445856daa44289ba8815b62d73e, type: 3}
       propertyPath: m_LocalScale.y
-      value: 5
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: eb582445856daa44289ba8815b62d73e, type: 3}
       propertyPath: m_LocalScale.z
-      value: 5
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: eb582445856daa44289ba8815b62d73e, type: 3}
       propertyPath: m_LocalPosition.x
@@ -142,6 +142,9 @@ MonoBehaviour:
   attackCooldown: 3
   attackHitDelay: 0.35
   deathHideDelay: 2
+  dropPrefab: {fileID: 8427563471331105041, guid: cd11ea4007c3d2541a9fc5c54a517bb0, type: 3}
+  dropOffset: {x: 0, y: 0.5, z: 0}
+  attackHitSFX: {fileID: 8300000, guid: 2b052c91c288fde4a954d1d276ce57e4, type: 3}
 --- !u!65 &1675843821083283134
 BoxCollider:
   m_ObjectHideFlags: 0
