@@ -450,9 +450,17 @@ PrefabInstance:
       value: -19.01
       objectReference: {fileID: 0}
     - target: {fileID: 5213257021135445274, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
+      propertyPath: maxHealth
+      value: 120
+      objectReference: {fileID: 0}
+    - target: {fileID: 5213257021135445274, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
       propertyPath: healthSource
       value: 
-      objectReference: {fileID: 466227069}
+      objectReference: {fileID: 0}
+    - target: {fileID: 5213257021135445274, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
+      propertyPath: currentHealth
+      value: 120
+      objectReference: {fileID: 0}
     - target: {fileID: 6061078875605590573, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.5
@@ -522,10 +530,10 @@ PrefabInstance:
       addedObject: {fileID: 466227059}
     - targetCorrespondingSourceObject: {fileID: 6869845077773531287, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 466227069}
+      addedObject: {fileID: 466227077}
     - targetCorrespondingSourceObject: {fileID: 6869845077773531287, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 466227068}
+      addedObject: {fileID: 466227078}
   m_SourcePrefab: {fileID: 100100000, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
 --- !u!1 &466227057 stripped
 GameObject:
@@ -563,7 +571,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 92e6450db9dbb6a4ab1cd45abb92e735, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerStateScript
---- !u!114 &466227068
+--- !u!114 &466227077
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -572,12 +580,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 466227057}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3a8527dda790bee459a9d2eb9badf246, type: 3}
+  m_Script: {fileID: 11500000, guid: ae30b5620fc0de24d99ceee81cec1991, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealthAdapter
-  healthSource: {fileID: 466227069}
-  legacySource: {fileID: 466227060}
---- !u!114 &466227069
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerCombatHealth
+  maxHealth: 120
+  currentHealth: 120
+  invulnerable: 0
+  healthFill: {fileID: 2133801781}
+  legacyHealth: {fileID: 466227060}
+--- !u!114 &466227078
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -586,12 +597,14 @@ MonoBehaviour:
   m_GameObject: {fileID: 466227057}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 15b8c1a6bc19c9c49a59024f7b17bc7c, type: 3}
+  m_Script: {fileID: 11500000, guid: 7b38485758ad6de47b69f07ec97716ba, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::HealthComponent
-  maxHealth: 100
-  isInvulnerable: 0
-  currentHealth: 100
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerShotDamageBridge
+  bossHealth: {fileID: 1623378862}
+  spawnerHealth: {fileID: 916372927}
+  bossHeadCollider: {fileID: 1497621757}
+  bodyDamage: 35
+  bossHeadshotDamage: 105
 --- !u!4 &616404171 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 400022, guid: 655a837a2979acd49b85d1a0401fc0aa, type: 3}
@@ -1665,6 +1678,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 100106, guid: 655a837a2979acd49b85d1a0401fc0aa, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1623378870}
+    - targetCorrespondingSourceObject: {fileID: 100106, guid: 655a837a2979acd49b85d1a0401fc0aa, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1623378871}
   m_SourcePrefab: {fileID: 100100000, guid: 655a837a2979acd49b85d1a0401fc0aa, type: 3}
 --- !u!95 &1623378861 stripped
 Animator:
@@ -1736,7 +1752,7 @@ MonoBehaviour:
   stompImpacted:
     m_PersistentCalls:
       m_Calls: []
-  playerHealth: {fileID: 466227069}
+  playerHealth: {fileID: 0}
   damageGracePeriod: 0.5
   punchDamage: 15
   stabDamage: 25
@@ -1845,6 +1861,34 @@ MonoBehaviour:
   target: {fileID: 466227058}
   turnSpeed: 25
   beamLength: 40
+--- !u!114 &1623378871
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1497621753}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 40a5fefc74845e941985fc31b6c5169b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossAttackDamageController
+  player: {fileID: 466227077}
+  laserVisual: {fileID: 1623378870}
+  punchDamage: 12
+  stabDamage: 20
+  projectileDamage: 16
+  stompDamage: 22
+  laserDamage: 4
+  punchRange: 6
+  stabRange: 7
+  stompRadius: 5
+  projectileRadius: 2.5
+  laserWidth: 1.2
+  playerAimHeight: 1
+  damageGracePeriod: 0.65
+  laserTickInterval: 0.65
+  projectileFlightDuration: 0.8
 --- !u!1001 &1664210051
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2428,6 +2472,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e3bd8d5bfe031864091ac17885639788, type: 3}
+--- !u!114 &2133801781 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6625844068187658964, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
+  m_PrefabInstance: {fileID: 466227056}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
 --- !u!1001 &1981912617564081193
 PrefabInstance:
   m_ObjectHideFlags: 0
