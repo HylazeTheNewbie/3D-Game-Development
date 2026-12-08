@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 59b3f1047c857ce468fd656aee397444, type: 3}
   m_Name: AK74_AimData
   m_EditorClassIdentifier: Assembly-CSharp::Kinemation.SightsAligner.TargetAimData
-  aimLoc: {x: -0.7854443, y: 1.0213625, z: 3.54977}
-  aimRot: {x: -0.11198065, y: -0.09978934, z: -0.011897977, w: 0.9886163}
+  aimLoc: {x: -0, y: -0, z: 0}
+  aimRot: {x: 0, y: 0, z: 0, w: 1}
   staticPose: {fileID: 0}
   stateName: NewWhiteBloodCellAnimator
