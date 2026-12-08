@@ -14,6 +14,7 @@ public class WeaponShootScript : MonoBehaviour
     public float fireRate = 0.12f;
     public float hipfireSpread = 0.05f;
     public LayerMask hitLayers = ~0;
+    [SerializeField] private Collider bossHeadCollider;
 
     public VisualTracer tracerPrefab;
     public SmokeTrail smokeTrailPrefab;
@@ -167,10 +168,15 @@ public class WeaponShootScript : MonoBehaviour
         EnemyScript enemy = hit.collider.GetComponentInParent<EnemyScript>();
         if (enemy != null)
         {
-            bool isHeadshot = (hit.collider == enemy.headCollider);
             enemy.OnHit(hit.collider);
+            return;
         }
-        
+
+        HealthComponent health = hit.collider.GetComponentInParent<HealthComponent>();
+        if (health == null) return;
+
+        float damage = hit.collider == bossHeadCollider ? EnemyScript.headDamage : EnemyScript.bodyDamage;
+        health.TakeDamage(damage);
     }
 
     void PlayShootSound()
