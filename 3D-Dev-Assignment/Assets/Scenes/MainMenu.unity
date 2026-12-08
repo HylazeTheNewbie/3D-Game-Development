@@ -119,6 +119,16 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!224 &214501060 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 4481147296360465344, guid: 98b7bf3ecc986764a80b5500f5700555, type: 3}
+  m_PrefabInstance: {fileID: 5514513867419151371}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &277248031 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 4681203214575457940, guid: b6a6f52ba0f89ca449cdd9d0164017f6, type: 3}
+  m_PrefabInstance: {fileID: 8124313294356517031}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &286050028
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1179,6 +1189,11 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 747098531}
   m_CullTransparentMesh: 1
+--- !u!224 &771193639 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 8007770273847997726, guid: 845add15cc4583f41a72a61d19ac718b, type: 3}
+  m_PrefabInstance: {fileID: 3258180080716064028}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &787008998
 GameObject:
   m_ObjectHideFlags: 0
@@ -1999,6 +2014,9 @@ RectTransform:
   - {fileID: 374950065}
   - {fileID: 922437268}
   - {fileID: 787008999}
+  - {fileID: 277248031}
+  - {fileID: 214501060}
+  - {fileID: 771193639}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -3603,7 +3621,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b665f0209f2e6d40aee5f3847b0bd96, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FadeSceneButton
-  sceneName: GameScene
+  sceneName: TutorialScene
   startSound: {fileID: 0}
 --- !u!1001 &1466358859378230049
 PrefabInstance:

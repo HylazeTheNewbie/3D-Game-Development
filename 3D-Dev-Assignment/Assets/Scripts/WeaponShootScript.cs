@@ -261,6 +261,10 @@ public class WeaponShootScript : MonoBehaviour
 
     private void Shoot()
     {
+        if (Time.timeScale == 0f)//pause
+        {
+            return;
+        }
         if (playerCamera == null || muzzlePoint == null) return;
 
         float randomPitch = 1f + UnityEngine.Random.Range(-pitchVariation, pitchVariation);

@@ -98,7 +98,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: -203655887218126122, guid: f5f7ade572e884748b7691bc2efc9592, type: 3}
+  m_Motion: {fileID: 7400000, guid: 3d217befd7f3cd34091d6b6264c028a6, type: 2}
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 
@@ -173,7 +173,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: 7400000, guid: 2016caf0d107d0943983c1004eb540a2, type: 2}
+  m_Motion: {fileID: 7400000, guid: e5adf90aa8158044a9eeeb4eaa389f3c, type: 2}
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 
@@ -199,7 +199,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: 7400000, guid: e4453716d0d89354fbd29ad4e23b33ed, type: 2}
+  m_Motion: {fileID: 7400000, guid: 3ca159d2b96b043419e0825f36467a4b, type: 2}
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 
@@ -225,7 +225,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: -203655887218126122, guid: b7e1fb4060eeceb46bd4531fc7644de3, type: 3}
+  m_Motion: {fileID: 7400000, guid: 79e56c2f9c8e8b84594d3f7d955d9ff3, type: 2}
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 
@@ -305,7 +305,7 @@ AnimatorStateMachine:
   m_EntryPosition: {x: 50, y: 120, z: 0}
   m_ExitPosition: {x: 540, y: 70, z: 0}
   m_ParentStateMachinePosition: {x: 800, y: 20, z: 0}
-  m_DefaultState: {fileID: -4401939500760808009}
+  m_DefaultState: {fileID: 6284825882582165067}
 --- !u!1102 &7930804897246923816
 AnimatorState:
   serializedVersion: 6
@@ -326,7 +326,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: 7400000, guid: 6731903394df4704092d92395f84b9e9, type: 2}
+  m_Motion: {fileID: 7400000, guid: baa05fdd9d26d4a43af81d9e87d03c9e, type: 2}
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 
