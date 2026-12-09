@@ -7,18 +7,23 @@ using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.InputSystem;
 using UnityEngine.Pool;
+using TMPro;
 
 public class WeaponShootScript : MonoBehaviour
 {
+    [Header("1. Weapon Info & References")]
+    public string weaponName = "Rifle";
     public Camera playerCamera;
     public Transform muzzlePoint;
     public TMP_Text ammoText;
     public GameObject weaponIconUI;
     public PlayerStateScript playerState;
 
-    public float maxRange = 1000f;
+    [Header("2. Fire Mode & Ballistics")]
+    public bool isAutomatic = true;
     public float fireRate = 0.12f;
-    public float hipfireSpread = 0.05f;
+    public int pelletsPerShot = 1;
+    public float maxRange = 1000f;
     public LayerMask hitLayers = ~0;
 
     [Header("3. Damage & Mobility")]
@@ -54,15 +59,18 @@ public class WeaponShootScript : MonoBehaviour
     public VisualTracer tracerPrefab;
     public SmokeTrail smokeTrailPrefab;
     public float smokeSpeed = 200f;
-    public GameObject impactPrefab;
-
     public ParticleSystem muzzleFlash;
     public ParticleSystem muzzleSparks;
     public ParticleSystem muzzleSmoke;
 
+    [Header("8. Weapon Audio (Unique Per Gun)")]
+    public AudioMixerGroup sfxGroup;
     public AudioClip shootSound;
-    [Range(0f, 1f)]
-    public float shootVolume = 0.7f;
+    [Range(0f, 1f)] public float shootVolume = 0.7f;
+    [Range(0f, 0.3f)] public float pitchVariation = 0.05f;
+    public AudioClip reloadSound;
+    [Range(0f, 1f)] public float reloadVolume = 0.8f;
+    public AudioClip emptyClickSound;
 
     private static readonly Dictionary<(EntityId, string), float> _baseSpeedCache = new Dictionary<(EntityId, string), float>();
     private static readonly HashSet<string> _targetSpeedFieldNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -83,25 +91,42 @@ public class WeaponShootScript : MonoBehaviour
     private ObjectPool<VisualTracer> _tracerPool;
     private Action<VisualTracer> _releaseTracerAction;
 
-    float nextFireTime;
+    private ProceduralFPSWeaponScript _proceduralWeapon;
+    private int _currentAmmo;
+    private float _nextFireTime;
+    private bool _isReloading;
+    private bool _inReloadPose;
+    private bool _disabledAdsForReload;
+    private Coroutine _reloadCoroutine;
 
-    //blood particle effect
-    HitEffectManager hitEffects;
-    public AudioMixerGroup sfxGroup;
-    void Awake()
+    private Vector3 _initialLocalPos;
+    private Quaternion _initialLocalRot;
+    private Vector3 _currentRecoilPos;
+    private Vector3 _currentRecoilRot;
+    private Vector3 _currentReloadPos;
+    private Quaternion _currentReloadRot = Quaternion.identity;
+
+    private void Awake()
     {
-        audioSources = new AudioSource[5];
-        for (int i = 0; i < audioSources.Length; i++)
+        _initialLocalPos = transform.localPosition;
+        _initialLocalRot = transform.localRotation;
+        _currentAmmo = magazineSize;
+
+        _audioSources = new AudioSource[5];
+        for (int i = 0; i < _audioSources.Length; i++)
         {
             AudioSource source = gameObject.AddComponent<AudioSource>();
             source.playOnAwake = false;
             source.spatialBlend = 0f;
-            source.outputAudioMixerGroup = sfxGroup;   // here, once per speaker
-            audioSources[i] = source;
+            source.outputAudioMixerGroup = sfxGroup;
+            _audioSources[i] = source;
         }
 
         if (playerCamera == null)
-            playerCamera = Camera.main;
+        {
+            playerCamera = GetComponentInParent<Camera>();
+            if (playerCamera == null) playerCamera = Camera.main;
+        }
 
         _proceduralWeapon = GetComponentInParent<ProceduralFPSWeaponScript>();
 
@@ -132,7 +157,7 @@ public class WeaponShootScript : MonoBehaviour
 
         if (tracerPrefab != null)
         {
-            tracerPool = new ObjectPool<VisualTracer>(
+            _tracerPool = new ObjectPool<VisualTracer>(
                 createFunc: () => Instantiate(tracerPrefab),
                 actionOnGet: t => { if (t != null) t.gameObject.SetActive(true); },
                 actionOnRelease: t => { if (t != null) t.gameObject.SetActive(false); },
@@ -141,19 +166,7 @@ public class WeaponShootScript : MonoBehaviour
                 defaultCapacity: 20,
                 maxSize: 100
             );
-            releaseTracerAction = t => { if (t != null && tracerPool != null) tracerPool.Release(t); };
-        }
-
-        hitEffects = GetComponentInParent<HitEffectManager>();
-        if (hitEffects == null) hitEffects = FindFirstObjectByType<HitEffectManager>();
-    }
-
-    void OnEnable()
-    {
-        if (fireAction != null)
-        {
-            fireAction.Enable();
-            fireAction.started += OnFireStarted;
+            _releaseTracerAction = t => { if (t != null && _tracerPool != null) _tracerPool.Release(t); };
         }
     }
 
@@ -171,7 +184,16 @@ public class WeaponShootScript : MonoBehaviour
 
     private void OnEnable()
     {
-        if (fireAction != null)
+        _isReloading = false;
+        _inReloadPose = false;
+        _currentRecoilPos = Vector3.zero;
+        _currentRecoilRot = Vector3.zero;
+        _currentReloadPos = Vector3.zero;
+        _currentReloadRot = Quaternion.identity;
+        transform.localPosition = _initialLocalPos;
+        transform.localRotation = _initialLocalRot;
+
+        if (_fireAction != null)
         {
             _fireAction.Enable();
             _fireAction.started += OnFireStarted;
@@ -205,72 +227,134 @@ public class WeaponShootScript : MonoBehaviour
         }
     }
 
-    void OnDestroy()
+    private void OnDestroy()
     {
-        tracerPool?.Clear();
+        _tracerPool?.Clear();
     }
 
-    void Update()
+    private void Update()
     {
-        if (Time.timeScale == 0f)//pause
+        if (!isActiveAndEnabled || Time.timeScale <= 0f) return;
+
+        UpdateTransformPose();
+
+        if (_isReloading) return;
+
+        if (IsReloadPressed() && _currentAmmo < magazineSize && (infiniteReserveAmmo || reserveAmmo > 0))
         {
+            StartReload();
             return;
         }
-        if (fireAction != null && fireAction.IsPressed() && Time.time >= nextFireTime)
+
+        if (isAutomatic && _fireAction != null && _fireAction.IsPressed() && Time.time >= _nextFireTime)
         {
-            nextFireTime = Time.time + fireRate;
-            Shoot();
+            TryShoot();
         }
     }
 
-    void OnFireStarted(InputAction.CallbackContext context)
+    private bool IsReloadPressed()
     {
-        if (Time.timeScale == 0f)//pause
+        if (_reloadAction != null && _reloadAction.WasPressedThisFrame())
+            return true;
+
+#if ENABLE_INPUT_SYSTEM
+        if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
+            return true;
+#endif
+
+#if ENABLE_LEGACY_INPUT_MANAGER
+        if (Input.GetKeyDown(KeyCode.R))
+            return true;
+#endif
+
+        return false;
+    }
+
+    private void OnFireStarted(InputAction.CallbackContext context)
+    {
+        if (!isActiveAndEnabled || Time.timeScale <= 0f || _isReloading) return;
+
+        if (!isAutomatic && Time.time >= _nextFireTime)
         {
+            TryShoot();
+        }
+    }
+
+    private void TryShoot()
+    {
+        if (_currentAmmo <= 0)
+        {
+            _nextFireTime = Time.time + Mathf.Max(0.15f, fireRate);
+            if (emptyClickSound != null)
+            {
+                PlaySound(emptyClickSound, shootVolume, 1f);
+            }
             return;
         }
-        if (Time.time >= nextFireTime)
-        {
-            nextFireTime = Time.time + fireRate;
-            Shoot();
-        }
+
+        _nextFireTime = Time.time + fireRate;
+        _currentAmmo--;
+        UpdateAmmoUI();
+        Shoot();
     }
 
-    void Shoot()
+    private void Shoot()
     {
         if (playerCamera == null || muzzlePoint == null) return;
 
-        PlayShootSound();
+        float randomPitch = 1f + UnityEngine.Random.Range(-pitchVariation, pitchVariation);
+        PlaySound(shootSound, shootVolume, randomPitch);
         PlayMuzzleParticle(muzzleFlash);
         PlayMuzzleParticle(muzzleSparks);
         PlayMuzzleParticle(muzzleSmoke);
 
+        ApplyRecoilKick();
+
+        bool isAiming = _proceduralWeapon != null && _proceduralWeapon.aiming;
+        float currentSpread = isAiming ? adsSpread : hipfireSpread;
+
+        int pellets = Mathf.Max(1, pelletsPerShot);
+        for (int i = 0; i < pellets; i++)
+        {
+            FireSinglePellet(currentSpread);
+        }
+    }
+
+    private void FireSinglePellet(float spread)
+    {
         Vector3 rayOrigin = playerCamera.transform.position;
         Vector3 rayDirection = playerCamera.transform.forward;
 
         rayDirection += new Vector3(
-            UnityEngine.Random.Range(-hipfireSpread, hipfireSpread),
-            UnityEngine.Random.Range(-hipfireSpread, hipfireSpread),
-            UnityEngine.Random.Range(-hipfireSpread, hipfireSpread)
+            UnityEngine.Random.Range(-spread, spread),
+            UnityEngine.Random.Range(-spread, spread),
+            UnityEngine.Random.Range(-spread, spread)
         );
         rayDirection.Normalize();
 
-        Vector3 targetPoint;
+        Vector3 targetPoint = rayOrigin + rayDirection * maxRange;
 
-        if (Physics.Raycast(rayOrigin, rayDirection, out RaycastHit hit, maxRange, hitLayers))
+        RaycastHit[] hits = Physics.RaycastAll(rayOrigin, rayDirection, maxRange, hitLayers, QueryTriggerInteraction.Collide);
+        if (hits.Length > 0)
         {
-            targetPoint = hit.point;
-            OnHit(hit);
-        }
-        else
-        {
-            targetPoint = rayOrigin + rayDirection * maxRange;
+            Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+            for (int i = 0; i < hits.Length; i++)
+            {
+                if (hits[i].transform.root == transform.root) continue;
+
+                EnemyScript enemy = hits[i].collider.GetComponentInParent<EnemyScript>();
+                if (hits[i].collider.isTrigger && enemy == null) continue;
+
+                targetPoint = hits[i].point;
+                OnHit(hits[i], enemy);
+                break;
+            }
         }
 
-        if (tracerPool != null)
+        if (_tracerPool != null)
         {
-            VisualTracer tracer = tracerPool.Get();
-            tracer.SetReleaseAction(releaseTracerAction);
+            VisualTracer tracer = _tracerPool.Get();
+            tracer.SetReleaseAction(_releaseTracerAction);
             tracer.Initialize(muzzlePoint, targetPoint, playerCamera);
         }
 
@@ -281,7 +365,7 @@ public class WeaponShootScript : MonoBehaviour
         }
     }
 
-    void OnHit(RaycastHit hit)
+    private void OnHit(RaycastHit hit, EnemyScript enemy)
     {
         if (enemy == null) return;
 
@@ -297,10 +381,30 @@ public class WeaponShootScript : MonoBehaviour
 
         if (onHitWithDamageFloat != null)
         {
-            bool isHeadshot = (hit.collider == enemy.headCollider);
-            enemy.OnHit(hit.collider);
+            onHitWithDamageFloat.Invoke(enemy, new object[] { hit.collider, finalDamage });
+            return;
         }
-        
+        if (onHitWithDamageInt != null)
+        {
+            onHitWithDamageInt.Invoke(enemy, new object[] { hit.collider, Mathf.RoundToInt(finalDamage) });
+            return;
+        }
+
+        MethodInfo takeDamageFloat = enemyType.GetMethod("TakeDamage", flags, null, new Type[] { typeof(float) }, null);
+        if (takeDamageFloat != null)
+        {
+            takeDamageFloat.Invoke(enemy, new object[] { finalDamage });
+        }
+        else
+        {
+            MethodInfo takeDamageInt = enemyType.GetMethod("TakeDamage", flags, null, new Type[] { typeof(int) }, null);
+            if (takeDamageInt != null)
+            {
+                takeDamageInt.Invoke(enemy, new object[] { Mathf.RoundToInt(finalDamage) });
+            }
+        }
+
+        enemy.OnHit(hit.collider);
     }
 
     private void ApplyMoveSpeedMultiplier(float multiplier)
@@ -341,7 +445,9 @@ public class WeaponShootScript : MonoBehaviour
 
     private void ApplyRecoilKick()
     {
-        if (shootSound == null || audioSources == null) return;
+        _currentRecoilPos += new Vector3(0f, 0f, -recoilKickback);
+        _currentRecoilRot += new Vector3(-recoilUpAngle, UnityEngine.Random.Range(-0.5f, 0.5f), 0f);
+    }
 
     private void UpdateTransformPose()
     {
@@ -486,15 +592,15 @@ public class WeaponShootScript : MonoBehaviour
 
         AudioSource current = _audioSources[_audioIndex];
         current.Stop();
-        current.clip = shootSound;
-        current.volume = shootVolume;
-        current.pitch = 1f;
+        current.clip = clip;
+        current.volume = volume;
+        current.pitch = pitch;
         current.Play();
 
-        audioIndex = (audioIndex + 1) % audioSources.Length;
+        _audioIndex = (_audioIndex + 1) % _audioSources.Length;
     }
 
-    void PlayMuzzleParticle(ParticleSystem ps)
+    private void PlayMuzzleParticle(ParticleSystem ps)
     {
         if (ps != null)
         {
