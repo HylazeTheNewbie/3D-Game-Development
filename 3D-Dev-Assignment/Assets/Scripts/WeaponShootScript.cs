@@ -18,19 +18,17 @@ public class WeaponShootScript : MonoBehaviour
     public TMP_Text ammoText;
     public GameObject weaponIconUI;
     public PlayerStateScript playerState;
-    public HitEffectManager hitEffectManager;
 
     [Header("2. Fire Mode & Ballistics")]
     public bool isAutomatic = true;
-    public float fireRate = 0.11f;
+    public float fireRate = 0.12f;
     public int pelletsPerShot = 1;
-    public float maxRange = 150f;
+    public float maxRange = 1000f;
     public LayerMask hitLayers = ~0;
 
     [Header("3. Damage & Mobility")]
-    public float damage = 28f;
+    public float damage = 25f;
     public float headshotMultiplier = 2f;
-    public bool headshotInstantKill = true;
     [Tooltip("Bonus damage per level from PlayerStateScript (0.15 = +15% per level)")]
     public float damageBonusPerLevel = 0.15f;
     [Tooltip("1.0 = normal speed, 1.15 = +15% faster (SMG), 0.92 = -8% slower (Shotgun)")]
@@ -39,7 +37,7 @@ public class WeaponShootScript : MonoBehaviour
     [Header("4. Spread & Recoil")]
     public float hipfireSpread = 0.012f;
     public float adsSpread = 0.001f;
-    public float recoilKickback = 0.035f;
+    public float recoilKickback = 0.03f;
     public float recoilUpAngle = 0.8f;
     public float recoilReturnSpeed = 15f;
 
@@ -48,7 +46,7 @@ public class WeaponShootScript : MonoBehaviour
     public int reserveAmmo = 90;
     public int maxReserveAmmo = 90;
     public bool infiniteReserveAmmo = false;
-    public float reloadTime = 1.6f;
+    public float reloadTime = 1.5f;
 
     [Header("6. Procedural Reload Transform Animation")]
     public bool useProceduralReload = true;
@@ -136,11 +134,6 @@ public class WeaponShootScript : MonoBehaviour
         {
             playerState = GetComponentInParent<PlayerStateScript>();
             if (playerState == null) playerState = FindFirstObjectByType<PlayerStateScript>();
-        }
-
-        if (hitEffectManager == null)
-        {
-            hitEffectManager = FindFirstObjectByType<HitEffectManager>();
         }
 
         if (ammoText == null && transform.root != null)
@@ -353,16 +346,6 @@ public class WeaponShootScript : MonoBehaviour
                 if (hits[i].collider.isTrigger && enemy == null) continue;
 
                 targetPoint = hits[i].point;
-
-                if (hitEffectManager == null)
-                {
-                    hitEffectManager = FindFirstObjectByType<HitEffectManager>();
-                }
-                if (hitEffectManager != null)
-                {
-                    hitEffectManager.Spawn(hits[i]);
-                }
-
                 OnHit(hits[i], enemy);
                 break;
             }
@@ -388,9 +371,7 @@ public class WeaponShootScript : MonoBehaviour
 
         bool isHeadshot = (hit.collider == enemy.headCollider);
         float scaledDamage = damage * GetPlayerStateDamageMultiplier();
-        float finalDamage = isHeadshot
-            ? (headshotInstantKill ? Mathf.Max(enemy.maxHealth, scaledDamage * headshotMultiplier) : scaledDamage * headshotMultiplier)
-            : scaledDamage;
+        float finalDamage = isHeadshot ? scaledDamage * headshotMultiplier : scaledDamage;
 
         BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
         Type enemyType = enemy.GetType();
