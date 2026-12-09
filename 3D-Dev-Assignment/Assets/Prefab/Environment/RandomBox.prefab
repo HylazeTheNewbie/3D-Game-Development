@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 3813017960330964341}
   - component: {fileID: 5283307326965018792}
   m_Layer: 0
-  m_Name: Prop_Crate
+  m_Name: RandomBox
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28,8 +28,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5163856086830673845}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 116.7, y: -0.001443159, z: 859.7588}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 99.80106, y: 20.18371, z: 966.60767}
   m_LocalScale: {x: 4, y: 4, z: 4}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -137,13 +137,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a22807cad90fbd64c9d66dfaec44c656, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RandomBoxScript
-  ammoPrefab: {fileID: 1737699471121082338, guid: 25ace9b5231d01a4ea2eaf2ef59c661f, type: 3}
-  healthPrefab: {fileID: 5718020914152127867, guid: 1f066566ea0ca7148ade53a69c2830b1, type: 3}
+  ammoPrefab: {fileID: 439434795585351199, guid: 7c9488bd39178d74aa16b6e63a870291, type: 3}
+  healthPrefab: {fileID: 100000, guid: d7ad4e1596d1e554ca6e22276e5c5dac, type: 3}
   expPrefab: {fileID: 8427563471331105041, guid: cd11ea4007c3d2541a9fc5c54a517bb0, type: 3}
   spawnOffset: {x: 0, y: 0.5, z: 0}
   snapToGround: 1
   destroyOnOpen: 1
-  promptPanel: {fileID: 0}
   openEffectPrefab: {fileID: 0}
-  openSound: {fileID: 0}
-  openVolume: 0.8
