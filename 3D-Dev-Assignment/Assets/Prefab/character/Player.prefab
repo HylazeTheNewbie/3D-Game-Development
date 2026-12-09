@@ -3318,7 +3318,6 @@ MonoBehaviour:
   ammoText: {fileID: 6476132315860791117}
   weaponIconUI: {fileID: 7901982391323537918}
   playerState: {fileID: 5213257021135445274}
-  hitEffectManager: {fileID: 3364548744131382836}
   isAutomatic: 0
   fireRate: 0.75
   pelletsPerShot: 8
@@ -3328,7 +3327,6 @@ MonoBehaviour:
     m_Bits: 4294967295
   damage: 15
   headshotMultiplier: 1.5
-  headshotInstantKill: 1
   damageBonusPerLevel: 0.15
   moveSpeedMultiplier: 1
   hipfireSpread: 0.048
@@ -3498,7 +3496,6 @@ MonoBehaviour:
   ammoText: {fileID: 6476132315860791117}
   weaponIconUI: {fileID: 7628130245950230432}
   playerState: {fileID: 5213257021135445274}
-  hitEffectManager: {fileID: 7371254550717496456}
   isAutomatic: 1
   fireRate: 0.11
   pelletsPerShot: 1
@@ -3508,7 +3505,6 @@ MonoBehaviour:
     m_Bits: 4294967295
   damage: 28
   headshotMultiplier: 2
-  headshotInstantKill: 1
   damageBonusPerLevel: 0.15
   moveSpeedMultiplier: 1
   hipfireSpread: 0.012
@@ -4986,7 +4982,6 @@ MonoBehaviour:
   ammoText: {fileID: 0}
   weaponIconUI: {fileID: 0}
   playerState: {fileID: 0}
-  hitEffectManager: {fileID: 0}
   isAutomatic: 1
   fireRate: 0.1
   pelletsPerShot: 1
@@ -4996,7 +4991,6 @@ MonoBehaviour:
     m_Bits: 4294967295
   damage: 25
   headshotMultiplier: 2
-  headshotInstantKill: 1
   damageBonusPerLevel: 0.15
   moveSpeedMultiplier: 1
   hipfireSpread: 0.05
@@ -5268,7 +5262,6 @@ MonoBehaviour:
   ammoText: {fileID: 6476132315860791117}
   weaponIconUI: {fileID: 5992084140503909850}
   playerState: {fileID: 5213257021135445274}
-  hitEffectManager: {fileID: 7949037339411171176}
   isAutomatic: 1
   fireRate: 0.07
   pelletsPerShot: 1
@@ -5278,7 +5271,6 @@ MonoBehaviour:
     m_Bits: 4294967295
   damage: 16
   headshotMultiplier: 1.75
-  headshotInstantKill: 1
   damageBonusPerLevel: 0.15
   moveSpeedMultiplier: 1
   hipfireSpread: 0.022

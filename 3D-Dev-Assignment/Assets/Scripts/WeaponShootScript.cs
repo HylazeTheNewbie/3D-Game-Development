@@ -17,6 +17,7 @@ public class WeaponShootScript : MonoBehaviour
     public Transform muzzlePoint;
     public TMP_Text ammoText;
     public GameObject weaponIconUI;
+    public RectTransform crosshairRect;
     public PlayerStateScript playerState;
 
     [Header("2. Fire Mode & Ballistics")]
@@ -34,12 +35,15 @@ public class WeaponShootScript : MonoBehaviour
     [Tooltip("1.0 = normal speed, 1.15 = +15% faster (SMG), 0.92 = -8% slower (Shotgun)")]
     public float moveSpeedMultiplier = 1f;
 
-    [Header("4. Spread & Recoil")]
+    [Header("4. Spread, Recoil & Dynamic Crosshair")]
     public float hipfireSpread = 0.012f;
     public float adsSpread = 0.001f;
     public float recoilKickback = 0.03f;
     public float recoilUpAngle = 0.8f;
     public float recoilReturnSpeed = 15f;
+    public float adsCrosshairScale = 0.65f;
+    public float crosshairShootKick = 0.35f;
+    public float crosshairRecoverSpeed = 12f;
 
     [Header("5. Ammo & Reload (Manual R Key Only)")]
     public int magazineSize = 30;
@@ -92,6 +96,9 @@ public class WeaponShootScript : MonoBehaviour
     private Action<VisualTracer> _releaseTracerAction;
 
     private ProceduralFPSWeaponScript _proceduralWeapon;
+    private MonoBehaviour _hitEffectManager;
+    private MethodInfo _hitEffectSpawnMethod;
+
     private int _currentAmmo;
     private float _nextFireTime;
     private bool _isReloading;
@@ -105,6 +112,9 @@ public class WeaponShootScript : MonoBehaviour
     private Vector3 _currentRecoilRot;
     private Vector3 _currentReloadPos;
     private Quaternion _currentReloadRot = Quaternion.identity;
+
+    private Vector3 _crosshairBaseScale = Vector3.one;
+    private float _currentCrosshairExpand;
 
     private void Awake()
     {
@@ -136,18 +146,8 @@ public class WeaponShootScript : MonoBehaviour
             if (playerState == null) playerState = FindFirstObjectByType<PlayerStateScript>();
         }
 
-        if (ammoText == null && transform.root != null)
-        {
-            WeaponShootScript[] siblingWeapons = transform.root.GetComponentsInChildren<WeaponShootScript>(true);
-            for (int i = 0; i < siblingWeapons.Length; i++)
-            {
-                if (siblingWeapons[i] != this && siblingWeapons[i].ammoText != null)
-                {
-                    ammoText = siblingWeapons[i].ammoText;
-                    break;
-                }
-            }
-        }
+        CacheHitEffectManager();
+        AutoResolveUIReferences();
 
         if (InputSystem.actions != null)
         {
@@ -167,6 +167,110 @@ public class WeaponShootScript : MonoBehaviour
                 maxSize: 100
             );
             _releaseTracerAction = t => { if (t != null && _tracerPool != null) _tracerPool.Release(t); };
+        }
+    }
+
+    private void CacheHitEffectManager()
+    {
+        if (_hitEffectManager != null) return;
+
+        MonoBehaviour[] behaviours = FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        for (int i = 0; i < behaviours.Length; i++)
+        {
+            MonoBehaviour b = behaviours[i];
+            if (b != null && b.GetType().Name.Equals("HitEffectManager", StringComparison.OrdinalIgnoreCase))
+            {
+                _hitEffectManager = b;
+                BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.IgnoreCase;
+                _hitEffectSpawnMethod = b.GetType().GetMethod("Spawn", flags, null, new Type[] { typeof(RaycastHit) }, null);
+                break;
+            }
+        }
+    }
+
+    private void AutoResolveUIReferences()
+    {
+        Transform iconContainer = null;
+
+        if (transform.root != null)
+        {
+            WeaponShootScript[] siblingWeapons = transform.root.GetComponentsInChildren<WeaponShootScript>(true);
+            for (int i = 0; i < siblingWeapons.Length; i++)
+            {
+                WeaponShootScript sibling = siblingWeapons[i];
+                if (sibling == null || sibling == this) continue;
+
+                if (ammoText == null && sibling.ammoText != null)
+                {
+                    ammoText = sibling.ammoText;
+                }
+                if (crosshairRect == null && sibling.crosshairRect != null)
+                {
+                    crosshairRect = sibling.crosshairRect;
+                }
+                if (iconContainer == null && sibling.weaponIconUI != null && sibling.weaponIconUI.transform.parent != null)
+                {
+                    iconContainer = sibling.weaponIconUI.transform.parent;
+                }
+            }
+        }
+
+        // 自动匹配武器图标 UI（针对武器箱新切换/生成的武器）
+        if (weaponIconUI == null && !string.IsNullOrWhiteSpace(weaponName))
+        {
+            if (iconContainer != null)
+            {
+                for (int i = 0; i < iconContainer.childCount; i++)
+                {
+                    Transform child = iconContainer.GetChild(i);
+                    if (child.name.Contains(weaponName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        weaponIconUI = child.gameObject;
+                        break;
+                    }
+                }
+            }
+            else
+            {
+                Canvas[] canvases = FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+                for (int c = 0; c < canvases.Length && weaponIconUI == null; c++)
+                {
+                    Transform[] allChildren = canvases[c].GetComponentsInChildren<Transform>(true);
+                    for (int i = 0; i < allChildren.Length; i++)
+                    {
+                        string n = allChildren[i].name;
+                        if (n.Contains(weaponName, StringComparison.OrdinalIgnoreCase) &&
+                            (n.Contains("Icon", StringComparison.OrdinalIgnoreCase) || n.Contains("Weapon", StringComparison.OrdinalIgnoreCase)))
+                        {
+                            weaponIconUI = allChildren[i].gameObject;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        // 自动查找 HUD 里的 Crosshair
+        if (crosshairRect == null)
+        {
+            Canvas[] canvases = FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            for (int c = 0; c < canvases.Length && crosshairRect == null; c++)
+            {
+                Transform[] allChildren = canvases[c].GetComponentsInChildren<Transform>(true);
+                for (int i = 0; i < allChildren.Length; i++)
+                {
+                    if (allChildren[i].name.Equals("Crosshair", StringComparison.OrdinalIgnoreCase))
+                    {
+                        crosshairRect = allChildren[i] as RectTransform;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (crosshairRect != null)
+        {
+            _crosshairBaseScale = crosshairRect.localScale;
         }
     }
 
@@ -190,6 +294,7 @@ public class WeaponShootScript : MonoBehaviour
         _currentRecoilRot = Vector3.zero;
         _currentReloadPos = Vector3.zero;
         _currentReloadRot = Quaternion.identity;
+        _currentCrosshairExpand = 0f;
         transform.localPosition = _initialLocalPos;
         transform.localRotation = _initialLocalRot;
 
@@ -217,6 +322,12 @@ public class WeaponShootScript : MonoBehaviour
         }
         _isReloading = false;
         _inReloadPose = false;
+        _currentCrosshairExpand = 0f;
+        if (crosshairRect != null)
+        {
+            crosshairRect.localScale = _crosshairBaseScale;
+        }
+
         RestoreAdsAfterReload();
         ApplyMoveSpeedMultiplier(1f);
         SetWeaponIconActive(false);
@@ -237,6 +348,7 @@ public class WeaponShootScript : MonoBehaviour
         if (!isActiveAndEnabled || Time.timeScale <= 0f) return;
 
         UpdateTransformPose();
+        UpdateCrosshairScale();
 
         if (_isReloading) return;
 
@@ -309,6 +421,7 @@ public class WeaponShootScript : MonoBehaviour
         PlayMuzzleParticle(muzzleSmoke);
 
         ApplyRecoilKick();
+        _currentCrosshairExpand = Mathf.Min(1.2f, _currentCrosshairExpand + crosshairShootKick);
 
         bool isAiming = _proceduralWeapon != null && _proceduralWeapon.aiming;
         float currentSpread = isAiming ? adsSpread : hipfireSpread;
@@ -346,6 +459,7 @@ public class WeaponShootScript : MonoBehaviour
                 if (hits[i].collider.isTrigger && enemy == null) continue;
 
                 targetPoint = hits[i].point;
+                TriggerHitEffect(hits[i]);
                 OnHit(hits[i], enemy);
                 break;
             }
@@ -362,6 +476,19 @@ public class WeaponShootScript : MonoBehaviour
         {
             SmokeTrail smoke = Instantiate(smokeTrailPrefab, muzzlePoint.position, Quaternion.identity);
             smoke.Initialize(muzzlePoint, targetPoint, smokeSpeed);
+        }
+    }
+
+    private void TriggerHitEffect(RaycastHit hit)
+    {
+        if (_hitEffectManager == null)
+        {
+            CacheHitEffectManager();
+        }
+
+        if (_hitEffectManager != null && _hitEffectSpawnMethod != null)
+        {
+            _hitEffectSpawnMethod.Invoke(_hitEffectManager, new object[] { hit });
         }
     }
 
@@ -394,14 +521,14 @@ public class WeaponShootScript : MonoBehaviour
         if (takeDamageFloat != null)
         {
             takeDamageFloat.Invoke(enemy, new object[] { finalDamage });
+            return;
         }
-        else
+
+        MethodInfo takeDamageInt = enemyType.GetMethod("TakeDamage", flags, null, new Type[] { typeof(int) }, null);
+        if (takeDamageInt != null)
         {
-            MethodInfo takeDamageInt = enemyType.GetMethod("TakeDamage", flags, null, new Type[] { typeof(int) }, null);
-            if (takeDamageInt != null)
-            {
-                takeDamageInt.Invoke(enemy, new object[] { Mathf.RoundToInt(finalDamage) });
-            }
+            takeDamageInt.Invoke(enemy, new object[] { Mathf.RoundToInt(finalDamage) });
+            return;
         }
 
         enemy.OnHit(hit.collider);
@@ -462,6 +589,23 @@ public class WeaponShootScript : MonoBehaviour
 
         transform.localPosition = _initialLocalPos + _currentRecoilPos + _currentReloadPos;
         transform.localRotation = _initialLocalRot * _currentReloadRot * Quaternion.Euler(_currentRecoilRot);
+    }
+
+    private void UpdateCrosshairScale()
+    {
+        if (crosshairRect == null) return;
+
+        _currentCrosshairExpand = Mathf.Lerp(_currentCrosshairExpand, 0f, Time.deltaTime * crosshairRecoverSpeed);
+
+        bool isAiming = _proceduralWeapon != null && _proceduralWeapon.aiming && !_isReloading;
+        float baseMultiplier = isAiming ? adsCrosshairScale : 1f;
+        float finalMultiplier = baseMultiplier + _currentCrosshairExpand;
+
+        crosshairRect.localScale = Vector3.Lerp(
+            crosshairRect.localScale,
+            _crosshairBaseScale * finalMultiplier,
+            Time.deltaTime * crosshairRecoverSpeed
+        );
     }
 
     private void StartReload()
@@ -573,17 +717,34 @@ public class WeaponShootScript : MonoBehaviour
     {
         if (infiniteReserveAmmo) return false;
 
-        int cap = maxReserveAmmo > 0 ? maxReserveAmmo : reserveAmmo;
-        if (reserveAmmo >= cap) return false;
+        int cap = maxReserveAmmo > 0 ? maxReserveAmmo : Mathf.Max(reserveAmmo, magazineSize * 3);
 
-        int addAmount = Mathf.Max(1, Mathf.CeilToInt(cap * percent));
-        reserveAmmo = Mathf.Min(cap, reserveAmmo + addAmount);
-
-        if (isActiveAndEnabled && !_isReloading)
+        if (reserveAmmo < cap)
         {
-            UpdateAmmoUI();
+            int addAmount = Mathf.Max(1, Mathf.CeilToInt(cap * percent));
+            reserveAmmo = Mathf.Min(cap, reserveAmmo + addAmount);
+
+            if (isActiveAndEnabled && !_isReloading)
+            {
+                UpdateAmmoUI();
+            }
+            return true;
         }
-        return true;
+
+        // 若备弹已满但当前弹夹未满，允许拾取弹药箱并直接补入当前弹夹
+        if (_currentAmmo < magazineSize)
+        {
+            int magAdd = Mathf.Max(1, Mathf.CeilToInt(magazineSize * percent));
+            _currentAmmo = Mathf.Min(magazineSize, _currentAmmo + magAdd);
+
+            if (isActiveAndEnabled && !_isReloading)
+            {
+                UpdateAmmoUI();
+            }
+            return true;
+        }
+
+        return false;
     }
 
     private void PlaySound(AudioClip clip, float volume, float pitch)

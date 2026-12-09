@@ -12,8 +12,8 @@ GameObject:
   - component: {fileID: 8611884937781710968}
   - component: {fileID: 1082296631133862994}
   - component: {fileID: 3116576320331714406}
-  - component: {fileID: 1107560106041938649}
   - component: {fileID: 5296881883340461931}
+  - component: {fileID: 2765292617529310393}
   m_Layer: 0
   m_Name: Prop_Ammo
   m_TagString: Untagged
@@ -29,7 +29,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4686722330964314851}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 127.213326, y: -0.00851281, z: 866.87885}
   m_LocalScale: {x: 5, y: 5, z: 5}
   m_ConstrainProportionsScale: 0
@@ -103,7 +103,7 @@ Animator:
   m_GameObject: {fileID: 4686722330964314851}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: f29c8950a07743e45b9336536e934eae, type: 2}
+  m_Controller: {fileID: 9100000, guid: 5a9c2d6c70ab6d94096f5153c929b8b6, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -115,23 +115,6 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
---- !u!114 &1107560106041938649
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4686722330964314851}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bd6ae469ccf88034e8fb4c934f272be4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AmmoPickupScript
-  restorePercent: 0.3
-  triggerOnEnter: 1
-  destroyOnPickup: 1
-  pickupSound: {fileID: 8300000, guid: 190b53d3271c3ee42bfd2ad42958cab0, type: 3}
-  pickupVolume: 0.8
 --- !u!65 &5296881883340461931
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -153,3 +136,18 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.5706621, y: 0.2819177, z: 0.72287023}
   m_Center: {x: 0, y: 0.14945298, z: 0}
+--- !u!114 &2765292617529310393
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4686722330964314851}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 485faade98556f541814f52e0a7286d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AmmoPickupScript
+  restorePercent: 0.3
+  pickupSound: {fileID: 8300000, guid: 190b53d3271c3ee42bfd2ad42958cab0, type: 3}
+  pickupVolume: 0.8
