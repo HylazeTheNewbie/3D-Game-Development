@@ -17,7 +17,13 @@ public sealed class BossCombatAI : MonoBehaviour
     [SerializeField, Min(1f)] private float laserMinRange = 10f;
 
     [Header("Attack timing")]
-    [SerializeField, Min(0f)] private float cooldownSeconds = 1.5f;
+    [SerializeField, Min(0f)] private float leftPunchCooldown = 4f;
+    [SerializeField, Min(0f)] private float rightPunchCooldown = 4f;
+    [SerializeField, Min(0f)] private float stabCooldown = 20f;
+    [SerializeField, Min(0f)] private float laserCooldown = 25f;
+    [SerializeField, Min(0f)] private float stompCooldown = 30f;
+    [SerializeField, Min(0f)] private float projectileCooldownMin = 15f;
+    [SerializeField, Min(0f)] private float projectileCooldownMax = 20f;
     [SerializeField, Range(0.01f, 1f)] private float phaseTwoHealthRatio = 0.55f;
 
     private static readonly int PhaseTwo = Animator.StringToHash("PhaseTwo");
@@ -30,12 +36,11 @@ public sealed class BossCombatAI : MonoBehaviour
     private static readonly int Stomp = Animator.StringToHash("Stomp");
     private static readonly int Laser = Animator.StringToHash("Laser");
 
-    private bool leftPunchNext;
     private bool phaseTwoTellPlayed;
     private bool vulnerabilityTellPlayed;
     private bool deathStarted;
     private bool attackAwaitingRecovery;
-    private float nextAttackTime;
+    private float leftPunchReadyTime, rightPunchReadyTime, stabReadyTime, laserReadyTime, stompReadyTime, projectileReadyTime;
 
     private void Awake()
     {
@@ -78,18 +83,18 @@ public sealed class BossCombatAI : MonoBehaviour
         if (attackAwaitingRecovery)
         {
             attackAwaitingRecovery = false;
-            nextAttackTime = Time.time + cooldownSeconds;
             return;
         }
-
-        if (Time.time < nextAttackTime) return;
 
         Vector3 offset = playerTarget.position - transform.position;
         offset.y = 0f;
         bool phaseTwo = health.MaxHealth > 0f &&
                         health.CurrentHealth / health.MaxHealth <= phaseTwoHealthRatio;
 
-        animator.SetTrigger(ChooseAttack(offset.magnitude, phaseTwo));
+        int attack = ChooseAttack(offset.magnitude, phaseTwo);
+        if (attack == 0) return;
+        animator.SetTrigger(attack);
+        StartCooldown(attack);
         attackAwaitingRecovery = true;
     }
 
@@ -115,36 +120,66 @@ public sealed class BossCombatAI : MonoBehaviour
         }
     }
 
-    private void HandleKilled(DamageInfo info)
+private void HandleKilled(DamageInfo info)
     {
         if (deathStarted) return;
         deathStarted = true;
-        if (animator) animator.SetTrigger(Dying);
+        if (!animator) return;
+
+        animator.ResetTrigger(Dying);
+        animator.SetTrigger(Dying);
+        animator.Play("bossDyingAnim", 0, 0f);
     }
 
     private int ChooseAttack(float distance, bool phaseTwo)
     {
-        int punch = leftPunchNext ? PunchLeft : PunchRight;
-        int[] choices;
+        var choices = new System.Collections.Generic.List<int>(6);
+
+        if (distance <= punchRange)
+        {
+            if (IsReady(PunchLeft)) choices.Add(PunchLeft);
+            if (IsReady(PunchRight)) choices.Add(PunchRight);
+        }
+        else if (IsReady(Projectile))
+        {
+            choices.Add(Projectile);
+        }
 
         if (phaseTwo)
         {
-            var options = new System.Collections.Generic.List<int>(6);
-            if (distance <= punchRange) options.Add(punch);
-            else options.Add(Projectile);
-            if (distance <= stabRange) options.Add(Stab);
-            if (distance <= stompRange) options.Add(Stomp);
-            if (distance >= laserMinRange) options.Add(Laser);
-            choices = options.ToArray();
-        }
-        else
-        {
-            choices = new[] { distance <= punchRange ? punch : Projectile };
+            if (distance <= stabRange && IsReady(Stab)) choices.Add(Stab);
+            if (distance <= stompRange && IsReady(Stomp)) choices.Add(Stomp);
+            if (distance >= laserMinRange && IsReady(Laser)) choices.Add(Laser);
         }
 
-        int selected = choices[Random.Range(0, choices.Length)];
-        if (selected == PunchLeft || selected == PunchRight)
-            leftPunchNext = !leftPunchNext;
-        return selected;
+        return choices.Count == 0 ? 0 : choices[Random.Range(0, choices.Count)];
+    }
+
+    private bool IsReady(int attack)
+    {
+        if (attack == PunchLeft) return Time.time >= leftPunchReadyTime;
+        if (attack == PunchRight) return Time.time >= rightPunchReadyTime;
+        if (attack == Stab) return Time.time >= stabReadyTime;
+        if (attack == Laser) return Time.time >= laserReadyTime;
+        if (attack == Stomp) return Time.time >= stompReadyTime;
+        return Time.time >= projectileReadyTime;
+    }
+
+    private void StartCooldown(int attack)
+    {
+        float cooldown = attack == PunchLeft ? leftPunchCooldown :
+            attack == PunchRight ? rightPunchCooldown :
+            attack == Stab ? stabCooldown :
+            attack == Laser ? laserCooldown :
+            attack == Stomp ? stompCooldown :
+            Random.Range(projectileCooldownMin, Mathf.Max(projectileCooldownMin, projectileCooldownMax));
+        float readyTime = Time.time + cooldown;
+
+        if (attack == PunchLeft) leftPunchReadyTime = readyTime;
+        else if (attack == PunchRight) rightPunchReadyTime = readyTime;
+        else if (attack == Stab) stabReadyTime = readyTime;
+        else if (attack == Laser) laserReadyTime = readyTime;
+        else if (attack == Stomp) stompReadyTime = readyTime;
+        else projectileReadyTime = readyTime;
     }
 }

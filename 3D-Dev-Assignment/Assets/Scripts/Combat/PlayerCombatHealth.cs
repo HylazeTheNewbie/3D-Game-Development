@@ -2,6 +2,8 @@ using System;
 using BloodyHell.Interface;
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
+
 
 [DisallowMultipleComponent]
 public sealed class PlayerCombatHealth : MonoBehaviour, IHealthDisplaySource
@@ -11,6 +13,8 @@ public sealed class PlayerCombatHealth : MonoBehaviour, IHealthDisplaySource
     [SerializeField, Min(0f)] private float currentHealth = 120f;
     [SerializeField] private bool invulnerable;
     [SerializeField] private Image healthFill;
+    [SerializeField] private TMP_Text healthValueText;
+
     [SerializeField] private PlayerStateScript legacyHealth;
 
     private bool syncingLegacy;
@@ -31,6 +35,8 @@ public sealed class PlayerCombatHealth : MonoBehaviour, IHealthDisplaySource
         currentHealth = Mathf.Clamp(currentHealth, 0f, maxHealth);
         if (!legacyHealth) legacyHealth = GetComponent<PlayerStateScript>();
         if (!healthFill && legacyHealth) healthFill = legacyHealth.healthFillImage;
+        if (!healthValueText) healthValueText = GetComponentInChildren<TMP_Text>(true);
+
         dead = currentHealth <= 0f;
         RefreshUI();
     }
@@ -132,8 +138,9 @@ public sealed class PlayerCombatHealth : MonoBehaviour, IHealthDisplaySource
 
     private void NotifyHealthChanged() => OnHealthChanged?.Invoke(currentHealth, maxHealth);
 
-    private void RefreshUI()
+private void RefreshUI()
     {
         if (healthFill) healthFill.fillAmount = HealthPercentage;
+        if (healthValueText) healthValueText.text = $"{Mathf.CeilToInt(currentHealth)} / {Mathf.CeilToInt(maxHealth)}";
     }
 }
