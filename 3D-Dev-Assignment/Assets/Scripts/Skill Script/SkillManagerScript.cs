@@ -3,18 +3,16 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-//Holds skill points + skill levels + cooldowns. Survives scene changes (DontDestroyOnLoad) and quits (PlayerPrefs).
-//Active skills: level 0 (locked) or 1 (unlocked).
-//Passive skills: level 0 up to a configurable max level, each level adds "value per level".
+//Holds skill points + unlocked skills. Survives scene changes (DontDestroyOnLoad) and quits (PlayerPrefs).
+//Skill effects are PLACEHOLDERS rn
 public class SkillManagerScript : MonoBehaviour
 {
     public static SkillManagerScript Instance { get; private set; }
 
     //Skill IDs (saved to disk, never rename them after release)
     //also it the one inside "", not the variable name
-    public const string ActiveSkill1 = "activeSkill1";   // Throw Grenade
-    public const string ActiveSkill2 = "activeSkill2";   // Fever
-    public const string ActiveSkill3 = "activeSkill3";   // Heal
+    public const string ActiveSkill1 = "activeSkill1";
+    public const string ActiveSkill2 = "activeSkill2";
     public const string PassiveSkill1 = "passiveSkill1"; // +max health (placeholder)
     public const string PassiveSkill2 = "passiveSkill2"; // +move speed (placeholder)
 
@@ -35,8 +33,7 @@ public class SkillManagerScript : MonoBehaviour
     static readonly Dictionary<string, SkillInfo> skills = new Dictionary<string, SkillInfo>
     {
         { ActiveSkill1,  new SkillInfo("Throw Grenade",  "Active. Throw a grenade that explode on impact.", true) },
-        { ActiveSkill2,  new SkillInfo("Fever",  "Active. Increase your speed while decreasing enemies' speed.", true) },
-        { ActiveSkill3,  new SkillInfo("Heal",  "Active. Restore 25% of your max health.", true) },
+        { ActiveSkill2,  new SkillInfo("Fever",  "Active. Buffing yourself while debuffing enemies.", true) },
         { PassiveSkill1, new SkillInfo("Passive Skill 1", "", false) },
         { PassiveSkill2, new SkillInfo("Passive Skill 2", "", false) },
     };
@@ -44,22 +41,14 @@ public class SkillManagerScript : MonoBehaviour
     [Header("Points")]
     public int skillPoints = 0;
     [Tooltip("Points given the very first time (when there is no save yet).")]
-    public int startingPoints = 0;
-
-    [Header("Active Skill Cooldowns (seconds)")]
-    [Min(0f)] public float activeSkill1Cooldown = 5f;    // Throw Grenade
-    [Min(0f)] public float activeSkill2Cooldown = 30f;   // Fever
-    [Min(0f)] public float activeSkill3Cooldown = 15f;   // Heal
-
-    [Header("Active Skill 3 - Heal")]
-    [Range(0f, 1f)] public float activeSkill3HealPercent = 0.25f;   // 0.25 = 25% of max health
+    public int startingPoints = 3;
 
     [Header("Passive Skill 1 - Max Health")]
     [Min(1)] public int passiveSkill1MaxLevel = 10;
     public float passiveSkill1ValuePerLevel = 20f;
     [Min(0)] public int passiveSkill1CostPerLevel = 1;
 
-    [Header("Passive Skill 2 - Move Speed (Subject to change)")]
+    [Header("Passive Skill 2 - Move Speed")]
     [Min(1)] public int passiveSkill2MaxLevel = 10;
     public float passiveSkill2ValuePerLevel = 1f;
     [Min(0)] public int passiveSkill2CostPerLevel = 1;
@@ -71,7 +60,6 @@ public class SkillManagerScript : MonoBehaviour
     public event Action OnChanged;   //the UI listens to this
 
     Dictionary<string, int> levels = new Dictionary<string, int>();
-    Dictionary<string, float> readyTime = new Dictionary<string, float>();   //Time.time when a skill can be used again
 
     void Awake()
     {
@@ -115,7 +103,6 @@ public class SkillManagerScript : MonoBehaviour
         {
             case ActiveSkill1: return 2;
             case ActiveSkill2: return 3;
-            case ActiveSkill3: return 2;
             case PassiveSkill1: return Mathf.Max(0, passiveSkill1CostPerLevel);
             case PassiveSkill2: return Mathf.Max(0, passiveSkill2CostPerLevel);
             default: return 0;
@@ -143,40 +130,10 @@ public class SkillManagerScript : MonoBehaviour
     public bool IsMaxed(string id) => GetLevel(id) >= GetMaxLevel(id);
     public bool CanUpgrade(string id) => !IsMaxed(id) && skillPoints >= GetCost(id);
 
-    // ---- Cooldowns (they pause while the game is paused, because they use Time.time)
-
-    public float GetCooldown(string id)
-    {
-        switch (id)
-        {
-            case ActiveSkill1: return activeSkill1Cooldown;
-            case ActiveSkill2: return activeSkill2Cooldown;
-            case ActiveSkill3: return activeSkill3Cooldown;
-            default: return 0f;
-        }
-    }
-
-    public float GetRemainingCooldown(string id)
-    {
-        float ready;
-        if (!readyTime.TryGetValue(id, out ready)) return 0f;
-        return Mathf.Max(0f, ready - Time.time);
-    }
-
-    public bool IsReady(string id) => GetRemainingCooldown(id) <= 0f;
-
     public string GetDescription(string id)
     {
         SkillInfo info = skills[id];
-
-        if (info.isActive)
-        {
-            string text = info.description;
-            if (id == ActiveSkill3)
-                text = "Active. Restore " + Mathf.RoundToInt(activeSkill3HealPercent * 100f) + "% of your max health.";
-
-            return text + " Cooldown: " + GetCooldown(id) + "s.";
-        }
+        if (info.isActive) return info.description;
 
         string stat = (id == PassiveSkill1) ? "max health" : "move speed";
         return "Passive. +" + GetValuePerLevel(id) + " " + stat + " per level.";
@@ -221,76 +178,23 @@ public class SkillManagerScript : MonoBehaviour
             return false;
         }
 
-        if (!IsReady(id))
+        //PLACEHOLDER: replace with the real ability later
+        if (id == ActiveSkill1)
         {
-            Debug.Log("[Skills] " + skills[id].name + " is cooling down: " + GetRemainingCooldown(id).ToString("0.0") + "s left.");
-            return false;
+            GrenadeThrowScript grenadeThrower = FindAnyObjectByType<GrenadeThrowScript>();
+
+            if (grenadeThrower == null)
+            {
+                Debug.LogWarning("[Skills] No GrenadeThrowScript found in the scene.");
+                return false;
+            }
+
+            grenadeThrower.ThrowGrenade();
         }
-
-        bool used = false;
-        if (id == ActiveSkill1) used = ThrowGrenade();
-        else if (id == ActiveSkill2) used = ActivateFever();
-        else if (id == ActiveSkill3) used = HealPlayer();
-
-        if (!used) return false;   //nothing happened, so no cooldown
-
-        readyTime[id] = Time.time + GetCooldown(id);
+        else if (id == ActiveSkill2) { 
+            Debug.Log("<color=orange>[Skills] Fever activated (placeholder)</color>"); 
+        }
         Debug.Log("<color=orange>[Skills] " + skills[id].name + " USED</color>");
-        return true;
-    }
-
-    // ---------------------------------------------------------------- The skills themselves
-
-    bool ThrowGrenade()
-    {
-        GrenadeThrowScript grenadeThrower = FindAnyObjectByType<GrenadeThrowScript>();
-
-        if (grenadeThrower == null)
-        {
-            Debug.LogWarning("[Skills] No GrenadeThrowScript found in the scene.");
-            return false;
-        }
-
-        grenadeThrower.ThrowGrenade();
-        return true;
-    }
-
-    bool ActivateFever()
-    {
-        FeverSkillScript fever = FindAnyObjectByType<FeverSkillScript>();
-
-        if (fever == null)
-        {
-            Debug.LogWarning("[Skills] No FeverSkillScript found in the scene. Put it on the Player.");
-            return false;
-        }
-
-        fever.Activate();
-        return true;
-    }
-
-    //Uses the existing PlayerStateScript.Heal, which also updates the health bar
-    bool HealPlayer()
-    {
-        PlayerStateScript player = FindAnyObjectByType<PlayerStateScript>();
-
-        if (player == null)
-        {
-            Debug.LogWarning("[Skills] No PlayerStateScript found in the scene.");
-            return false;
-        }
-
-        if (player.IsDead) return false;
-
-        if (player.CurrentHealth >= player.maxHealth)
-        {
-            Debug.Log("[Skills] Health is already full.");
-            return false;
-        }
-
-        float amount = player.maxHealth * activeSkill3HealPercent;
-        player.Heal(amount);
-        Debug.Log("<color=lime>[Skills] Healed " + amount + " HP</color>");
         return true;
     }
 
@@ -298,7 +202,6 @@ public class SkillManagerScript : MonoBehaviour
     public void ResetAll()
     {
         levels.Clear();
-        readyTime.Clear();
         skillPoints = startingPoints;
         PlayerPrefs.DeleteKey("skills");
         Save();
@@ -320,9 +223,6 @@ public class SkillManagerScript : MonoBehaviour
                 break;
             case ActiveSkill2:
                 Debug.Log("<color=orange>[Skills] Active Skill 2 ACTIVATED</color>");
-                break;
-            case ActiveSkill3:
-                Debug.Log("<color=orange>[Skills] Active Skill 3 ACTIVATED</color>");
                 break;
             case PassiveSkill1:
                 Debug.Log("<color=lime>[Skills] Passive Skill 1 ACTIVATED (Lv " + level + "/" + max +

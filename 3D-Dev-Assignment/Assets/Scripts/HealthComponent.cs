@@ -4,7 +4,7 @@ using UnityEngine;
 public sealed class HealthComponent : MonoBehaviour, IHealthComponent, IHealthDisplaySource {
  [SerializeField, Min(0.01f)] private float maxHealth=100f;
  [SerializeField] private bool isInvulnerable;
- [SerializeField] private float currentHealth=100f;
+ [SerializeField,HideInInspector] private float currentHealth=100f;
  public float CurrentHealth=>currentHealth; public float MaxHealth=>maxHealth; public float HealthPercentage=>maxHealth>0f?currentHealth/maxHealth:0f; public bool IsAlive=>currentHealth>0f;
  public bool IsInvulnerable{get=>isInvulnerable;set=>isInvulnerable=value;}
  public event Action<float,float> OnHealthChanged; public event Action<DamageInfo> OnDamaged; public event Action<DamageInfo> OnKilled; public event Action<float> OnHealed;

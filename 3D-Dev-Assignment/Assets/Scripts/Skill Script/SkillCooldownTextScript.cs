@@ -25,28 +25,15 @@ public class SkillCooldownTextScript : MonoBehaviour
         if (text == null) text = GetComponent<TMP_Text>();
     }
 
-    void Update()
+void Update()
     {
-        SkillManagerScript m = SkillManagerScript.Instance;
-        if (m == null || text == null) return;
+        SkillManagerScript manager = SkillManagerScript.Instance;
+        if (manager == null || text == null) return;
 
-        string shown;
-        if (!m.IsUnlocked(skillId))
-        {
-            shown = lockedText;
-        }
-        else
-        {
-            float remaining = m.GetRemainingCooldown(skillId);
-            if (remaining <= 0f) shown = readyText;
-            else shown = showDecimal ? remaining.ToString("0.0") : Mathf.CeilToInt(remaining).ToString();
-        }
+        string shown = manager.IsUnlocked(skillId) ? readyText : lockedText;
+        if (shown == lastShown) return;
 
-        // Only touch the text when it changes
-        if (shown != lastShown)
-        {
-            text.text = shown;
-            lastShown = shown;
-        }
+        text.text = shown;
+        lastShown = shown;
     }
 }
