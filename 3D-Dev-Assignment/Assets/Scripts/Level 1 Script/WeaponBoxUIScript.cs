@@ -1,142 +1,138 @@
 using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.Reflection;
-using UnityEngine;
 using TMPro;
+using UnityEngine;
 
 public class WeaponBoxUIScript : MonoBehaviour
 {
-    [Header("References")]
+    [Header("References (Auto-Found if Empty)")]
     public ProceduralFPSWeaponScript playerWeapon;
-    public MonoBehaviour interactable;
-    public Transform promptPanel;
+    public GameObject promptPanel;
     public TMP_Text titleTMPText;
-    [Tooltip("Drag the action label TMP_Text inside Prompt Panel here (optional, auto-detected if empty)")]
-    public TMP_Text promptLabelTMPText;
+    public TMP_Text optionLabelTMPText;
 
-    private static readonly List<WeaponBoxUIScript> _activeBoxes = new List<WeaponBoxUIScript>();
+    private static Type _interactableType;
+    private static FieldInfo _itemNameField;
+    private static FieldInfo _rangeField;
+    private static FieldInfo _optionsField;
+    private static FieldInfo _optionLabelField;
+    private static bool _reflectionInitialized;
 
-    private int _currentIndex;
-    private int _lastSlot = -1;
-    private string _lastWeaponName = "";
-    private bool _wasPromptActive;
+    private Component _interactable;
+    private Collider _boxCollider;
+    private Transform _movingPlayerTransform;
 
-    private IList _optionsList;
-    private FieldInfo _labelField;
-    private PropertyInfo _labelProp;
-    private bool _reflectionCached;
-
-    private void OnEnable()
+    private void Awake()
     {
-        if (!_activeBoxes.Contains(this))
-        {
-            _activeBoxes.Add(this);
-        }
-    }
-
-    private void OnDisable()
-    {
-        _activeBoxes.Remove(this);
+        _boxCollider = GetComponentInChildren<Collider>();
+        FindInteractableComponent();
     }
 
     private void Start()
     {
-        if (playerWeapon == null)
-        {
-            playerWeapon = FindAnyObjectByType<ProceduralFPSWeaponScript>();
-        }
-
-        if (interactable == null)
-        {
-            interactable = GetComponent("Interactable") as MonoBehaviour;
-        }
-
-        CacheInteractableReflection();
-        RefreshWeaponLabel(false);
+        FindPlayerAndTransform();
+        RefreshWeaponLabel();
     }
 
     private void LateUpdate()
     {
-        if (playerWeapon == null) return;
-
-        bool isPromptActive = promptPanel != null && promptPanel.gameObject.activeInHierarchy;
-        bool weaponChanged = playerWeapon.ActiveSlot != _lastSlot || playerWeapon.CurrentWeaponName != _lastWeaponName;
-        bool promptJustOpened = isPromptActive && !_wasPromptActive;
-
-        if (weaponChanged || promptJustOpened || isPromptActive)
+        if (playerWeapon == null || _movingPlayerTransform == null)
         {
-            bool shouldUpdateSharedUI = isPromptActive && IsClosestBoxToPlayer();
-            if (weaponChanged || shouldUpdateSharedUI)
-            {
-                RefreshWeaponLabel(shouldUpdateSharedUI);
-            }
+            FindPlayerAndTransform();
+            if (playerWeapon == null) return;
         }
 
-        _wasPromptActive = isPromptActive;
-    }
-
-    public void ToggleWeapon()
-    {
-        if (playerWeapon == null || playerWeapon.allWeapons == null || playerWeapon.allWeapons.Length == 0) return;
-
-        int total = playerWeapon.allWeapons.Length;
-        int startIndex = _currentIndex;
-
-        if (playerWeapon.equippedIndices != null &&
-            playerWeapon.ActiveSlot >= 0 &&
-            playerWeapon.ActiveSlot < playerWeapon.equippedIndices.Length)
+        if (IsClosestWeaponBox())
         {
-            startIndex = playerWeapon.equippedIndices[playerWeapon.ActiveSlot];
-        }
-
-        string expectedNextName = playerWeapon.GetNextAvailableWeaponName();
-        int fallbackIndex = -1;
-
-        for (int i = 1; i <= total; i++)
-        {
-            int nextIndex = (startIndex + i) % total;
-            bool alreadyEquipped = playerWeapon.equippedIndices != null &&
-                                   Array.IndexOf(playerWeapon.equippedIndices, nextIndex) >= 0;
-
-            if (alreadyEquipped) continue;
-
-            if (fallbackIndex == -1)
-            {
-                fallbackIndex = nextIndex;
-            }
-
-            if (GetWeaponEntryName(playerWeapon.allWeapons[nextIndex]) == expectedNextName)
-            {
-                _currentIndex = nextIndex;
-                playerWeapon.ReplaceCurrentWeapon(_currentIndex);
-                RefreshWeaponLabel(true);
-                return;
-            }
-        }
-
-        if (fallbackIndex != -1)
-        {
-            _currentIndex = fallbackIndex;
-            playerWeapon.ReplaceCurrentWeapon(_currentIndex);
-            RefreshWeaponLabel(true);
+            RefreshWeaponLabel();
         }
     }
 
-    private bool IsClosestBoxToPlayer()
+    private void FindInteractableComponent()
     {
-        if (_activeBoxes.Count <= 1 || playerWeapon == null) return true;
-
-        Vector3 playerPos = playerWeapon.transform.position;
-        float myDistSqr = (transform.position - playerPos).sqrMagnitude;
-
-        for (int i = 0; i < _activeBoxes.Count; i++)
+        MonoBehaviour[] components = GetComponents<MonoBehaviour>();
+        for (int i = 0; i < components.Length; i++)
         {
-            WeaponBoxUIScript other = _activeBoxes[i];
-            if (other == null || other == this) continue;
+            if (components[i] != null && components[i].GetType().Name.Equals("Interactable", StringComparison.OrdinalIgnoreCase))
+            {
+                _interactable = components[i];
+                CacheInteractableReflection(_interactable.GetType());
+                break;
+            }
+        }
+    }
 
-            float otherDistSqr = (other.transform.position - playerPos).sqrMagnitude;
-            if (otherDistSqr < myDistSqr)
+    private static void CacheInteractableReflection(Type type)
+    {
+        if (_reflectionInitialized && _interactableType == type) return;
+
+        _interactableType = type;
+        BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.IgnoreCase;
+        _itemNameField = type.GetField("itemName", flags);
+        _rangeField = type.GetField("range", flags);
+        _optionsField = type.GetField("options", flags);
+        _reflectionInitialized = true;
+    }
+
+    private void FindPlayerAndTransform()
+    {
+        if (playerWeapon == null)
+        {
+            playerWeapon = FindFirstObjectByType<ProceduralFPSWeaponScript>();
+        }
+
+        if (_movingPlayerTransform == null)
+        {
+            if (Camera.main != null)
+            {
+                _movingPlayerTransform = Camera.main.transform;
+            }
+            else
+            {
+                CharacterController cc = FindFirstObjectByType<CharacterController>();
+                if (cc != null)
+                {
+                    _movingPlayerTransform = cc.transform;
+                }
+                else if (playerWeapon != null)
+                {
+                    _movingPlayerTransform = playerWeapon.transform;
+                }
+            }
+        }
+    }
+
+    private float GetDistanceToPlayer()
+    {
+        if (_movingPlayerTransform == null) return 0f;
+
+        Vector3 playerPos = _movingPlayerTransform.position;
+        if (_boxCollider != null)
+        {
+            Vector3 closest = _boxCollider.ClosestPoint(playerPos);
+            return Vector3.Distance(closest, playerPos);
+        }
+
+        return Vector3.Distance(transform.position, playerPos);
+    }
+
+    private bool IsClosestWeaponBox()
+    {
+        if (_movingPlayerTransform == null) return true;
+
+        float myDistance = GetDistanceToPlayer();
+        float maxRange = GetInteractRange();
+        if (myDistance > maxRange + 2f) return false;
+
+        WeaponBoxUIScript[] boxes = FindObjectsByType<WeaponBoxUIScript>(FindObjectsSortMode.None);
+        for (int i = 0; i < boxes.Length; i++)
+        {
+            WeaponBoxUIScript other = boxes[i];
+            if (other == null || other == this || !other.isActiveAndEnabled) continue;
+
+            float otherDistance = other.GetDistanceToPlayer();
+            if (otherDistance < myDistance - 0.05f)
             {
                 return false;
             }
@@ -145,133 +141,226 @@ public class WeaponBoxUIScript : MonoBehaviour
         return true;
     }
 
-    private string GetWeaponEntryName(object weaponEntry)
+    private float GetInteractRange()
     {
-        if (weaponEntry is WeaponShootScript shootScript)
+        if (_interactable != null && _rangeField != null && _rangeField.FieldType == typeof(float))
         {
-            return string.IsNullOrEmpty(shootScript.weaponName) ? shootScript.name : shootScript.weaponName;
+            return (float)_rangeField.GetValue(_interactable);
         }
-
-        if (weaponEntry is GameObject go)
-        {
-            WeaponShootScript ws = go.GetComponent<WeaponShootScript>();
-            return (ws != null && !string.IsNullOrEmpty(ws.weaponName)) ? ws.weaponName : go.name;
-        }
-
-        if (weaponEntry is UnityEngine.Object unityObj)
-        {
-            return unityObj.name;
-        }
-
-        return string.Empty;
+        return 10f;
     }
 
-    private void RefreshWeaponLabel(bool updatePromptUI)
+    public void ToggleWeapon()
     {
-        if (playerWeapon == null) return;
-
-        _lastSlot = playerWeapon.ActiveSlot;
-        _lastWeaponName = playerWeapon.CurrentWeaponName;
-
-        string nextName = playerWeapon.GetNextAvailableWeaponName();
-        string newLabel = $"Swap {_lastWeaponName} -> {nextName}";
-
-        SetInteractableLabel(newLabel);
-
-        if (!updatePromptUI) return;
-
-        if (titleTMPText != null && titleTMPText.gameObject.activeInHierarchy)
+        if (playerWeapon == null)
         {
-            titleTMPText.text = "Weapon Box";
+            FindPlayerAndTransform();
+            if (playerWeapon == null) return;
         }
 
-        if (promptLabelTMPText != null)
+        int nextPoolIndex = GetNextAvailableWeaponIndex();
+        if (nextPoolIndex < 0) return;
+
+        playerWeapon.ReplaceCurrentWeapon(nextPoolIndex);
+        RefreshWeaponLabel();
+        StartCoroutine(RefreshNextFrame());
+    }
+
+    private IEnumerator RefreshNextFrame()
+    {
+        yield return null;
+        RefreshWeaponLabel();
+    }
+
+    public void RefreshWeaponLabel()
+    {
+        if (playerWeapon == null || playerWeapon.allWeapons == null || playerWeapon.allWeapons.Length == 0)
+            return;
+
+        int currentPoolIndex = GetCurrentActivePoolIndex();
+        int nextPoolIndex = GetNextAvailableWeaponIndex();
+
+        string currentName = (currentPoolIndex >= 0 && currentPoolIndex < playerWeapon.allWeapons.Length)
+            ? playerWeapon.allWeapons[currentPoolIndex].weaponName
+            : "Weapon";
+
+        string nextName = (nextPoolIndex >= 0 && nextPoolIndex < playerWeapon.allWeapons.Length)
+            ? playerWeapon.allWeapons[nextPoolIndex].weaponName
+            : "Weapon";
+
+        string labelText = $"Swap {currentName} -> {nextName}";
+
+        UpdateInteractableData(nextName, labelText);
+        UpdateActiveOnScreenPromptUI(nextName, labelText);
+    }
+
+    private void UpdateInteractableData(string nextName, string labelText)
+    {
+        if (_interactable == null) return;
+
+        if (_itemNameField != null && _itemNameField.FieldType == typeof(string))
         {
-            promptLabelTMPText.text = promptLabelTMPText.text.Contains("[") ? $"[F] {newLabel}" : newLabel;
+            _itemNameField.SetValue(_interactable, nextName);
+        }
+
+        if (_optionsField != null)
+        {
+            IList options = _optionsField.GetValue(_interactable) as IList;
+            if (options != null && options.Count > 0 && options[0] != null)
+            {
+                object option0 = options[0];
+                if (_optionLabelField == null)
+                {
+                    BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.IgnoreCase;
+                    _optionLabelField = option0.GetType().GetField("label", flags);
+                }
+
+                if (_optionLabelField != null && _optionLabelField.FieldType == typeof(string))
+                {
+                    _optionLabelField.SetValue(option0, labelText);
+                    options[0] = option0;
+                }
+            }
+        }
+    }
+
+    private void UpdateActiveOnScreenPromptUI(string nextName, string labelText)
+    {
+        if (promptPanel != null && promptPanel.activeInHierarchy)
+        {
+            ApplyTextsInRoot(promptPanel.transform, nextName, labelText);
             return;
         }
 
-        if (promptPanel != null && promptPanel.gameObject.activeInHierarchy)
+        Canvas[] activeCanvases = FindObjectsByType<Canvas>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        for (int c = 0; c < activeCanvases.Length; c++)
         {
-            TMP_Text[] texts = promptPanel.GetComponentsInChildren<TMP_Text>(true);
-            TMP_Text fallbackText = null;
+            Canvas canvas = activeCanvases[c];
+            if (canvas == null || !canvas.isActiveAndEnabled) continue;
 
-            for (int i = 0; i < texts.Length; i++)
+            Transform[] allTransforms = canvas.GetComponentsInChildren<Transform>(false);
+            for (int i = 0; i < allTransforms.Length; i++)
             {
-                if (texts[i] == titleTMPText || !texts[i].gameObject.activeInHierarchy) continue;
+                Transform tr = allTransforms[i];
+                if (tr == null) continue;
 
-                if (texts[i].text.Contains("["))
+                string n = tr.name;
+                if (n.Contains("PromptPanel", StringComparison.OrdinalIgnoreCase) ||
+                    n.Contains("InteractUI", StringComparison.OrdinalIgnoreCase))
                 {
-                    promptLabelTMPText = texts[i];
-                    promptLabelTMPText.text = $"[F] {newLabel}";
+                    ApplyTextsInRoot(tr, nextName, labelText);
                     return;
                 }
+            }
+        }
+    }
 
-                if (fallbackText == null && texts[i].text.Trim() != "F")
+    private void ApplyTextsInRoot(Transform root, string nextName, string labelText)
+    {
+        TMP_Text[] texts = root.GetComponentsInChildren<TMP_Text>(false);
+        for (int i = 0; i < texts.Length; i++)
+        {
+            TMP_Text t = texts[i];
+            if (t == null) continue;
+
+            string objName = t.gameObject.name;
+            string parentName = t.transform.parent != null ? t.transform.parent.name : string.Empty;
+            string raw = (t.text ?? string.Empty).Trim();
+
+            // 保护独立的按键框（自身或父物体含 Key，或纯单字符按键）
+            if (objName.Contains("Key", StringComparison.OrdinalIgnoreCase) ||
+                parentName.Contains("Key", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(raw, "F", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(raw, "[F]", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            if (objName.Contains("Title", StringComparison.OrdinalIgnoreCase) ||
+                objName.Contains("Header", StringComparison.OrdinalIgnoreCase))
+            {
+                t.text = nextName;
+            }
+            else
+            {
+                // 如果原文本带有 "[F] " 前缀，保留按键前缀不覆盖
+                int closeBracket = raw.IndexOf(']');
+                if (raw.StartsWith("[") && closeBracket > 0 && closeBracket <= 4)
                 {
-                    fallbackText = texts[i];
+                    string keyPrefix = raw.Substring(0, closeBracket + 1);
+                    t.text = $"{keyPrefix} {labelText}";
+                }
+                else
+                {
+                    t.text = labelText;
                 }
             }
+        }
+    }
 
-            if (fallbackText != null)
+    private int GetCurrentActivePoolIndex()
+    {
+        if (playerWeapon == null || playerWeapon.allWeapons == null) return -1;
+
+        if (playerWeapon.equippedIndices != null)
+        {
+            for (int i = 0; i < playerWeapon.equippedIndices.Length; i++)
             {
-                promptLabelTMPText = fallbackText;
-                promptLabelTMPText.text = newLabel;
+                int poolIdx = playerWeapon.equippedIndices[i];
+                if (poolIdx >= 0 && poolIdx < playerWeapon.allWeapons.Length)
+                {
+                    GameObject weaponObj = playerWeapon.allWeapons[poolIdx].weaponObject;
+                    if (weaponObj != null && weaponObj.activeInHierarchy)
+                    {
+                        return poolIdx;
+                    }
+                }
             }
         }
+
+        for (int i = 0; i < playerWeapon.allWeapons.Length; i++)
+        {
+            GameObject weaponObj = playerWeapon.allWeapons[i].weaponObject;
+            if (weaponObj != null && weaponObj.activeInHierarchy)
+            {
+                return i;
+            }
+        }
+
+        return 0;
     }
 
-    private void CacheInteractableReflection()
+    private int GetNextAvailableWeaponIndex()
     {
-        if (_reflectionCached || interactable == null) return;
-        _reflectionCached = true;
+        if (playerWeapon == null || playerWeapon.allWeapons == null || playerWeapon.allWeapons.Length == 0)
+            return -1;
 
-        Type type = interactable.GetType();
-        BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.IgnoreCase;
+        int total = playerWeapon.allWeapons.Length;
+        int currentIdx = Mathf.Max(0, GetCurrentActivePoolIndex());
 
-        FieldInfo optionsField = type.GetField("options", flags)
-                              ?? type.GetField("interactOptions", flags)
-                              ?? type.GetField("actions", flags);
-        if (optionsField == null) return;
-
-        _optionsList = optionsField.GetValue(interactable) as IList;
-        if (_optionsList == null || _optionsList.Count == 0 || _optionsList[0] == null) return;
-
-        Type elemType = _optionsList[0].GetType();
-        _labelField = elemType.GetField("label", flags)
-                   ?? elemType.GetField("text", flags)
-                   ?? elemType.GetField("prompt", flags)
-                   ?? elemType.GetField("actionName", flags);
-
-        if (_labelField == null)
+        for (int offset = 1; offset <= total; offset++)
         {
-            _labelProp = elemType.GetProperty("label", flags)
-                      ?? elemType.GetProperty("text", flags)
-                      ?? elemType.GetProperty("prompt", flags)
-                      ?? elemType.GetProperty("actionName", flags);
+            int candidate = (currentIdx + offset) % total;
+            if (!IsPoolIndexEquipped(candidate))
+            {
+                return candidate;
+            }
         }
+
+        return (currentIdx + 1) % total;
     }
 
-    private void SetInteractableLabel(string text)
+    private bool IsPoolIndexEquipped(int poolIndex)
     {
-        if (!_reflectionCached)
-        {
-            CacheInteractableReflection();
-        }
+        if (playerWeapon == null || playerWeapon.equippedIndices == null) return false;
 
-        if (_optionsList == null || _optionsList.Count == 0 || _optionsList[0] == null) return;
-
-        object element0 = _optionsList[0];
-
-        if (_labelField != null)
+        for (int i = 0; i < playerWeapon.equippedIndices.Length; i++)
         {
-            _labelField.SetValue(element0, text);
-            _optionsList[0] = element0;
+            if (playerWeapon.equippedIndices[i] == poolIndex)
+            {
+                return true;
+            }
         }
-        else if (_labelProp != null && _labelProp.CanWrite)
-        {
-            _labelProp.SetValue(element0, text);
-            _optionsList[0] = element0;
-        }
+        return false;
     }
 }

@@ -13,17 +13,13 @@ public class RandomBoxScript : MonoBehaviour
     public bool snapToGround = true;
     [Tooltip("True = Destroy box immediately, False = SetActive(false)")]
     public bool destroyOnOpen = true;
-    [Tooltip("Optional: drag Prompt Panel here so the [F] UI hides cleanly when the box disappears")]
-    public GameObject promptPanel;
 
-    [Header("3. Optional VFX & Audio")]
+    [Header("3. Optional VFX")]
     public GameObject openEffectPrefab;
-    public AudioClip openSound;
-    [Range(0f, 1f)] public float openVolume = 0.8f;
 
     private bool _isOpened;
 
-    // 在 Interactable 的交互事件里绑定这个方法
+    // 在 Interactable -> Options -> On Press () 里直接绑定此方法
     public void OpenBox()
     {
         if (_isOpened) return;
@@ -47,16 +43,6 @@ public class RandomBoxScript : MonoBehaviour
         if (openEffectPrefab != null)
         {
             Instantiate(openEffectPrefab, transform.position + spawnOffset, Quaternion.identity);
-        }
-
-        if (openSound != null)
-        {
-            AudioSource.PlayClipAtPoint(openSound, transform.position, openVolume);
-        }
-
-        if (promptPanel != null)
-        {
-            promptPanel.SetActive(false);
         }
 
         if (destroyOnOpen)

@@ -74,6 +74,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 869696ce3c6d10342baca09c0a7be9d5, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3960944882648319426}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 869696ce3c6d10342baca09c0a7be9d5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8729152278262318455}
   m_SourcePrefab: {fileID: 100100000, guid: 869696ce3c6d10342baca09c0a7be9d5, type: 3}
 --- !u!1 &5126105243278415705 stripped
 GameObject:
@@ -93,10 +96,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WeaponBoxUIScript
   playerWeapon: {fileID: 0}
-  interactable: {fileID: 3960944882648319426}
   promptPanel: {fileID: 0}
   titleTMPText: {fileID: 0}
-  promptLabelTMPText: {fileID: 0}
+  optionLabelTMPText: {fileID: 0}
 --- !u!114 &3960944882648319426
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -130,3 +132,24 @@ MonoBehaviour:
             m_StringArgument: 
             m_BoolArgument: 0
           m_CallState: 2
+--- !u!65 &8729152278262318455
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5126105243278415705}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}

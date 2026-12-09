@@ -260,7 +260,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1250521855913368190
 RectTransform:
   m_ObjectHideFlags: 0
@@ -3322,7 +3322,7 @@ MonoBehaviour:
   isAutomatic: 0
   fireRate: 0.75
   pelletsPerShot: 8
-  maxRange: 35
+  maxRange: 100
   hitLayers:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -3502,7 +3502,7 @@ MonoBehaviour:
   isAutomatic: 1
   fireRate: 0.11
   pelletsPerShot: 1
-  maxRange: 150
+  maxRange: 300
   hitLayers:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -5272,7 +5272,7 @@ MonoBehaviour:
   isAutomatic: 1
   fireRate: 0.07
   pelletsPerShot: 1
-  maxRange: 80
+  maxRange: 250
   hitLayers:
     serializedVersion: 2
     m_Bits: 4294967295
