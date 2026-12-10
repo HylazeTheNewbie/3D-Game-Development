@@ -111,7 +111,7 @@ public sealed class PlayerShotDamageBridge : MonoBehaviour
             HealthComponent target = hit.collider.GetComponentInParent<HealthComponent>();
             if (hit.collider.isTrigger && !target) continue;
 
-            if (target == bossHealth || target == spawnerHealth)
+            if (target && (target == bossHealth || target == spawnerHealth))
             {
                 float damage = target == bossHealth && hit.collider == bossHeadCollider
                     ? bossHeadshotDamage

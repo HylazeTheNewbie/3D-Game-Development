@@ -1932,6 +1932,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 100106, guid: 655a837a2979acd49b85d1a0401fc0aa, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1623378871}
+    - targetCorrespondingSourceObject: {fileID: 100106, guid: 655a837a2979acd49b85d1a0401fc0aa, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1623378872}
   m_SourcePrefab: {fileID: 100100000, guid: 655a837a2979acd49b85d1a0401fc0aa, type: 3}
 --- !u!95 &1623378861 stripped
 Animator:
@@ -2000,9 +2003,21 @@ MonoBehaviour:
   projectileReleased:
     m_PersistentCalls:
       m_Calls: []
+  projectileImpacted:
+    m_PersistentCalls:
+      m_Calls: []
+  punchImpacted:
+    m_PersistentCalls:
+      m_Calls: []
+  stabImpacted:
+    m_PersistentCalls:
+      m_Calls: []
   stompImpacted:
     m_PersistentCalls:
       m_Calls: []
+  audioSource: {fileID: 0}
+  runningStepClip: {fileID: 8300000, guid: ba0978c777929e44fb74fffe27f41009, type: 3}
+  minimumRunSpeedForFootstep: 0.1
   playerHealth: {fileID: 0}
   damageGracePeriod: 0.5
   punchDamage: 15
@@ -2034,7 +2049,13 @@ MonoBehaviour:
   stabRange: 7
   stompRange: 13
   laserMinRange: 10
-  cooldownSeconds: 1.5
+  leftPunchCooldown: 4
+  rightPunchCooldown: 4
+  stabCooldown: 20
+  laserCooldown: 25
+  stompCooldown: 30
+  projectileCooldownMin: 15
+  projectileCooldownMax: 20
   phaseTwoHealthRatio: 0.55
 --- !u!114 &1623378866
 MonoBehaviour:
@@ -2140,6 +2161,103 @@ MonoBehaviour:
   damageGracePeriod: 0.65
   laserTickInterval: 0.65
   projectileFlightDuration: 0.8
+--- !u!82 &1623378872
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1497621753}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 1055291381192722830, guid: e3e8ae734ada1f241a0c511f69eb8f9c, type: 2}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 8300000, guid: ba0978c777929e44fb74fffe27f41009, type: 3}
+  m_PlayOnAwake: 0
+  m_Volume: 0.65
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 5
+  MaxDistance: 35
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1001 &1664210051
 PrefabInstance:
   m_ObjectHideFlags: 0

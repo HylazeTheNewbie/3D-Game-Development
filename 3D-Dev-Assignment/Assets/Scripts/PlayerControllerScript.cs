@@ -22,6 +22,12 @@ public class PlayerController : MonoBehaviour
     InputAction jumpAction;
     InputAction fireAction;
     InputAction aimAction;
+    bool actionsManagedByPlayerInput;
+    bool ownsMoveAction;
+    bool ownsLookAction;
+    bool ownsSprintAction;
+    bool ownsJumpAction;
+    bool ownsFireAction;
 
     float runSpeed = 1f;
     float xRotation = 0f;
@@ -38,12 +44,66 @@ public class PlayerController : MonoBehaviour
             cameraTransform = Camera.main.transform;
         }
 
-        moveAction = InputSystem.actions.FindAction("Player/Move");
-        lookAction = InputSystem.actions.FindAction("Player/Look");
-        sprintAction = InputSystem.actions.FindAction("Player/Sprint");
-        jumpAction = InputSystem.actions.FindAction("Player/Jump");
-        fireAction = InputSystem.actions.FindAction("Player/Attack");
+        PlayerInput playerInput = GetComponent<PlayerInput>();
+        actionsManagedByPlayerInput = playerInput != null && playerInput.actions != null;
+        InputActionAsset actionAsset = actionsManagedByPlayerInput ? playerInput.actions : InputSystem.actions;
+
+        moveAction = actionAsset != null ? actionAsset.FindAction("Player/Move", false) : null;
+        lookAction = actionAsset != null ? actionAsset.FindAction("Player/Look", false) : null;
+        sprintAction = actionAsset != null ? actionAsset.FindAction("Player/Sprint", false) : null;
+        jumpAction = actionAsset != null ? actionAsset.FindAction("Player/Jump", false) : null;
+        fireAction = actionAsset != null ? actionAsset.FindAction("Player/Attack", false) : null;
+
+        if (moveAction == null) { moveAction = CreateMoveFallback(); ownsMoveAction = true; }
+        if (lookAction == null) { lookAction = CreateLookFallback(); ownsLookAction = true; }
+        if (sprintAction == null) { sprintAction = CreateButtonFallback("Sprint", "<Keyboard>/leftShift", "<Gamepad>/leftStickPress"); ownsSprintAction = true; }
+        if (jumpAction == null) { jumpAction = CreateButtonFallback("Jump", "<Keyboard>/space", "<Gamepad>/buttonSouth"); ownsJumpAction = true; }
+        if (fireAction == null) { fireAction = CreateButtonFallback("Attack", "<Mouse>/leftButton", "<Gamepad>/rightTrigger"); ownsFireAction = true; }
+
         aimAction = new InputAction("Aim", InputActionType.Button, "<Mouse>/rightButton");
+    }
+
+    InputAction CreateMoveFallback()
+    {
+        InputAction action = new InputAction("Move", InputActionType.Value, expectedControlType: "Vector2");
+        action.AddCompositeBinding("2DVector")
+            .With("Up", "<Keyboard>/w")
+            .With("Down", "<Keyboard>/s")
+            .With("Left", "<Keyboard>/a")
+            .With("Right", "<Keyboard>/d");
+        action.AddCompositeBinding("2DVector")
+            .With("Up", "<Keyboard>/upArrow")
+            .With("Down", "<Keyboard>/downArrow")
+            .With("Left", "<Keyboard>/leftArrow")
+            .With("Right", "<Keyboard>/rightArrow");
+        action.AddBinding("<Gamepad>/leftStick");
+        return action;
+    }
+
+    InputAction CreateLookFallback()
+    {
+        InputAction action = new InputAction("Look", InputActionType.Value, expectedControlType: "Vector2");
+        action.AddBinding("<Mouse>/delta");
+        action.AddBinding("<Gamepad>/rightStick");
+        return action;
+    }
+
+    InputAction CreateButtonFallback(string actionName, string keyboardBinding, string gamepadBinding)
+    {
+        InputAction action = new InputAction(actionName, InputActionType.Button);
+        action.AddBinding(keyboardBinding);
+        action.AddBinding(gamepadBinding);
+        return action;
+    }
+
+    void EnableAction(InputAction action, bool isFallback)
+    {
+        if (action != null && (isFallback || !actionsManagedByPlayerInput)) action.Enable();
+    }
+
+    void DisableAction(InputAction action, bool isFallback)
+    {
+        if (action != null && (isFallback || !actionsManagedByPlayerInput)) action.Disable();
     }
 
     void Start()
@@ -59,8 +119,8 @@ public class PlayerController : MonoBehaviour
 
     void OnEnable()
     {
-        if (moveAction != null) moveAction.Enable();
-        if (lookAction != null) lookAction.Enable();
+        EnableAction(moveAction, ownsMoveAction);
+        EnableAction(lookAction, ownsLookAction);
 
         if (aimAction != null)
         {
@@ -69,22 +129,22 @@ public class PlayerController : MonoBehaviour
             aimAction.canceled += OnAim;
         }
 
+        EnableAction(sprintAction, ownsSprintAction);
         if (sprintAction != null)
         {
-            sprintAction.Enable();
             sprintAction.performed += OnSprint;
             sprintAction.canceled += OnSprint;
         }
 
+        EnableAction(jumpAction, ownsJumpAction);
         if (jumpAction != null)
         {
-            jumpAction.Enable();
             jumpAction.performed += OnJump;
         }
 
+        EnableAction(fireAction, ownsFireAction);
         if (fireAction != null)
         {
-            fireAction.Enable();
             fireAction.performed += OnFirePerformed;
             fireAction.canceled += OnFireCanceled;
         }
@@ -92,8 +152,8 @@ public class PlayerController : MonoBehaviour
 
     void OnDisable()
     {
-        if (moveAction != null) moveAction.Disable();
-        if (lookAction != null) lookAction.Disable();
+        DisableAction(moveAction, ownsMoveAction);
+        DisableAction(lookAction, ownsLookAction);
 
         if (aimAction != null)
         {
@@ -106,21 +166,31 @@ public class PlayerController : MonoBehaviour
         {
             sprintAction.performed -= OnSprint;
             sprintAction.canceled -= OnSprint;
-            sprintAction.Disable();
         }
+        DisableAction(sprintAction, ownsSprintAction);
 
         if (jumpAction != null)
         {
             jumpAction.performed -= OnJump;
-            jumpAction.Disable();
         }
+        DisableAction(jumpAction, ownsJumpAction);
 
         if (fireAction != null)
         {
             fireAction.performed -= OnFirePerformed;
             fireAction.canceled -= OnFireCanceled;
-            fireAction.Disable();
         }
+        DisableAction(fireAction, ownsFireAction);
+    }
+
+    void OnDestroy()
+    {
+        if (ownsMoveAction) moveAction?.Dispose();
+        if (ownsLookAction) lookAction?.Dispose();
+        if (ownsSprintAction) sprintAction?.Dispose();
+        if (ownsJumpAction) jumpAction?.Dispose();
+        if (ownsFireAction) fireAction?.Dispose();
+        aimAction?.Dispose();
     }
 
     void Update()
