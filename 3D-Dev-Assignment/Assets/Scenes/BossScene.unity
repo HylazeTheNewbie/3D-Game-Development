@@ -2018,6 +2018,17 @@ MonoBehaviour:
   audioSource: {fileID: 0}
   runningStepClip: {fileID: 8300000, guid: ba0978c777929e44fb74fffe27f41009, type: 3}
   minimumRunSpeedForFootstep: 0.1
+  punchClipOne: {fileID: 8300000, guid: a55e5ffb0c1692a4eb6834f8a344eefb, type: 3}
+  punchClipTwo: {fileID: 8300000, guid: 5692f4355d48f8e4394fcfa026b7f8b2, type: 3}
+  stabImpactClip: {fileID: 8300000, guid: b2d9e923d87b312439dd3ef81eb28767, type: 3}
+  stompImpactClip: {fileID: 8300000, guid: 331667ab3bfab1042970a73a473f2c8d, type: 3}
+  projectileHitClip: {fileID: 8300000, guid: b6648d184546deb4c8e6a68332049fd2, type: 3}
+  jumpInitialClip: {fileID: 8300000, guid: 7cbbd800ef439b84ca28c5059c174da9, type: 3}
+  laserChargingClip: {fileID: 8300000, guid: 13e2aea8c247bd247909f222067dc222, type: 3}
+  laserBeamLoopClip: {fileID: 8300000, guid: 43030ce9e54ae3a41a900ce4b20adc18, type: 3}
+  laserEndClip: {fileID: 8300000, guid: 2c5d94b50fb376d43a40dfe5b134e951, type: 3}
+  bossDyingClip: {fileID: 8300000, guid: db00b0878ffd0d044a765fc5b519f790, type: 3}
+  bossBodyFallClip: {fileID: 8300000, guid: 02d3574eac8272a4591b9f6f24687187, type: 3}
   playerHealth: {fileID: 0}
   damageGracePeriod: 0.5
   punchDamage: 15

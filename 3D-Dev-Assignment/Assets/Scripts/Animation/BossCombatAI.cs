@@ -124,6 +124,7 @@ private void HandleKilled(DamageInfo info)
     {
         if (deathStarted) return;
         deathStarted = true;
+        GetComponent<BossAnimationEventReceiver>()?.BossDying();
         if (!animator) return;
 
         animator.ResetTrigger(Dying);
