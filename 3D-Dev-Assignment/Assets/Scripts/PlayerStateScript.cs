@@ -17,6 +17,7 @@ public class PlayerStateScript : MonoBehaviour
     public int currentLevel = 1;
     public float baseExpRequired = 100f;
     public float expIncreasePerLevel = 50f;
+    [Min(0)] public int skillPointsPerLevel = 3;
     public float currentExp = 0f;
     public Image expFillImage;
     public TMP_Text currentLevelText;
@@ -207,6 +208,12 @@ public class PlayerStateScript : MonoBehaviour
                 currentLevel++;
                 if (triggerEvents)
                 {
+                    // Award skill points for every level gained, including multiple levels at once.
+                    if (SkillManagerScript.Instance != null && skillPointsPerLevel > 0)
+                    {
+                        SkillManagerScript.Instance.AddPoints(skillPointsPerLevel);
+                    }
+
                     OnLevelUp?.Invoke(currentLevel);
                 }
             }
