@@ -4,39 +4,86 @@ public class DNACollectionScript : MonoBehaviour
 {
     public static int dnaCount = 0;
 
-    public float expAmount = 20f;      // EXP given to the player
-    public float lifetime = 40f;       // disappears if nobody picks it up
-    public GameObject pickupEffect;    // optional particle
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticCount()
+    {
+        dnaCount = 0;
+    }
+
+    [Header("EXP & Lifetime")]
+    public float expAmount = 20f;
+    public float lifetime = 40f;
+    public GameObject pickupEffect;
 
     [Header("Audio")]
-    public AudioClip pickupSound;      // DNA collect sound effect
+    public AudioClip pickupSound;
     [Range(0f, 1f)]
     public float pickupVolume = 1f;
 
-    void Start()
+    private bool _collected;
+
+    private void Awake()
+    {
+        Collider col = GetComponentInChildren<Collider>();
+        if (col != null)
+        {
+            col.isTrigger = true;
+        }
+
+        Rigidbody rb = GetComponent<Rigidbody>();
+        if (rb == null)
+        {
+            rb = gameObject.AddComponent<Rigidbody>();
+        }
+        rb.isKinematic = true;
+        rb.useGravity = false;
+    }
+
+    private void Start()
     {
         Destroy(gameObject, lifetime);
     }
 
-    void OnTriggerEnter(Collider other)
+    private void OnTriggerEnter(Collider other)
     {
-        if (!other.CompareTag("Player")) return;
+        if (_collected) return;
 
+        PlayerStateScript state = FindPlayerState(other);
+        if (state == null) return;
+
+        _collected = true;
         dnaCount++;
-        Debug.Log("DNA collected: " + dnaCount);
 
-        // Give EXP to the yellow bar
-        PlayerStateScript state = other.GetComponentInChildren<PlayerStateScript>();
-        if (state == null) state = other.GetComponentInParent<PlayerStateScript>();
-        if (state != null) state.AddExp(expAmount);
+        state.AddExp(expAmount);
 
         if (pickupEffect != null)
+        {
             Instantiate(pickupEffect, transform.position, Quaternion.identity);
+        }
 
-        // Play the collect sound in world space so it doesn't cut off when destroyed
         if (pickupSound != null)
+        {
             AudioSource.PlayClipAtPoint(pickupSound, transform.position, pickupVolume);
+        }
 
         Destroy(gameObject);
+    }
+
+    private PlayerStateScript FindPlayerState(Collider other)
+    {
+        PlayerStateScript state = other.GetComponentInParent<PlayerStateScript>();
+        if (state != null) return state;
+
+        state = other.GetComponentInChildren<PlayerStateScript>();
+        if (state != null) return state;
+
+        if (other.CompareTag("Player") || other.transform.root.CompareTag("Player"))
+        {
+            return PlayerStateScript.Instance != null
+                ? PlayerStateScript.Instance
+                : FindFirstObjectByType<PlayerStateScript>();
+        }
+
+        return null;
     }
 }

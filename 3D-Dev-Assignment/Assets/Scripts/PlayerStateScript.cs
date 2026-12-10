@@ -5,6 +5,8 @@ using UnityEngine.UI;
 
 public class PlayerStateScript : MonoBehaviour
 {
+    public static PlayerStateScript Instance { get; private set; }
+
     [Header("Health Settings")]
     public float maxHealth = 100f;
     public float currentHealth = 100f;
@@ -21,14 +23,14 @@ public class PlayerStateScript : MonoBehaviour
     public TMP_Text currentExpText;
     public TMP_Text requiredExpText;
 
-    bool isDead;
-    float lastMaxHealth;
-    float lastCurrentHealth;
-    int lastMaxLevel;
-    int lastCurrentLevel;
-    float lastBaseExpRequired;
-    float lastExpIncreasePerLevel;
-    float lastCurrentExp;
+    private bool isDead;
+    private float lastMaxHealth;
+    private float lastCurrentHealth;
+    private int lastMaxLevel;
+    private int lastCurrentLevel;
+    private float lastBaseExpRequired;
+    private float lastExpIncreasePerLevel;
+    private float lastCurrentExp;
 
     public float CurrentHealth => currentHealth;
     public int CurrentLevel => currentLevel;
@@ -43,8 +45,10 @@ public class PlayerStateScript : MonoBehaviour
     public event Action<int> OnLevelUp;
     public event Action<float, float> OnExpChanged;
 
-    void Awake()
+    private void Awake()
     {
+        Instance = this;
+
         maxHealth = Mathf.Max(1f, maxHealth);
         currentHealth = Mathf.Clamp(currentHealth, 0f, maxHealth);
         isDead = currentHealth <= 0f;
@@ -59,12 +63,20 @@ public class PlayerStateScript : MonoBehaviour
         UpdateUI();
     }
 
-    void Update()
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
+        }
+    }
+
+    private void Update()
     {
         CheckInspectorChanges();
     }
 
-    void CheckInspectorChanges()
+    private void CheckInspectorChanges()
     {
         bool healthDirty = false;
         bool levelDirty = false;
@@ -140,7 +152,7 @@ public class PlayerStateScript : MonoBehaviour
         }
     }
 
-    void CacheInspectorValues()
+    private void CacheInspectorValues()
     {
         lastMaxHealth = maxHealth;
         lastCurrentHealth = currentHealth;
@@ -177,7 +189,7 @@ public class PlayerStateScript : MonoBehaviour
         UpdateUI();
     }
 
-    void ProcessLevelProgression(bool triggerEvents)
+    private void ProcessLevelProgression(bool triggerEvents)
     {
         if (currentLevel >= maxLevel)
         {
@@ -236,13 +248,13 @@ public class PlayerStateScript : MonoBehaviour
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
     }
 
-    void Die()
+    private void Die()
     {
         isDead = true;
         OnPlayerDeath?.Invoke();
     }
 
-    void UpdateUI()
+    private void UpdateUI()
     {
         if (healthFillImage != null)
         {

@@ -2,11 +2,12 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 //Put this on the Player. Pressing a hotkey tries to use that active skill.
-//Keys are Z / X on purpose: Interactable.cs and PromptUI use number keys (Digit1...) for dialogue options.
+//Keys are Z / X / C on purpose: Interactable.cs and PromptUI use number keys (Digit1...) for dialogue options.
 public class SkillUserScript : MonoBehaviour
 {
-    public Key activeSkill1Key = Key.Z;   // Active Skill 1
-    public Key activeSkill2Key = Key.X;   // Active Skill 2
+    public Key activeSkill1Key = Key.Z;   // Throw Grenade
+    public Key activeSkill2Key = Key.X;   // Fever
+    public Key activeSkill3Key = Key.V;   // Heal
 
     void Update()
     {
@@ -18,5 +19,8 @@ public class SkillUserScript : MonoBehaviour
 
         if (Keyboard.current[activeSkill2Key].wasPressedThisFrame)
             SkillManagerScript.Instance.UseActive(SkillManagerScript.ActiveSkill2);
+
+        if (Keyboard.current[activeSkill3Key].wasPressedThisFrame)
+            SkillManagerScript.Instance.UseActive(SkillManagerScript.ActiveSkill3);
     }
 }

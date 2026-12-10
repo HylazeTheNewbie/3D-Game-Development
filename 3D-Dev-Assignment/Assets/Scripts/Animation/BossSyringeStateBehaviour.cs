@@ -3,56 +3,42 @@ using UnityEngine;
 namespace BloodyHell
 {
     /// <summary>
-    /// StateMachineBehaviour attached to bossInjectAnim in BossMutantAnimator.
-    /// Enables the syringe during stabbing and hides it upon exit.
+    /// Shows the syringe in the stab state and hides it in locomotion or recovery.
     /// </summary>
-    public class BossSyringeStateBehaviour : StateMachineBehaviour
+    public sealed class BossSyringeStateBehaviour : StateMachineBehaviour
     {
         private GameObject syringeObject;
 
         public override void OnStateEnter(Animator animator, AnimatorStateInfo stateInfo, int layerIndex)
         {
-            EnsureSyringeRef(animator);
-            if (syringeObject != null)
-            {
-                syringeObject.SetActive(true);
-            }
+            FindSyringe(animator);
+            if (syringeObject)
+                syringeObject.SetActive(stateInfo.IsName("bossStabbingAnim"));
         }
 
         public override void OnStateExit(Animator animator, AnimatorStateInfo stateInfo, int layerIndex)
         {
-            if (syringeObject != null)
-            {
+            if (stateInfo.IsName("bossStabbingAnim") && syringeObject)
                 syringeObject.SetActive(false);
-            }
         }
 
-        private void EnsureSyringeRef(Animator animator)
+        private void FindSyringe(Animator animator)
         {
-            if (syringeObject != null) return;
-
-            // 1. Search in right hand bone first
+            if (syringeObject) return;
             Transform hand = animator.GetBoneTransform(HumanBodyBones.RightHand);
-            if (hand != null)
+            Transform syringe = hand ? hand.Find("syringe") : null;
+            if (!syringe)
             {
-                Transform s = hand.Find("syringe");
-                if (s != null)
+                foreach (Transform child in animator.GetComponentsInChildren<Transform>(true))
                 {
-                    syringeObject = s.gameObject;
-                    return;
+                    if (child.name == "syringe")
+                    {
+                        syringe = child;
+                        break;
+                    }
                 }
             }
-
-            // 2. Search anywhere in hierarchy (including inactive)
-            var allTransforms = animator.GetComponentsInChildren<Transform>(true);
-            foreach (var t in allTransforms)
-            {
-                if (t.name == "syringe")
-                {
-                    syringeObject = t.gameObject;
-                    return;
-                }
-            }
+            syringeObject = syringe ? syringe.gameObject : null;
         }
     }
 }
