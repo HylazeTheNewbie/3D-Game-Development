@@ -1,0 +1,12 @@
+# Material file for Humanoid with Platelet Head
+newmtl HumanoidBody_Mat
+Kd 1.0000 1.0000 1.0000
+Ka 0.0500 0.0500 0.0500
+Ks 0.0000 0.0000 0.0000
+map_Kd NonOverlapping.png
+
+newmtl PlateletHead_Mat
+Kd 0.9100 0.4500 0.4700
+Ka 0.1500 0.0600 0.0700
+Ks 0.2500 0.1500 0.1500
+Ns 32.0

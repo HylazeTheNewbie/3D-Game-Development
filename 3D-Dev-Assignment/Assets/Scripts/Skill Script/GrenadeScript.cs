@@ -9,7 +9,7 @@ public class GrenadeScript : MonoBehaviour
     [Tooltip("A normal enemy has 100 health, so 120 one-shots it. Elite enemies and bosses must have MORE health than " +
              "this on their prefab, or the grenade will one-shot them too.")]
     public float damage = 120f;
-    public float explosionRadius = 5f;
+    public float explosionRadius = 10f;
     public LayerMask hitLayers = ~0;
 
     private bool hasExploded = false;
@@ -66,11 +66,13 @@ public class GrenadeScript : MonoBehaviour
 
         foreach (Collider hit in hits)
         {
-            EnemyScript enemy = hit.GetComponentInParent<EnemyScript>();
+            EnemyScript enemy = hit.CompareTag("Enemy") ? hit.GetComponentInParent<EnemyScript>() : null;
             if (enemy != null)
             {
-                //no TakeDamage script yet, so just log it for now. If you want to add a TakeDamage method to EnemyScript, uncomment the line below.
-                //if (alreadyHit.Add(enemy)) enemy.TakeDamage(damage);
+                if(alreadyHit.Add(enemy))
+                {
+                    enemy.takeDamage(damage);
+                }
                 Debug.Log($"Grenade hit {enemy.name} for {damage} damage.");
                 continue;
             }

@@ -1,0 +1,12 @@
+# Material file for Resting_Platelet
+newmtl Platelet_Resting_Mat
+Ka 0.2000 0.0800 0.0800
+Kd 0.8500 0.4500 0.4200
+Ks 0.3500 0.3500 0.3500
+Ns 64.0000
+d 1.0000
+illum 2
+map_Kd platelet_diffuse.png
+map_Bump -bm 0.35 platelet_normal.png
+bump -bm 0.35 platelet_normal.png
+map_Ns platelet_roughness.png
