@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8695986472053630278}
   m_Layer: 5
-  m_Name: SkillRelated
+  m_Name: SkillRelatedPlayerUI
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
