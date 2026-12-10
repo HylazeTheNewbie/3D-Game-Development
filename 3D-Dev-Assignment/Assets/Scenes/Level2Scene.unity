@@ -2181,6 +2181,10 @@ PrefabInstance:
       propertyPath: 'equippedIndices.Array.data[2]'
       value: 2
       objectReference: {fileID: 0}
+    - target: {fileID: 5213257021135445274, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
+      propertyPath: skillPointsPerLevel
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 6061078875605590573, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
       propertyPath: m_LocalPosition.x
       value: 250.52232
