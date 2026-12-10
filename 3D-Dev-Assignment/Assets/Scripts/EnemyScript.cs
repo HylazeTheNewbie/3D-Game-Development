@@ -368,7 +368,17 @@ public class EnemyScript : MonoBehaviour
             StartCoroutine(DieRoutine());
         }
     }
-
+    //For grenade script, otherwise it doesn't know how to damage the enemy.
+    public void takeDamage(float damage)
+    {
+        if (isDead) return;
+        currentHealth -= damage;
+        if (currentHealth <= 0f)
+        {
+            StopAllCoroutines();
+            StartCoroutine(DieRoutine());
+        }
+    }
     private IEnumerator DieRoutine()
     {
         isDead = true;
