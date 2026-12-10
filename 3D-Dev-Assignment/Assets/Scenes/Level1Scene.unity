@@ -1976,17 +1976,6 @@ Transform:
   - {fileID: 2017948129}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &479966170 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8849058786048924309, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
-  m_PrefabInstance: {fileID: 1190025066}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1001 &498876010
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2341,6 +2330,12 @@ MonoBehaviour:
   maxPoolSize: 20
   maxActiveEnemies: 10
   spawnInterval: 50
+  limitTotalSpawns: 1
+  maxTotalSpawns: 20
+  startDelay: 0
+  limitSpawnDuration: 0
+  spawnDuration: 60
+  autoStartOnEnable: 1
   zoneSize: {x: 10, y: 0, z: 10}
   groundLayer:
     serializedVersion: 2
@@ -4996,6 +4991,12 @@ MonoBehaviour:
   maxPoolSize: 50
   maxActiveEnemies: 20
   spawnInterval: 0
+  limitTotalSpawns: 1
+  maxTotalSpawns: 20
+  startDelay: 0
+  limitSpawnDuration: 0
+  spawnDuration: 60
+  autoStartOnEnable: 1
   zoneSize: {x: 100, y: 0, z: 100}
   groundLayer:
     serializedVersion: 2
@@ -6293,17 +6294,6 @@ MonoBehaviour:
   postLevel2ShowObjects: []
   level3BlockedWalls: []
   level3PortalTrigger: {fileID: 0}
---- !u!114 &1495175608 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 4929588427851781707, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
-  m_PrefabInstance: {fileID: 1190025066}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!4 &1495867146 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 47627325696746338, guid: e210720844df789499b0b10cef096140, type: 3}
@@ -6741,6 +6731,12 @@ MonoBehaviour:
   maxPoolSize: 20
   maxActiveEnemies: 10
   spawnInterval: 50
+  limitTotalSpawns: 1
+  maxTotalSpawns: 20
+  startDelay: 0
+  limitSpawnDuration: 0
+  spawnDuration: 60
+  autoStartOnEnable: 1
   zoneSize: {x: 10, y: 0, z: 10}
   groundLayer:
     serializedVersion: 2
@@ -7132,6 +7128,63 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8682352274859138436, guid: a728caf6c52cbf24aa44b466623b5125, type: 3}
   m_PrefabInstance: {fileID: 685238730}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1721470178
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 4930440174893117707, guid: bbc4a11dc2d92a4439e3d983f592a06a, type: 3}
+      propertyPath: m_Name
+      value: Prop_Chest
+      objectReference: {fileID: 0}
+    - target: {fileID: 5703705144212974513, guid: bbc4a11dc2d92a4439e3d983f592a06a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 121.72601
+      objectReference: {fileID: 0}
+    - target: {fileID: 5703705144212974513, guid: bbc4a11dc2d92a4439e3d983f592a06a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.0000022625297
+      objectReference: {fileID: 0}
+    - target: {fileID: 5703705144212974513, guid: bbc4a11dc2d92a4439e3d983f592a06a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 833.80835
+      objectReference: {fileID: 0}
+    - target: {fileID: 5703705144212974513, guid: bbc4a11dc2d92a4439e3d983f592a06a, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.70750046
+      objectReference: {fileID: 0}
+    - target: {fileID: 5703705144212974513, guid: bbc4a11dc2d92a4439e3d983f592a06a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5703705144212974513, guid: bbc4a11dc2d92a4439e3d983f592a06a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.70671284
+      objectReference: {fileID: 0}
+    - target: {fileID: 5703705144212974513, guid: bbc4a11dc2d92a4439e3d983f592a06a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5703705144212974513, guid: bbc4a11dc2d92a4439e3d983f592a06a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5703705144212974513, guid: bbc4a11dc2d92a4439e3d983f592a06a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 89.936
+      objectReference: {fileID: 0}
+    - target: {fileID: 5703705144212974513, guid: bbc4a11dc2d92a4439e3d983f592a06a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: bbc4a11dc2d92a4439e3d983f592a06a, type: 3}
 --- !u!4 &1732777714 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 400000, guid: a99726d95ca5cbc4083a4f76a99e0e06, type: 3}
@@ -7769,6 +7822,12 @@ MonoBehaviour:
   maxPoolSize: 20
   maxActiveEnemies: 10
   spawnInterval: 50
+  limitTotalSpawns: 1
+  maxTotalSpawns: 20
+  startDelay: 0
+  limitSpawnDuration: 0
+  spawnDuration: 60
+  autoStartOnEnable: 1
   zoneSize: {x: 10, y: 0, z: 10}
   groundLayer:
     serializedVersion: 2
@@ -8931,8 +8990,8 @@ MonoBehaviour:
   currentExp: 100
   expFillImage: {fileID: 1736871758}
   currentLevelText: {fileID: 1146741270}
-  currentExpText: {fileID: 479966170}
-  requiredExpText: {fileID: 1495175608}
+  currentExpText: {fileID: 0}
+  requiredExpText: {fileID: 0}
 --- !u!4 &2135768086 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 47627325696746338, guid: e210720844df789499b0b10cef096140, type: 3}
@@ -9077,3 +9136,4 @@ SceneRoots:
   - {fileID: 1388345193}
   - {fileID: 1338657923}
   - {fileID: 114149591}
+  - {fileID: 1721470178}
