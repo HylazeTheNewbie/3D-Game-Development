@@ -138,9 +138,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RandomBoxScript
   ammoPrefab: {fileID: 439434795585351199, guid: 7c9488bd39178d74aa16b6e63a870291, type: 3}
-  healthPrefab: {fileID: 100000, guid: d7ad4e1596d1e554ca6e22276e5c5dac, type: 3}
+  healthPrefab: {fileID: 1182768845854519391, guid: eabd00a3f3ddd2c448b2e03e21b5f8c6, type: 3}
   expPrefab: {fileID: 8427563471331105041, guid: cd11ea4007c3d2541a9fc5c54a517bb0, type: 3}
-  spawnOffset: {x: 0, y: 0.5, z: 0}
+  spawnOffset: {x: 0, y: 1, z: 0}
   snapToGround: 1
   destroyOnOpen: 1
   openEffectPrefab: {fileID: 0}

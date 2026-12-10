@@ -1889,19 +1889,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3005566682958891751, guid: cd3e0e34dbeab9a4db4f0142366389d2, type: 3}
       propertyPath: hideDistance
-      value: 50
+      value: 100
       objectReference: {fileID: 0}
     - target: {fileID: 4507576943393194862, guid: cd3e0e34dbeab9a4db4f0142366389d2, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -17.000092
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4507576943393194862, guid: cd3e0e34dbeab9a4db4f0142366389d2, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -4.9947643
+      value: -23
       objectReference: {fileID: 0}
     - target: {fileID: 4507576943393194862, guid: cd3e0e34dbeab9a4db4f0142366389d2, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -73.94409
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4507576943393194862, guid: cd3e0e34dbeab9a4db4f0142366389d2, type: 3}
       propertyPath: m_LocalRotation.w
@@ -1930,6 +1930,14 @@ PrefabInstance:
     - target: {fileID: 4507576943393194862, guid: cd3e0e34dbeab9a4db4f0142366389d2, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7857506484779817727, guid: cd3e0e34dbeab9a4db4f0142366389d2, type: 3}
+      propertyPath: m_fontSize
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: 7857506484779817727, guid: cd3e0e34dbeab9a4db4f0142366389d2, type: 3}
+      propertyPath: m_fontSizeBase
+      value: 100
       objectReference: {fileID: 0}
     - target: {fileID: 8064056909028465812, guid: cd3e0e34dbeab9a4db4f0142366389d2, type: 3}
       propertyPath: m_Name

@@ -28,6 +28,7 @@ public class Level1Script : MonoBehaviour
     public GameObject starterNpcObject;
     public GameObject helpNpcObject;
     public GameObject returnReportNpcObject;
+    public int rescueTaskIndex = 2;
     public List<GameObject> starterWalls = new List<GameObject>();
     public List<GameObject> quest1ExitWalls = new List<GameObject>();
     public List<GameObject> redBloodCells = new List<GameObject>();
@@ -408,6 +409,11 @@ public class Level1Script : MonoBehaviour
         if (starterNpcObject != null) starterNpcObject.SetActive(!rescued);
         if (helpNpcObject != null) helpNpcObject.SetActive(!rescued);
         if (returnReportNpcObject != null) returnReportNpcObject.SetActive(rescued);
+
+        if (rescued && rescueTaskIndex >= 0 && TaskPanelScript.Instance != null)
+        {
+            TaskPanelScript.Instance.CompleteTask(rescueTaskIndex);
+        }
     }
 
     void ApplyFinishQuest1State(bool finished)
