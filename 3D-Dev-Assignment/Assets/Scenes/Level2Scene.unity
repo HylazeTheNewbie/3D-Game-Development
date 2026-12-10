@@ -1628,10 +1628,12 @@ MonoBehaviour:
   playerController: {fileID: 1789807212}
   playerSpeedMultiplier: 1.5
   playerBuffEffect: {fileID: 2027456909667074068, guid: eb1cef0923ce55b40bfb3df093efe2a0, type: 3}
-  playerEffectPoint: {fileID: 2128490379}
+  playerEffectPoint: {fileID: 0}
+  playerEffectOffset: {x: 0, y: 0, z: 0}
   enemyRadius: 15
   enemySpeedMultiplier: 0.5
   enemyDebuffEffect: {fileID: 1490817472001940932, guid: e7f2875059d05644d8a45046e08eb5ef, type: 3}
+  enemyEffectOffset: {x: 0, y: 0, z: 0}
 --- !u!1 &1901711262
 GameObject:
   m_ObjectHideFlags: 0
@@ -1694,11 +1696,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1765899729}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!4 &2128490379 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 7135155964730457253, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
-  m_PrefabInstance: {fileID: 1385253560}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1702317198908010524
 PrefabInstance:
   m_ObjectHideFlags: 0

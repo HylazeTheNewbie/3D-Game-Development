@@ -21,12 +21,16 @@ public class FeverSkillScript : MonoBehaviour
     public GameObject playerBuffEffect;
     [Tooltip("Optional. Where the effect is attached. Leave empty to use the player itself.")]
     public Transform playerEffectPoint;
+    [Tooltip("Offset from the attach point, e.g. (0, 1, 0) for chest height. The position saved inside the prefab is ignored.")]
+    public Vector3 playerEffectOffset;
 
     [Header("Enemy debuff")]
     public float enemyRadius = 15f;
     public float enemySpeedMultiplier = 0.5f;
     [Tooltip("YOUR particle prefab for the 'stat down' effect. One copy is spawned on every slowed enemy.")]
     public GameObject enemyDebuffEffect;
+    [Tooltip("Offset from the enemy's pivot. The position saved inside the prefab is ignored.")]
+    public Vector3 enemyEffectOffset;
 
     class Slowed
     {
@@ -77,6 +81,7 @@ public class FeverSkillScript : MonoBehaviour
         if (playerBuffEffect != null)
         {
             playerEffect = Instantiate(playerBuffEffect, playerEffectPoint != null ? playerEffectPoint : transform);
+            playerEffect.transform.localPosition = playerEffectOffset;   // ignore the position saved in the prefab
         }
 
         // Enemies in range: slower (only the ones in range right now)
@@ -91,6 +96,7 @@ public class FeverSkillScript : MonoBehaviour
             if (enemyDebuffEffect != null)
             {
                 slowed.effect = Instantiate(enemyDebuffEffect, enemy.transform);
+                slowed.effect.transform.localPosition = enemyEffectOffset;
             }
 
             slowedEnemies.Add(slowed);
