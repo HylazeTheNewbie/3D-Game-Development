@@ -68,7 +68,7 @@ MonoBehaviour:
   m_text: SETTING
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 04e96e3625a2e804fa4e5d1f7ee441c7, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: -3043302853000139754, guid: 04e96e3625a2e804fa4e5d1f7ee441c7, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -154,7 +154,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &8007770273847997726
 RectTransform:
   m_ObjectHideFlags: 0
@@ -228,6 +228,10 @@ PrefabInstance:
       propertyPath: m_fontAsset
       value: 
       objectReference: {fileID: 11400000, guid: 04e96e3625a2e804fa4e5d1f7ee441c7, type: 2}
+    - target: {fileID: 5441590962806317946, guid: 3010e352bd4bc2842bcff9829cd184e9, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -3043302853000139754, guid: 04e96e3625a2e804fa4e5d1f7ee441c7, type: 2}
     - target: {fileID: 5441590962806317946, guid: 3010e352bd4bc2842bcff9829cd184e9, type: 3}
       propertyPath: m_hasFontAssetChanged
       value: 1
@@ -357,6 +361,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000, guid: 04e96e3625a2e804fa4e5d1f7ee441c7, type: 2}
     - target: {fileID: 5441590962806317946, guid: 3fbf8a05aaa271a40a8ef56b5d878c09, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -3043302853000139754, guid: 04e96e3625a2e804fa4e5d1f7ee441c7, type: 2}
+    - target: {fileID: 5441590962806317946, guid: 3fbf8a05aaa271a40a8ef56b5d878c09, type: 3}
       propertyPath: m_hasFontAssetChanged
       value: 1
       objectReference: {fileID: 0}
@@ -470,6 +478,10 @@ PrefabInstance:
       propertyPath: m_fontAsset
       value: 
       objectReference: {fileID: 11400000, guid: 04e96e3625a2e804fa4e5d1f7ee441c7, type: 2}
+    - target: {fileID: 5441590962806317946, guid: 3fbf8a05aaa271a40a8ef56b5d878c09, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -3043302853000139754, guid: 04e96e3625a2e804fa4e5d1f7ee441c7, type: 2}
     - target: {fileID: 5441590962806317946, guid: 3fbf8a05aaa271a40a8ef56b5d878c09, type: 3}
       propertyPath: m_hasFontAssetChanged
       value: 1
