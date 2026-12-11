@@ -155,7 +155,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrenadeScript
   smokeParticlePrefab: {fileID: 1809762682892979932, guid: 3e318b909dfbae541848aec4e6a5520f, type: 3}
   damage: 120
-  explosionRadius: 5
+  explosionRadius: 15
   hitLayers:
     serializedVersion: 2
     m_Bits: 4294967295

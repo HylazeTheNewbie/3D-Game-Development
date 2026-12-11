@@ -137,13 +137,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a22807cad90fbd64c9d66dfaec44c656, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RandomBoxScript
-  ammoPrefab: {fileID: 1737699471121082338, guid: 25ace9b5231d01a4ea2eaf2ef59c661f, type: 3}
+  ammoPrefab: {fileID: 0}
   healthPrefab: {fileID: 5718020914152127867, guid: 1f066566ea0ca7148ade53a69c2830b1, type: 3}
   expPrefab: {fileID: 8427563471331105041, guid: cd11ea4007c3d2541a9fc5c54a517bb0, type: 3}
   spawnOffset: {x: 0, y: 0.5, z: 0}
   snapToGround: 1
   destroyOnOpen: 1
-  promptPanel: {fileID: 0}
   openEffectPrefab: {fileID: 0}
-  openSound: {fileID: 0}
-  openVolume: 0.8
