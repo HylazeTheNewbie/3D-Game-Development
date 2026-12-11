@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.InputSystem;
 
 /// <summary>
 /// Shrinks the wound while platelets work on it (more platelets = faster) and closes spawners as it shrinks.
@@ -31,6 +32,11 @@ public class WoundProgressScript : MonoBehaviour
 
     [Header("Events")]
     public UnityEvent onHealed;
+
+    [Header("Debug")]
+    [Tooltip("Press the key below in Play mode to heal the wound instantly.")]
+    public bool enableDebugKey = true;
+    public Key debugHealKey = Key.F10;
 
     float remaining = 1f;        // 1 = full size, 0 = gone
     Vector3 startScale;
@@ -69,6 +75,12 @@ public class WoundProgressScript : MonoBehaviour
     void Update()
     {
         if (healed) return;
+
+        if (enableDebugKey && Keyboard.current != null && Keyboard.current[debugHealKey].wasPressedThisFrame)
+        {
+            ForceHeal();
+            return;
+        }
 
         int workers = zone.WorkingCount;
         if (workers <= 0) return;
@@ -135,6 +147,16 @@ public class WoundProgressScript : MonoBehaviour
 
         Debug.Log("[WoundProgress] Wound healed!");
         onHealed?.Invoke();
+    }
+
+    // Heals the wound at once: closes every spawner, hides the wound and fires On Healed
+    [ContextMenu("Debug: heal instantly")]
+    public void ForceHeal()
+    {
+        if (!Application.isPlaying || healed) return;
+
+        Debug.Log("[WoundProgress] Debug: healing the wound instantly.");
+        Progress(remaining);
     }
 
     // Right-click the component header in Play mode to test without platelets
