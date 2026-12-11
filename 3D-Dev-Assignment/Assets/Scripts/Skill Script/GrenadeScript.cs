@@ -1,9 +1,16 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Audio;
 
 public class GrenadeScript : MonoBehaviour
 {
     public GameObject smokeParticlePrefab;
+
+    [Header("Explosion Sound")]
+    public AudioClip explosionSound;
+    [Range(0f, 1f)] public float explosionVolume = 1f;
+    [Tooltip("Optional. Drag the SFX group of your AudioMixer here so the SFX volume slider affects this sound.")]
+    public AudioMixerGroup sfxGroup;
 
     [Header("Explosion Damage")]
     [Tooltip("A normal enemy has 100 health, so 120 one-shots it. Elite enemies and bosses must have MORE health than " +
@@ -45,6 +52,7 @@ public class GrenadeScript : MonoBehaviour
         hasExploded = true;
 
         DealDamage(impactPoint);
+        PlayExplosionSound(impactPoint);
 
         // Spawn smoke particle
         if (smokeParticlePrefab != null)
@@ -70,6 +78,26 @@ public class GrenadeScript : MonoBehaviour
 
         // Destroy grenade
         Destroy(gameObject);
+    }
+
+    // The grenade is destroyed right away, so the sound plays from a temporary object that cleans itself up
+    private void PlayExplosionSound(Vector3 point)
+    {
+        if (explosionSound == null) return;
+
+        GameObject temp = new GameObject("GrenadeExplosionSound");
+        temp.transform.position = point;
+
+        AudioSource source = temp.AddComponent<AudioSource>();
+        source.clip = explosionSound;
+        source.volume = explosionVolume;
+        source.outputAudioMixerGroup = sfxGroup;
+        source.spatialBlend = 1f;      // 3D: louder when the explosion is close
+        source.minDistance = 5f;
+        source.maxDistance = 80f;
+        source.Play();
+
+        Destroy(temp, explosionSound.length + 0.1f);
     }
 
     // Everything with an EnemyScript or a HealthComponent inside the radius takes the same damage
