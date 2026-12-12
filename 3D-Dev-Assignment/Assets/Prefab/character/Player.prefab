@@ -5132,14 +5132,14 @@ CapsuleCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 1
+  m_Radius: 1.6659546
   m_Height: 8
   m_Direction: 1
-  m_Center: {x: 0, y: 3, z: 0}
+  m_Center: {x: 0.16699219, y: 3, z: 0.4989624}
 --- !u!114 &5213257021135445274
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5165,6 +5165,7 @@ MonoBehaviour:
   currentLevel: 1
   baseExpRequired: 100
   expIncreasePerLevel: 50
+  skillPointsPerLevel: 3
   currentExp: 0
   expFillImage: {fileID: 5264423607801994051}
   currentLevelText: {fileID: 8911351478470194673}

@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
-/// <summary>Coordinates BossScene enemy waves, cave-mouth spawn points, and ammo drops.</summary>
 public sealed class BossSceneWaveDirector : MonoBehaviour
 {
     [Header("Required references")]
@@ -152,12 +151,11 @@ public sealed class BossSceneWaveDirector : MonoBehaviour
         foreach (EnemyScript enemy in livingEnemies)
         {
             if (!enemy || enemy.IsDead) continue;
-            enemy.takeDamage(enemy.CurrentHealth * 0.25f);
+            enemy.TakeDamage(enemy.CurrentHealth * 0.25f);
             NavMeshAgent agent = enemy.GetComponent<NavMeshAgent>();
             if (agent && agent.enabled) agent.speed *= 0.75f;
             enemy.moveSpeed *= 0.75f;
         }
-
     }
 
     private void HandleBossKilled(BloodyHell.Interface.DamageInfo _) => bossDead = true;

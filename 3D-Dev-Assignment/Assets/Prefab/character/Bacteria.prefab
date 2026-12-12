@@ -1603,6 +1603,7 @@ GameObject:
   - component: {fileID: 4442652515885959244}
   - component: {fileID: 6384868939486761142}
   - component: {fileID: 3376233549389331046}
+  - component: {fileID: 5605100859393963176}
   m_Layer: 0
   m_Name: Bacteria
   m_TagString: Enemy
@@ -1668,13 +1669,15 @@ MonoBehaviour:
   headCollider: {fileID: 840399612812828248}
   bodyCollider: {fileID: 4442652515885959244}
   maxHealth: 100
-  moveSpeed: 10
+  moveSpeed: 7
   chaseRange: 150
-  attackRange: 2.2
-  attackDamage: 15
-  attackCooldown: 3
-  attackHitDelay: 0.35
-  deathHideDelay: 1
+  stopDistance: 3
+  attackRange: 3
+  attackDamage: 35
+  attackCooldown: 1
+  attackHitDelay: 1.3
+  attackDuration: 3
+  deathHideDelay: 2
   dropPrefab: {fileID: 8427563471331105041, guid: cd11ea4007c3d2541a9fc5c54a517bb0, type: 3}
   dropOffset: {x: 0, y: 0.5, z: 0}
   attackHitSFX: {fileID: 8300000, guid: 2b052c91c288fde4a954d1d276ce57e4, type: 3}
@@ -1697,8 +1700,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.5, y: 2, z: 0.5}
-  m_Center: {x: 0.2, y: 7.2, z: 0.6}
+  m_Size: {x: 1.1484375, y: 2, z: 0.5}
+  m_Center: {x: 0.16265869, y: 7.2, z: 0.6}
 --- !u!65 &4442652515885959244
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1746,7 +1749,7 @@ Rigidbody:
   m_IsKinematic: 0
   m_Interpolate: 0
   m_Constraints: 0
-  m_CollisionDetection: 0
+  m_CollisionDetection: 1
 --- !u!82 &3376233549389331046
 AudioSource:
   m_ObjectHideFlags: 0
@@ -1844,6 +1847,27 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!65 &5605100859393963176
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8379173101542777425}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &8568039616626701941
 GameObject:
   m_ObjectHideFlags: 0

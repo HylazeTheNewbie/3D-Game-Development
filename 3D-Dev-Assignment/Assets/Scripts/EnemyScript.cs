@@ -16,44 +16,51 @@ public class EnemyScript : MonoBehaviour
     public float maxHealth = 100f;
     public float moveSpeed = 3.5f;
     public float chaseRange = 25f;
+    public float stopDistance = 1.8f;
     public float attackRange = 2.2f;
     public float attackDamage = 15f;
     public float attackCooldown = 1.5f;
     public float attackHitDelay = 0.35f;
+    public float attackDuration = 1.5f;
     public float deathHideDelay = 1f;
+
+    [Header("Drop")]
+    public GameObject dropPrefab;
+    public Vector3 dropOffset = new Vector3(0f, 0.5f, 0f);
+
+    [Header("Audio")]
+    public AudioClip attackHitSFX;
 
     float currentHealth;
     float lastMaxHealth;
     bool isDead;
     bool isAttacking;
     float nextAttackTime;
+    Vector3 lockedAttackPos;
     Action<EnemyScript> releaseCallback;
 
     Transform playerTarget;
     PlayerStateScript playerStateScript;
     NavMeshAgent agent;
     Animator anim;
+    AudioSource audioSource;
+    Rigidbody rb;
+    RigidbodyConstraints defaultConstraints;
 
     public float CurrentHealth => currentHealth;
     public bool IsDead => isDead;
-
-    float groundOffset;
-    bool offsetSet;
-
-    [Header("Drop")]
-    public GameObject dropPrefab;                              // the DNA pickup
-    public Vector3 dropOffset = new Vector3(0f, 0.5f, 0f);
-
-    [Header("Audio")]
-    public AudioClip attackHitSFX;
-    AudioSource audioSource;
 
     void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
         anim = GetComponentInChildren<Animator>();
+        rb = GetComponent<Rigidbody>();
+        if (rb != null)
+        {
+            rb.freezeRotation = true;
+            defaultConstraints = rb.constraints;
+        }
 
-        //sound
         audioSource = GetComponent<AudioSource>();
         if (audioSource == null) audioSource = gameObject.AddComponent<AudioSource>();
     }
@@ -73,8 +80,20 @@ public class EnemyScript : MonoBehaviour
         if (agent != null)
         {
             agent.speed = moveSpeed;
-            agent.stoppingDistance = attackRange * 0.8f;
+            agent.stoppingDistance = GetEffectiveStopDistance();
         }
+    }
+
+    float GetEffectiveStopDistance()
+    {
+        return Mathf.Clamp(stopDistance, 0.5f, attackRange * 0.95f);
+    }
+
+    float GetHorizontalDistance(Vector3 a, Vector3 b)
+    {
+        float dx = a.x - b.x;
+        float dz = a.z - b.z;
+        return Mathf.Sqrt(dx * dx + dz * dz);
     }
 
     void FindPlayer()
@@ -102,7 +121,7 @@ public class EnemyScript : MonoBehaviour
         if (agent != null)
         {
             agent.speed = moveSpeed;
-            agent.stoppingDistance = attackRange * 0.8f;
+            agent.stoppingDistance = GetEffectiveStopDistance();
         }
     }
 
@@ -113,7 +132,15 @@ public class EnemyScript : MonoBehaviour
         currentHealth = maxHealth;
         isDead = false;
         isAttacking = false;
-        offsetSet = false;
+
+        if (rb != null)
+        {
+            rb.constraints = defaultConstraints;
+            if (!rb.isKinematic)
+            {
+                rb.linearVelocity = Vector3.zero;
+            }
+        }
 
         if (headCollider != null) headCollider.enabled = true;
         if (bodyCollider != null) bodyCollider.enabled = true;
@@ -123,8 +150,9 @@ public class EnemyScript : MonoBehaviour
         if (agent != null)
         {
             agent.enabled = true;
+            agent.updatePosition = true;
             agent.speed = moveSpeed;
-            agent.stoppingDistance = attackRange * 0.8f;
+            agent.stoppingDistance = GetEffectiveStopDistance();
             if (agent.isOnNavMesh)
             {
                 agent.isStopped = false;
@@ -150,13 +178,28 @@ public class EnemyScript : MonoBehaviour
         if (agent != null && agent.enabled)
         {
             agent.speed = moveSpeed;
-            agent.stoppingDistance = attackRange * 0.8f;
+            agent.stoppingDistance = GetEffectiveStopDistance();
+        }
+    }
+
+    void FixedUpdate()
+    {
+        if (rb != null && !rb.isKinematic)
+        {
+            Vector3 vel = rb.linearVelocity;
+            vel.x = 0f;
+            vel.z = 0f;
+            if (vel.y > 0f || isAttacking)
+            {
+                vel.y = 0f;
+            }
+            rb.linearVelocity = vel;
         }
     }
 
     void Update()
     {
-        if (Time.timeScale == 0f) return;   // paused
+        if (Time.timeScale == 0f) return;
         if (isDead) return;
 
         SyncInspectorStats();
@@ -175,13 +218,18 @@ public class EnemyScript : MonoBehaviour
 
         if (isAttacking)
         {
+            if (agent != null && agent.enabled && agent.isOnNavMesh)
+            {
+                transform.position = lockedAttackPos;
+            }
             LookAtPlayer();
             return;
         }
 
-        float distance = Vector3.Distance(transform.position, playerTarget.position);
+        float horizontalDistance = GetHorizontalDistance(transform.position, playerTarget.position);
+        float verticalDiff = Mathf.Abs(transform.position.y - playerTarget.position.y);
 
-        if (distance <= attackRange)
+        if (horizontalDistance <= attackRange && verticalDiff <= 2.5f)
         {
             StopMoving();
             LookAtPlayer();
@@ -191,7 +239,7 @@ public class EnemyScript : MonoBehaviour
                 StartCoroutine(AttackRoutine());
             }
         }
-        else if (distance <= chaseRange)
+        else if (horizontalDistance <= chaseRange && verticalDiff <= 8f)
         {
             MoveToPlayer();
         }
@@ -204,7 +252,14 @@ public class EnemyScript : MonoBehaviour
     IEnumerator AttackRoutine()
     {
         isAttacking = true;
+        lockedAttackPos = transform.position;
         nextAttackTime = Time.time + attackCooldown;
+        StopMoving();
+
+        if (agent != null && agent.enabled && agent.isOnNavMesh)
+        {
+            agent.updatePosition = false;
+        }
 
         if (anim != null)
         {
@@ -216,8 +271,9 @@ public class EnemyScript : MonoBehaviour
 
         if (!isDead && playerTarget != null)
         {
-            float distance = Vector3.Distance(transform.position, playerTarget.position);
-            if (distance <= attackRange + 0.5f && playerStateScript != null)
+            float horizontalDistance = GetHorizontalDistance(transform.position, playerTarget.position);
+            float verticalDiff = Mathf.Abs(transform.position.y - playerTarget.position.y);
+            if (horizontalDistance <= attackRange + 0.5f && verticalDiff <= 2.5f && playerStateScript != null)
             {
                 if (attackHitSFX != null && audioSource != null)
                     audioSource.PlayOneShot(attackHitSFX);
@@ -226,13 +282,44 @@ public class EnemyScript : MonoBehaviour
             }
         }
 
+        float remainingDuration = Mathf.Max(0f, attackDuration - attackHitDelay);
+        if (remainingDuration > 0f)
+        {
+            yield return new WaitForSeconds(remainingDuration);
+        }
+
+        if (agent != null && agent.enabled && agent.isOnNavMesh)
+        {
+            transform.position = lockedAttackPos;
+            agent.nextPosition = lockedAttackPos;
+            agent.updatePosition = true;
+        }
+
         isAttacking = false;
     }
 
     void MoveToPlayer()
     {
+        float effectiveStop = GetEffectiveStopDistance();
+        float horizontalDistance = GetHorizontalDistance(transform.position, playerTarget.position);
+
+        if (horizontalDistance <= effectiveStop)
+        {
+            StopMoving();
+            LookAtPlayer();
+            return;
+        }
+
+        if (rb != null)
+        {
+            rb.constraints = defaultConstraints;
+        }
+
         if (agent != null && agent.enabled && agent.isOnNavMesh)
         {
+            agent.stoppingDistance = effectiveStop;
+            agent.nextPosition = transform.position;
+            agent.updatePosition = true;
             agent.isStopped = false;
             agent.SetDestination(playerTarget.position);
         }
@@ -241,20 +328,6 @@ public class EnemyScript : MonoBehaviour
             LookAtPlayer();
             Vector3 targetPos = new Vector3(playerTarget.position.x, transform.position.y, playerTarget.position.z);
             transform.position = Vector3.MoveTowards(transform.position, targetPos, moveSpeed * Time.deltaTime);
-
-            if (Terrain.activeTerrain != null)
-            {
-                Terrain t = Terrain.activeTerrain;
-                float terrainY = t.SampleHeight(transform.position) + t.transform.position.y;
-
-                if (!offsetSet)                      // remember the height you placed it at
-                {
-                    groundOffset = transform.position.y - terrainY;
-                    offsetSet = true;
-                }
-
-                transform.position = new Vector3(transform.position.x, terrainY + groundOffset, transform.position.z);
-            }
         }
 
         if (anim != null)
@@ -268,6 +341,18 @@ public class EnemyScript : MonoBehaviour
         if (agent != null && agent.enabled && agent.isOnNavMesh)
         {
             agent.isStopped = true;
+            agent.velocity = Vector3.zero;
+            agent.ResetPath();
+        }
+
+        if (rb != null)
+        {
+            RigidbodyConstraints lockConstraints = defaultConstraints | RigidbodyConstraints.FreezePositionX | RigidbodyConstraints.FreezePositionZ;
+            if (agent != null && agent.enabled && agent.isOnNavMesh)
+            {
+                lockConstraints |= RigidbodyConstraints.FreezePositionY;
+            }
+            rb.constraints = lockConstraints;
         }
 
         if (anim != null)
@@ -291,11 +376,10 @@ public class EnemyScript : MonoBehaviour
         if (isDead) return;
 
         float damage = (hitCol == headCollider) ? headDamage : bodyDamage;
-        if (SkillManagerScript.Instance != null) damage *= SkillManagerScript.Instance.DamageMultiplier;   // ADDED: passive skill 2
-        TakeDamage(damage);   // CHANGED: the damage code moved into TakeDamage below
+        if (SkillManagerScript.Instance != null) damage *= SkillManagerScript.Instance.DamageMultiplier;
+        TakeDamage(damage);
     }
 
-    // ADDED: lets skills (like the grenade) hurt an enemy without needing a collider hit
     public void TakeDamage(float damage)
     {
         if (isDead) return;
@@ -330,18 +414,10 @@ public class EnemyScript : MonoBehaviour
 
         yield return new WaitForSeconds(deathHideDelay);
 
-        if (releaseCallback != null)
-            releaseCallback(this);
-        else
-            gameObject.SetActive(false);
-
-
-        //give dna
         if (dropPrefab != null)
         {
             Vector3 spawnPos = transform.position + dropOffset;
 
-            // Raycast down from slightly above the enemy to find the exact floor surface
             if (Physics.Raycast(transform.position + Vector3.up * 2f, Vector3.down, out RaycastHit hit, 10f))
             {
                 spawnPos = hit.point + new Vector3(0f, dropOffset.y, 0f);
@@ -349,5 +425,10 @@ public class EnemyScript : MonoBehaviour
 
             Instantiate(dropPrefab, spawnPos, Quaternion.identity);
         }
+
+        if (releaseCallback != null)
+            releaseCallback(this);
+        else
+            gameObject.SetActive(false);
     }
 }
