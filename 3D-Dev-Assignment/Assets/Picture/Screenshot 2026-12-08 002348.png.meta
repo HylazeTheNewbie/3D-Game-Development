@@ -118,12 +118,12 @@ TextureImporter:
       name: Screenshot 2026-12-08 002348_0
       rect:
         serializedVersion: 2
-        x: 0
+        x: 10
         y: 0
-        width: 566
-        height: 477
+        width: 556
+        height: 461
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -140,7 +140,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 4b44dca4d05dc8d408e83ecf5b0bb5e3
     internalID: 0
     vertices: []
     indices: 
