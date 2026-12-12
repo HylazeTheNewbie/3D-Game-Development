@@ -456,11 +456,16 @@ public class WeaponShootScript : MonoBehaviour
                 if (hits[i].transform.root == transform.root) continue;
 
                 EnemyScript enemy = hits[i].collider.GetComponentInParent<EnemyScript>();
-                if (hits[i].collider.isTrigger && enemy == null) continue;
+                NormalEnemyScript normalEnemy = enemy == null ? hits[i].collider.GetComponentInParent<NormalEnemyScript>() : null;
+                if (normalEnemy != null && normalEnemy.IsDead) continue;
+                if (hits[i].collider.isTrigger && enemy == null && normalEnemy == null) continue;
 
                 targetPoint = hits[i].point;
                 TriggerHitEffect(hits[i]);
-                OnHit(hits[i], enemy);
+                if (normalEnemy != null)
+                    OnHitNormalEnemy(hits, i, normalEnemy);
+                else
+                    OnHit(hits[i], enemy);
                 break;
             }
         }
@@ -532,6 +537,26 @@ public class WeaponShootScript : MonoBehaviour
         }
 
         enemy.OnHit(hit.collider);
+    }
+
+    private void OnHitNormalEnemy(RaycastHit[] hits, int startIndex, NormalEnemyScript enemy)
+    {
+        bool isHeadshot = false;
+        if (enemy.headCollider != null)
+        {
+            for (int j = startIndex; j < hits.Length; j++)
+            {
+                if (hits[j].collider == enemy.headCollider)
+                {
+                    isHeadshot = true;
+                    break;
+                }
+            }
+        }
+
+        float scaledDamage = damage * GetPlayerStateDamageMultiplier();
+        float finalDamage = isHeadshot ? scaledDamage * headshotMultiplier : scaledDamage;
+        enemy.TakeDamage(finalDamage);
     }
 
     private void ApplyMoveSpeedMultiplier(float multiplier)

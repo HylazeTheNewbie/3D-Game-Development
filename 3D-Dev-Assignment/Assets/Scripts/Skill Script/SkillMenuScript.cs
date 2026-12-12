@@ -44,6 +44,12 @@ public class SkillMenuScript : MonoBehaviour
 
     void Start()
     {
+        if (SkillManagerScript.Instance != null)
+        {
+            SkillManagerScript.Instance.OnChanged -= Refresh;
+            SkillManagerScript.Instance.OnChanged += Refresh;
+        }
+
         foreach (SkillIconScript icon in icons) icon.Setup(this);
         unlockButton.onClick.AddListener(OnUnlockPressed);
 

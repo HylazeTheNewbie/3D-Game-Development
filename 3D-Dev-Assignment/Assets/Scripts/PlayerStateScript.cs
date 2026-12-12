@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Audio;
@@ -33,8 +34,13 @@ public class PlayerStateScript : MonoBehaviour
     public TMP_Text currentExpText;
     public TMP_Text requiredExpText;
 
+    [Header("Level Up Effect")]
+    public ParticleSystem levelUpEffect;
+    public float levelUpEffectDuration = 2f;
+
     private AudioSource _hurtAudioSource;
     private float _nextHurtSoundTime;
+    private Coroutine _levelUpEffectRoutine;
 
     private bool isDead;
     private float lastMaxHealth;
@@ -75,6 +81,11 @@ public class PlayerStateScript : MonoBehaviour
         currentLevel = Mathf.Clamp(currentLevel, 1, maxLevel);
         baseExpRequired = Mathf.Max(1f, baseExpRequired);
         expIncreasePerLevel = Mathf.Max(0f, expIncreasePerLevel);
+
+        if (levelUpEffect != null)
+        {
+            levelUpEffect.gameObject.SetActive(false);
+        }
 
         ProcessLevelProgression(false);
         CacheInspectorValues();
@@ -221,6 +232,8 @@ public class PlayerStateScript : MonoBehaviour
             return;
         }
 
+        bool leveledUp = false;
+
         while (currentLevel < maxLevel)
         {
             float required = GetExpRequiredForLevel(currentLevel);
@@ -228,6 +241,7 @@ public class PlayerStateScript : MonoBehaviour
             {
                 currentExp -= required;
                 currentLevel++;
+                leveledUp = true;
                 if (triggerEvents)
                 {
                     // Award skill points for every level gained, including multiple levels at once.
@@ -250,6 +264,33 @@ public class PlayerStateScript : MonoBehaviour
             currentLevel = maxLevel;
             currentExp = 0f;
         }
+
+        if (leveledUp && triggerEvents)
+        {
+            PlayLevelUpEffect();
+        }
+    }
+
+    private void PlayLevelUpEffect()
+    {
+        if (levelUpEffect == null) return;
+
+        if (_levelUpEffectRoutine != null)
+        {
+            StopCoroutine(_levelUpEffectRoutine);
+        }
+        _levelUpEffectRoutine = StartCoroutine(LevelUpEffectRoutine());
+    }
+
+    private IEnumerator LevelUpEffectRoutine()
+    {
+        levelUpEffect.gameObject.SetActive(false);
+        levelUpEffect.gameObject.SetActive(true);
+
+        yield return new WaitForSeconds(levelUpEffectDuration);
+
+        levelUpEffect.gameObject.SetActive(false);
+        _levelUpEffectRoutine = null;
     }
 
     public void TakeDamage(float amount)

@@ -5,7 +5,7 @@ using UnityEngine.Pool;
 public class EnemySpawnZoneScript : MonoBehaviour
 {
     [Header("Enemy & Pool Settings")]
-    public EnemyScript enemyPrefab;
+    public MonoBehaviour enemyPrefab;
     public int defaultPoolCapacity = 15;
     public int maxPoolSize = 30;
     public int maxActiveEnemies = 10;
@@ -23,9 +23,13 @@ public class EnemySpawnZoneScript : MonoBehaviour
     public Vector3 zoneSize = new Vector3(10f, 0f, 10f);
     public LayerMask groundLayer = ~0;
     public float raycastHeight = 10f;
+    public float spawnHeightOffset = 0.1f;
 
-    ObjectPool<EnemyScript> enemyPool;
+    ObjectPool<GameObject> enemyPool;
     Action<EnemyScript> releaseAction;
+    Action<NormalEnemyScript> normalReleaseAction;
+    GameObject prefabObject;
+    bool isNormalEnemy;
     int activeCount;
     int totalSpawnedCount;
     float nextSpawnTime;
@@ -41,27 +45,36 @@ public class EnemySpawnZoneScript : MonoBehaviour
     {
         if (enemyPrefab == null) return;
 
-        enemyPool = new ObjectPool<EnemyScript>(
-            createFunc: () => Instantiate(enemyPrefab, transform),
+        prefabObject = enemyPrefab.gameObject;
+        isNormalEnemy = prefabObject.GetComponent<NormalEnemyScript>() != null;
+
+        if (!isNormalEnemy && prefabObject.GetComponent<EnemyScript>() == null)
+        {
+            Debug.LogWarning($"{name}: enemyPrefab has neither EnemyScript nor NormalEnemyScript.", this);
+            return;
+        }
+
+        enemyPool = new ObjectPool<GameObject>(
+            createFunc: () => Instantiate(prefabObject, transform),
             actionOnGet: enemy =>
             {
                 if (enemy != null)
                 {
-                    enemy.gameObject.SetActive(true);
+                    enemy.SetActive(true);
                 }
             },
             actionOnRelease: enemy =>
             {
                 if (enemy != null)
                 {
-                    enemy.gameObject.SetActive(false);
+                    enemy.SetActive(false);
                 }
             },
             actionOnDestroy: enemy =>
             {
                 if (enemy != null)
                 {
-                    Destroy(enemy.gameObject);
+                    Destroy(enemy);
                 }
             },
             collectionCheck: false,
@@ -74,9 +87,35 @@ public class EnemySpawnZoneScript : MonoBehaviour
             if (enemy != null && enemyPool != null)
             {
                 activeCount = Mathf.Max(0, activeCount - 1);
-                enemyPool.Release(enemy);
+                enemyPool.Release(enemy.gameObject);
             }
         };
+
+        normalReleaseAction = enemy =>
+        {
+            if (enemy != null && enemyPool != null)
+            {
+                activeCount = Mathf.Max(0, activeCount - 1);
+                enemyPool.Release(enemy.gameObject);
+            }
+        };
+    }
+
+    void OnValidate()
+    {
+        if (enemyPrefab == null) return;
+
+        GameObject go = enemyPrefab.gameObject;
+        NormalEnemyScript normal = go.GetComponent<NormalEnemyScript>();
+        EnemyScript enemy = go.GetComponent<EnemyScript>();
+
+        if (normal != null && enemyPrefab != normal) enemyPrefab = normal;
+        else if (normal == null && enemy != null && enemyPrefab != enemy) enemyPrefab = enemy;
+        else if (normal == null && enemy == null)
+        {
+            Debug.LogWarning($"{name}: enemyPrefab must have EnemyScript or NormalEnemyScript.", this);
+            enemyPrefab = null;
+        }
     }
 
     void OnEnable()
@@ -141,9 +180,18 @@ public class EnemySpawnZoneScript : MonoBehaviour
         Vector3 spawnPos = GetRandomPointInZone();
         Quaternion spawnRot = Quaternion.Euler(0f, UnityEngine.Random.Range(0f, 360f), 0f);
 
-        EnemyScript enemy = enemyPool.Get();
-        enemy.transform.SetPositionAndRotation(spawnPos, spawnRot);
-        enemy.Initialize(releaseAction);
+        GameObject enemyObj = enemyPool.Get();
+
+        if (isNormalEnemy)
+        {
+            enemyObj.transform.SetPositionAndRotation(spawnPos + Vector3.up * spawnHeightOffset, spawnRot);
+            enemyObj.GetComponent<NormalEnemyScript>().Initialize(normalReleaseAction);
+        }
+        else
+        {
+            enemyObj.transform.SetPositionAndRotation(spawnPos, spawnRot);
+            enemyObj.GetComponent<EnemyScript>().Initialize(releaseAction);
+        }
         activeCount++;
         totalSpawnedCount++;
     }

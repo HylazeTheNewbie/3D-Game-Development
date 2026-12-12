@@ -761,6 +761,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   raycastHeight: 10
+  spawnHeightOffset: 0.1
 --- !u!4 &64555794
 Transform:
   m_ObjectHideFlags: 0
@@ -1601,7 +1602,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c293d334b45db744a003d6b74f64a8c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawnZoneScript
-  enemyPrefab: {fileID: 407143133587993595, guid: 87f4df09733ae69489245fb41aaddd58, type: 3}
+  enemyPrefab: {fileID: 597049088821195339, guid: 7d23883c9e5dd1c48a7c0799c1c7ff91, type: 3}
   defaultPoolCapacity: 15
   maxPoolSize: 30
   maxActiveEnemies: 10
@@ -1617,6 +1618,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   raycastHeight: 10
+  spawnHeightOffset: 0.1
 --- !u!4 &151534142
 Transform:
   m_ObjectHideFlags: 0
@@ -1840,7 +1842,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c293d334b45db744a003d6b74f64a8c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawnZoneScript
-  enemyPrefab: {fileID: 407143133587993595, guid: 87f4df09733ae69489245fb41aaddd58, type: 3}
+  enemyPrefab: {fileID: 597049088821195339, guid: 7d23883c9e5dd1c48a7c0799c1c7ff91, type: 3}
   defaultPoolCapacity: 15
   maxPoolSize: 30
   maxActiveEnemies: 10
@@ -1856,6 +1858,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   raycastHeight: 10
+  spawnHeightOffset: 0.1
 --- !u!1001 &189526083
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1967,7 +1970,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c293d334b45db744a003d6b74f64a8c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawnZoneScript
-  enemyPrefab: {fileID: 407143133587993595, guid: 87f4df09733ae69489245fb41aaddd58, type: 3}
+  enemyPrefab: {fileID: 597049088821195339, guid: 7d23883c9e5dd1c48a7c0799c1c7ff91, type: 3}
   defaultPoolCapacity: 15
   maxPoolSize: 30
   maxActiveEnemies: 10
@@ -1983,6 +1986,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   raycastHeight: 10
+  spawnHeightOffset: 0.1
 --- !u!1001 &197164309
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2537,7 +2541,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c293d334b45db744a003d6b74f64a8c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawnZoneScript
-  enemyPrefab: {fileID: 407143133587993595, guid: 87f4df09733ae69489245fb41aaddd58, type: 3}
+  enemyPrefab: {fileID: 597049088821195339, guid: 7d23883c9e5dd1c48a7c0799c1c7ff91, type: 3}
   defaultPoolCapacity: 15
   maxPoolSize: 30
   maxActiveEnemies: 10
@@ -2553,6 +2557,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   raycastHeight: 10
+  spawnHeightOffset: 0.1
 --- !u!4 &289342565
 Transform:
   m_ObjectHideFlags: 0
@@ -2697,7 +2702,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c293d334b45db744a003d6b74f64a8c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawnZoneScript
-  enemyPrefab: {fileID: 1578877217163183013, guid: 0971aaf1025373746bada682488aa672, type: 3}
+  enemyPrefab: {fileID: 5437782990924082711, guid: 81960b5d7bbbd274288a075115e72475, type: 3}
   defaultPoolCapacity: 15
   maxPoolSize: 30
   maxActiveEnemies: 10
@@ -2713,6 +2718,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   raycastHeight: 10
+  spawnHeightOffset: 0.1
 --- !u!1001 &312338488
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3033,7 +3039,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c293d334b45db744a003d6b74f64a8c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawnZoneScript
-  enemyPrefab: {fileID: 407143133587993595, guid: 87f4df09733ae69489245fb41aaddd58, type: 3}
+  enemyPrefab: {fileID: 597049088821195339, guid: 7d23883c9e5dd1c48a7c0799c1c7ff91, type: 3}
   defaultPoolCapacity: 15
   maxPoolSize: 30
   maxActiveEnemies: 10
@@ -3049,6 +3055,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   raycastHeight: 10
+  spawnHeightOffset: 0.1
 --- !u!4 &331382856 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 47627325696746338, guid: e210720844df789499b0b10cef096140, type: 3}
@@ -4000,7 +4007,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c293d334b45db744a003d6b74f64a8c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawnZoneScript
-  enemyPrefab: {fileID: 1578877217163183013, guid: 0971aaf1025373746bada682488aa672, type: 3}
+  enemyPrefab: {fileID: 5437782990924082711, guid: 81960b5d7bbbd274288a075115e72475, type: 3}
   defaultPoolCapacity: 15
   maxPoolSize: 30
   maxActiveEnemies: 10
@@ -4016,6 +4023,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   raycastHeight: 10
+  spawnHeightOffset: 0.1
 --- !u!4 &414760323
 Transform:
   m_ObjectHideFlags: 0
@@ -5561,6 +5569,11 @@ Transform:
   - {fileID: 1237795696}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!198 &645466684 stripped
+ParticleSystem:
+  m_CorrespondingSourceObject: {fileID: 9082205613114685412, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
+  m_PrefabInstance: {fileID: 2017109674}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &648030159 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 1a45fbdc39e0abd41ada27547c37d6fb, type: 3}
@@ -6039,7 +6052,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c293d334b45db744a003d6b74f64a8c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawnZoneScript
-  enemyPrefab: {fileID: 407143133587993595, guid: 87f4df09733ae69489245fb41aaddd58, type: 3}
+  enemyPrefab: {fileID: 597049088821195339, guid: 7d23883c9e5dd1c48a7c0799c1c7ff91, type: 3}
   defaultPoolCapacity: 15
   maxPoolSize: 30
   maxActiveEnemies: 10
@@ -6055,6 +6068,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   raycastHeight: 10
+  spawnHeightOffset: 0.1
 --- !u!1001 &713586383
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7743,7 +7757,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c293d334b45db744a003d6b74f64a8c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawnZoneScript
-  enemyPrefab: {fileID: 407143133587993595, guid: 87f4df09733ae69489245fb41aaddd58, type: 3}
+  enemyPrefab: {fileID: 597049088821195339, guid: 7d23883c9e5dd1c48a7c0799c1c7ff91, type: 3}
   defaultPoolCapacity: 15
   maxPoolSize: 30
   maxActiveEnemies: 10
@@ -7759,6 +7773,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   raycastHeight: 10
+  spawnHeightOffset: 0.1
 --- !u!4 &933098695
 Transform:
   m_ObjectHideFlags: 0
@@ -9043,7 +9058,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c293d334b45db744a003d6b74f64a8c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawnZoneScript
-  enemyPrefab: {fileID: 407143133587993595, guid: 87f4df09733ae69489245fb41aaddd58, type: 3}
+  enemyPrefab: {fileID: 597049088821195339, guid: 7d23883c9e5dd1c48a7c0799c1c7ff91, type: 3}
   defaultPoolCapacity: 15
   maxPoolSize: 30
   maxActiveEnemies: 10
@@ -9059,6 +9074,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   raycastHeight: 10
+  spawnHeightOffset: 0.1
 --- !u!4 &1049619403
 Transform:
   m_ObjectHideFlags: 0
@@ -9647,7 +9663,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c293d334b45db744a003d6b74f64a8c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawnZoneScript
-  enemyPrefab: {fileID: 407143133587993595, guid: 87f4df09733ae69489245fb41aaddd58, type: 3}
+  enemyPrefab: {fileID: 597049088821195339, guid: 7d23883c9e5dd1c48a7c0799c1c7ff91, type: 3}
   defaultPoolCapacity: 15
   maxPoolSize: 30
   maxActiveEnemies: 10
@@ -9663,6 +9679,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   raycastHeight: 10
+  spawnHeightOffset: 0.1
 --- !u!4 &1088529283 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 47627325696746338, guid: e210720844df789499b0b10cef096140, type: 3}
@@ -11299,7 +11316,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c293d334b45db744a003d6b74f64a8c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawnZoneScript
-  enemyPrefab: {fileID: 407143133587993595, guid: 87f4df09733ae69489245fb41aaddd58, type: 3}
+  enemyPrefab: {fileID: 597049088821195339, guid: 7d23883c9e5dd1c48a7c0799c1c7ff91, type: 3}
   defaultPoolCapacity: 15
   maxPoolSize: 30
   maxActiveEnemies: 10
@@ -11315,6 +11332,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   raycastHeight: 10
+  spawnHeightOffset: 0.1
 --- !u!4 &1234414482
 Transform:
   m_ObjectHideFlags: 0
@@ -11901,7 +11919,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c293d334b45db744a003d6b74f64a8c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawnZoneScript
-  enemyPrefab: {fileID: 407143133587993595, guid: 87f4df09733ae69489245fb41aaddd58, type: 3}
+  enemyPrefab: {fileID: 597049088821195339, guid: 7d23883c9e5dd1c48a7c0799c1c7ff91, type: 3}
   defaultPoolCapacity: 15
   maxPoolSize: 30
   maxActiveEnemies: 10
@@ -11917,6 +11935,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   raycastHeight: 10
+  spawnHeightOffset: 0.1
 --- !u!4 &1305878815
 Transform:
   m_ObjectHideFlags: 0
@@ -14139,7 +14158,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c293d334b45db744a003d6b74f64a8c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawnZoneScript
-  enemyPrefab: {fileID: 407143133587993595, guid: 87f4df09733ae69489245fb41aaddd58, type: 3}
+  enemyPrefab: {fileID: 597049088821195339, guid: 7d23883c9e5dd1c48a7c0799c1c7ff91, type: 3}
   defaultPoolCapacity: 15
   maxPoolSize: 30
   maxActiveEnemies: 10
@@ -14155,6 +14174,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   raycastHeight: 10
+  spawnHeightOffset: 0.1
 --- !u!1 &1588330076
 GameObject:
   m_ObjectHideFlags: 0
@@ -14199,7 +14219,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c293d334b45db744a003d6b74f64a8c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawnZoneScript
-  enemyPrefab: {fileID: 407143133587993595, guid: 87f4df09733ae69489245fb41aaddd58, type: 3}
+  enemyPrefab: {fileID: 597049088821195339, guid: 7d23883c9e5dd1c48a7c0799c1c7ff91, type: 3}
   defaultPoolCapacity: 15
   maxPoolSize: 30
   maxActiveEnemies: 10
@@ -14215,6 +14235,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   raycastHeight: 10
+  spawnHeightOffset: 0.1
 --- !u!4 &1591568319 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 47627325696746338, guid: e210720844df789499b0b10cef096140, type: 3}
@@ -15025,7 +15046,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c293d334b45db744a003d6b74f64a8c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawnZoneScript
-  enemyPrefab: {fileID: 1578877217163183013, guid: 0971aaf1025373746bada682488aa672, type: 3}
+  enemyPrefab: {fileID: 5437782990924082711, guid: 81960b5d7bbbd274288a075115e72475, type: 3}
   defaultPoolCapacity: 15
   maxPoolSize: 30
   maxActiveEnemies: 10
@@ -15041,6 +15062,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   raycastHeight: 10
+  spawnHeightOffset: 0.1
 --- !u!4 &1669727887
 Transform:
   m_ObjectHideFlags: 0
@@ -17292,7 +17314,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c293d334b45db744a003d6b74f64a8c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawnZoneScript
-  enemyPrefab: {fileID: 1578877217163183013, guid: 0971aaf1025373746bada682488aa672, type: 3}
+  enemyPrefab: {fileID: 5437782990924082711, guid: 81960b5d7bbbd274288a075115e72475, type: 3}
   defaultPoolCapacity: 15
   maxPoolSize: 30
   maxActiveEnemies: 10
@@ -17308,6 +17330,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   raycastHeight: 10
+  spawnHeightOffset: 0.1
 --- !u!4 &1931870394 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 47627325696746338, guid: e210720844df789499b0b10cef096140, type: 3}
@@ -18259,6 +18282,10 @@ PrefabInstance:
       propertyPath: m_BackGroundColor.r
       value: 0.4943396
       objectReference: {fileID: 0}
+    - target: {fileID: 2235341157799064246, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 3228021448381257379, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
       propertyPath: m_Enabled
       value: 0
@@ -18331,6 +18358,10 @@ PrefabInstance:
       propertyPath: tasks.Array.data[7].targetCount
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 5213257021135445274, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
+      propertyPath: levelUpEffect
+      value: 
+      objectReference: {fileID: 645466684}
     - target: {fileID: 6061078875605590573, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
       propertyPath: m_LocalPosition.x
       value: 128.15575
