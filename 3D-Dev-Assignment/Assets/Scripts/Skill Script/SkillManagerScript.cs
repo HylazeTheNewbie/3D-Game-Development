@@ -15,8 +15,8 @@ public class SkillManagerScript : MonoBehaviour
     public const string ActiveSkill1 = "activeSkill1";   // Throw Grenade
     public const string ActiveSkill2 = "activeSkill2";   // Fever
     public const string ActiveSkill3 = "activeSkill3";   // Heal
-    public const string PassiveSkill1 = "passiveSkill1"; // +max health (placeholder)
-    public const string PassiveSkill2 = "passiveSkill2"; // +move speed (placeholder)
+    public const string PassiveSkill1 = "passiveSkill1"; // +% max health
+    public const string PassiveSkill2 = "passiveSkill2"; // +% damage dealt
 
     public class SkillInfo
     {
@@ -35,8 +35,8 @@ public class SkillManagerScript : MonoBehaviour
     static readonly Dictionary<string, SkillInfo> skills = new Dictionary<string, SkillInfo>
     {
         { ActiveSkill1,  new SkillInfo("Throw Grenade",  "Active. Throw a grenade that explode on impact.", true) },
-        { ActiveSkill2,  new SkillInfo("Fever",  "Active. Increase your speed while decreasing enemies' speed.", true) },
-        { ActiveSkill3,  new SkillInfo("Heal",  "Active. Restore 25% of your max health.", true) },
+        { ActiveSkill2,  new SkillInfo("Fever",  "Active. Buffing yourself while debuffing enemies.", true) },
+        { ActiveSkill3,  new SkillInfo("Heal",  "Active. Restore a part of your max health.", true) },
         { PassiveSkill1, new SkillInfo("Passive Skill 1", "", false) },
         { PassiveSkill2, new SkillInfo("Passive Skill 2", "", false) },
     };
@@ -44,7 +44,7 @@ public class SkillManagerScript : MonoBehaviour
     [Header("Points")]
     public int skillPoints = 0;
     [Tooltip("Points given the very first time (when there is no save yet).")]
-    public int startingPoints = 0;
+    public int startingPoints = 3;
 
     [Header("Active Skill Cooldowns (seconds)")]
     [Min(0f)] public float activeSkill1Cooldown = 5f;    // Throw Grenade
@@ -56,12 +56,14 @@ public class SkillManagerScript : MonoBehaviour
 
     [Header("Passive Skill 1 - Max Health")]
     [Min(1)] public int passiveSkill1MaxLevel = 10;
-    public float passiveSkill1ValuePerLevel = 20f;
+    [Tooltip("Percent of the BASE max health added per level. 5 = +5% per level.")]
+    public float passiveSkill1PercentPerLevel = 5f;
     [Min(0)] public int passiveSkill1CostPerLevel = 1;
 
-    [Header("Passive Skill 2 - Move Speed (Subject to change)")]
+    [Header("Passive Skill 2 - Damage Dealt")]
     [Min(1)] public int passiveSkill2MaxLevel = 10;
-    public float passiveSkill2ValuePerLevel = 1f;
+    [Tooltip("Percent of damage added per level. 5 = +5% damage per level.")]
+    public float passiveSkill2PercentPerLevel = 5f;
     [Min(0)] public int passiveSkill2CostPerLevel = 1;
 
     [Header("Debug")]
@@ -126,8 +128,8 @@ public class SkillManagerScript : MonoBehaviour
     {
         switch (id)
         {
-            case PassiveSkill1: return passiveSkill1ValuePerLevel;
-            case PassiveSkill2: return passiveSkill2ValuePerLevel;
+            case PassiveSkill1: return passiveSkill1PercentPerLevel;
+            case PassiveSkill2: return passiveSkill2PercentPerLevel;
             default: return 0f;
         }
     }
@@ -178,13 +180,14 @@ public class SkillManagerScript : MonoBehaviour
             return text + " Cooldown: " + GetCooldown(id) + "s.";
         }
 
-        string stat = (id == PassiveSkill1) ? "max health" : "move speed";
-        return "Passive. +" + GetValuePerLevel(id) + " " + stat + " per level.";
+        string stat = (id == PassiveSkill1) ? "max health" : "damage dealt";
+        return "Passive. +" + GetValuePerLevel(id) + "% " + stat + " per level.";
     }
 
-    //Passive stat bonuses (read these from the player scripts later)
-    public float MaxHealthBonus => GetLevel(PassiveSkill1) * passiveSkill1ValuePerLevel;
-    public float MoveSpeedBonus => GetLevel(PassiveSkill2) * passiveSkill2ValuePerLevel;
+    //Passive multipliers. 1 = no bonus, 1.25 = +25%.
+    //MaxHealthMultiplier is applied by PlayerPassiveScript, DamageMultiplier by EnemyScript.OnHit and GrenadeScript.
+    public float MaxHealthMultiplier => 1f + GetLevel(PassiveSkill1) * passiveSkill1PercentPerLevel / 100f;
+    public float DamageMultiplier => 1f + GetLevel(PassiveSkill2) * passiveSkill2PercentPerLevel / 100f;
 
     // ---------------------------------------------------------------- Actions
 
@@ -326,11 +329,11 @@ public class SkillManagerScript : MonoBehaviour
                 break;
             case PassiveSkill1:
                 Debug.Log("<color=lime>[Skills] Passive Skill 1 ACTIVATED (Lv " + level + "/" + max +
-                          "): max health bonus is now +" + MaxHealthBonus + " (placeholder)</color>");
+                          "): max health is now x" + MaxHealthMultiplier + "</color>");
                 break;
             case PassiveSkill2:
                 Debug.Log("<color=lime>[Skills] Passive Skill 2 ACTIVATED (Lv " + level + "/" + max +
-                          "): move speed bonus is now +" + MoveSpeedBonus + " (placeholder)</color>");
+                          "): damage dealt is now x" + DamageMultiplier + "</color>");
                 break;
         }
     }

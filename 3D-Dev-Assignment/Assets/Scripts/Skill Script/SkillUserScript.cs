@@ -7,7 +7,7 @@ public class SkillUserScript : MonoBehaviour
 {
     public Key activeSkill1Key = Key.Z;   // Throw Grenade
     public Key activeSkill2Key = Key.X;   // Fever
-    public Key activeSkill3Key = Key.V;   // Heal
+    public Key activeSkill3Key = Key.C;   // Heal
 
     void Update()
     {

@@ -2,7 +2,8 @@ using UnityEngine;
 
 /// <summary>
 /// Put this on the large cube that blocks the way back.
-/// When the wound is healed it plays a particle effect, then the cube is destroyed.
+/// When the wound is healed: level 2 is marked complete, a particle effect plays, then the cube is destroyed
+/// and the "ToLevel1" object is switched on (it stays off while the door exists).
 /// </summary>
 public class DoorDestroyScript : MonoBehaviour
 {
@@ -10,6 +11,10 @@ public class DoorDestroyScript : MonoBehaviour
     [Tooltip("Drag the WoundProgressScript here and the door opens by itself when the wound is healed.\n" +
              "Or leave it empty and call DestroyDoor() from a UnityEvent (e.g. WoundProgressScript > On Healed).")]
     public WoundProgressScript wound;
+
+    [Header("Way back to level 1")]
+    [Tooltip("The ToLevel1 object. It is switched OFF while the door exists and switched ON when the door is destroyed.")]
+    public GameObject toLevel1Object;
 
     [Header("Effect")]
     [Tooltip("YOUR particle prefab. It is spawned in the world, so it keeps playing after the door is gone.")]
@@ -20,6 +25,12 @@ public class DoorDestroyScript : MonoBehaviour
     public float destroyDelay = 0.5f;
 
     bool opened;
+
+    void Awake()
+    {
+        // Closed while the door still blocks the way
+        if (toLevel1Object != null) toLevel1Object.SetActive(false);
+    }
 
     void OnEnable()
     {
@@ -44,6 +55,8 @@ public class DoorDestroyScript : MonoBehaviour
         if (opened) return;
         opened = true;
 
+        Level1Script.MarkLevel2Completed();   // level 2 is finished, so level 1 shows its "after level 2" state
+
         if (destroyEffect != null)
         {
             Vector3 position = effectPoint != null ? effectPoint.position : GetCenter();
@@ -62,7 +75,16 @@ public class DoorDestroyScript : MonoBehaviour
         }
 
         Debug.Log("[Door] " + name + " is opening.");
-        Destroy(gameObject, destroyDelay);
+
+        if (destroyDelay > 0f) Invoke(nameof(Finish), destroyDelay);
+        else Finish();
+    }
+
+    // The door disappears and the way back opens at the same moment
+    void Finish()
+    {
+        if (toLevel1Object != null) toLevel1Object.SetActive(true);
+        Destroy(gameObject);
     }
 
     Vector3 GetCenter()
