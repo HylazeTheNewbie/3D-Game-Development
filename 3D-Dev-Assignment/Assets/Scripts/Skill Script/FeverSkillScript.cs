@@ -25,7 +25,7 @@ public class FeverSkillScript : MonoBehaviour
     public Vector3 playerEffectOffset;
 
     [Header("Enemy debuff")]
-    public float enemyRadius = 15f;
+    public float enemyRadius = 75f;
     public float enemySpeedMultiplier = 0.5f;
     [Tooltip("YOUR particle prefab for the 'stat down' effect. One copy is spawned on every slowed enemy.")]
     public GameObject enemyDebuffEffect;

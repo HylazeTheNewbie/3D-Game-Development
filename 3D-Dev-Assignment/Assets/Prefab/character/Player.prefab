@@ -1519,7 +1519,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TaskPanelScript
   taskPanel: {fileID: 1787746615865821065}
   taskDescriptionText: {fileID: 8054787819879475432}
-  tasks: []
+  tasks:
+  - description: Find platelet scattered around here.
+    targetCount: 3
+  - description: Heal the wound with the help of the platelets
+    targetCount: 1
   allCompletedText: All tasks completed
   hideWhenAllCompleted: 0
   showOnStart: 1
@@ -5574,7 +5578,7 @@ MonoBehaviour:
   playerBuffEffect: {fileID: 2027456909667074068, guid: eb1cef0923ce55b40bfb3df093efe2a0, type: 3}
   playerEffectPoint: {fileID: 0}
   playerEffectOffset: {x: 0, y: 0, z: 0}
-  enemyRadius: 15
+  enemyRadius: 75
   enemySpeedMultiplier: 0.5
   enemyDebuffEffect: {fileID: 1490817472001940932, guid: e7f2875059d05644d8a45046e08eb5ef, type: 3}
   enemyEffectOffset: {x: 0, y: 0, z: 0}
@@ -6263,6 +6267,10 @@ PrefabInstance:
     - target: {fileID: 9005220659476430818, guid: 2d3a85ecde41a8246a79669975912b74, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9005220659476430821, guid: 2d3a85ecde41a8246a79669975912b74, type: 3}
+      propertyPath: near clip plane
+      value: 0.01
       objectReference: {fileID: 0}
     - target: {fileID: 9005220659476430823, guid: 2d3a85ecde41a8246a79669975912b74, type: 3}
       propertyPath: m_Name
