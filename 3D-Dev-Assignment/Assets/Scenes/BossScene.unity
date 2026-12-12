@@ -1262,7 +1262,7 @@ MonoBehaviour:
   explosionSound: {fileID: 8300000, guid: b7c8785b17b776e47ad2c8318c2b9c96, type: 3}
   sfxMixerGroup: {fileID: 1055291381192722830, guid: e3e8ae734ada1f241a0c511f69eb8f9c, type: 2}
   deathSoundVolume: 1
-  ammoPickupPrefab: {fileID: 4686722330964314851, guid: 804c884a38cba6343a3fda6c07369d95, type: 3}
+  ammoPickupPrefab: {fileID: 0}
   rewardPlayerHealth: {fileID: 466227077}
   minimumDeathAmmoPickups: 7
   maximumDeathAmmoPickups: 10
@@ -1285,11 +1285,11 @@ MonoBehaviour:
   spawnerHealth: {fileID: 916372927}
   bossHealth: {fileID: 1623378862}
   playerHealth: {fileID: 466227077}
-  basicEnemyPrefab: {fileID: 407143133587993595, guid: 87f4df09733ae69489245fb41aaddd58, type: 3}
+  basicEnemyPrefab: {fileID: 407143133587993595, guid: a7b0c1d2e3f4412399aa0b1c2d3e4f50, type: 3}
   eliteEnemyPrefabs:
-  - {fileID: 2140289338524457248, guid: b3b7b062430fe2442a5d91a628e9355c, type: 3}
-  - {fileID: 3236202563431586929, guid: 1b6c9ce78b7a0004cb39b21f265520a4, type: 3}
-  ammoPickupPrefab: {fileID: 4686722330964314851, guid: 804c884a38cba6343a3fda6c07369d95, type: 3}
+  - {fileID: 2140289338524457248, guid: b8c1d2e3f4a54234aabb1c2d3e4f5061, type: 3}
+  - {fileID: 3236202563431586929, guid: c9d2e3f4a5b64345bbcc2d3e4f506172, type: 3}
+  ammoPickupPrefab: {fileID: 4686722330964314851, guid: 6ae5c5a86ed32bd4c856b605d891e8bf, type: 3}
   caveEntrances: []
   normalWaveInterval: 30
   weakenedWaveMinInterval: 25
@@ -1305,6 +1305,8 @@ MonoBehaviour:
   ammoDropMinInterval: 25
   ammoDropMaxInterval: 30
   maxTimedAmmoPickups: 5
+  minimumDeathAmmoPickups: 7
+  maximumDeathAmmoPickups: 10
   ammoRingInnerRadius: 12
   ammoRingOuterRadius: 22
   caveSpawnOffset: 2

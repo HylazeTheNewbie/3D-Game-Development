@@ -32,10 +32,18 @@ public sealed class BossSceneWaveDirector : MonoBehaviour
     [SerializeField, Min(1f)] private float ammoDropMinInterval = 25f;
     [SerializeField, Min(1f)] private float ammoDropMaxInterval = 30f;
     [SerializeField, Min(1)] private int maxTimedAmmoPickups = 5;
+    [SerializeField, Min(1)] private int minimumDeathAmmoPickups = 7;
+    [SerializeField, Min(1)] private int maximumDeathAmmoPickups = 10;
     [SerializeField, Min(0f)] private float ammoRingInnerRadius = 12f;
     [SerializeField, Min(0f)] private float ammoRingOuterRadius = 22f;
     [SerializeField, Min(0f)] private float caveSpawnOffset = 2f;
     [SerializeField, Min(0f)] private float caveSpawnScatter = 3f;
+    [SerializeField] private LayerMask spawnGroundMask = ~0;
+    [SerializeField, Min(1f)] private float spawnGroundRayHeight = 100f;
+    [SerializeField, Min(0.1f)] private float navMeshSnapDistance = 1.5f;
+    [SerializeField, Min(0.05f)] private float maximumGroundToNavMeshHeightDifference = 0.75f;
+
+    private const int SpawnPositionAttempts = 8;
 
     private readonly List<EnemyScript> livingEnemies = new List<EnemyScript>();
     private readonly List<GameObject> timedAmmoPickups = new List<GameObject>();
@@ -45,6 +53,7 @@ public sealed class BossSceneWaveDirector : MonoBehaviour
     private int nextCaveSpawnIndex;
     private bool spawnerDead;
     private bool bossDead;
+    private bool spawnerWasBelowHalfHealth;
 
     private void Awake()
     {
@@ -85,7 +94,10 @@ public sealed class BossSceneWaveDirector : MonoBehaviour
 
     private void Start()
     {
-        nextSpawnerWaveTime = Time.time + normalWaveInterval;
+        spawnerWasBelowHalfHealth = spawnerHealth && spawnerHealth.HealthPercentage <= 0.5f;
+        nextSpawnerWaveTime = Time.time + (spawnerWasBelowHalfHealth
+            ? Random.Range(weakenedWaveMinInterval, weakenedWaveMaxInterval)
+            : normalWaveInterval);
         nextAmmoDropTime = Time.time + Random.Range(ammoDropMinInterval, ammoDropMaxInterval);
     }
 
@@ -128,8 +140,13 @@ public sealed class BossSceneWaveDirector : MonoBehaviour
 
     private void HandleSpawnerHealthChanged(float current, float max)
     {
-        if (!spawnerDead && max > 0f && current / max <= 0.5f && nextSpawnerWaveTime > Time.time + weakenedWaveMaxInterval)
+        if (spawnerDead || max <= 0f) return;
+
+        bool isBelowHalfHealth = current / max <= 0.5f;
+        if (isBelowHalfHealth && !spawnerWasBelowHalfHealth)
             nextSpawnerWaveTime = Time.time + Random.Range(weakenedWaveMinInterval, weakenedWaveMaxInterval);
+
+        spawnerWasBelowHalfHealth = isBelowHalfHealth;
     }
 
     private void HandleBossHealthChanged(float current, float max)
@@ -156,13 +173,28 @@ public sealed class BossSceneWaveDirector : MonoBehaviour
             if (agent && agent.enabled) agent.speed *= 0.75f;
             enemy.moveSpeed *= 0.75f;
         }
+
+        if (ammoPickupPrefab)
+        {
+            int rewardCount = Random.Range(minimumDeathAmmoPickups, maximumDeathAmmoPickups + 1);
+            for (int i = 0; i < rewardCount; i++)
+                SpawnAmmoPickup(GetAmmoRingPoint(), false);
+        }
+        else
+        {
+            Debug.LogError("[BossSceneWaveDirector] Ammo pickup prefab is not assigned; spawner death ammo reward was skipped.", this);
+        }
     }
 
     private void HandleBossKilled(BloodyHell.Interface.DamageInfo _) => bossDead = true;
 
     private void SpawnWave(int count, bool useElites)
     {
-        if (!basicEnemyPrefab) return;
+        if (!basicEnemyPrefab)
+        {
+            Debug.LogError("[BossSceneWaveDirector] Basic enemy prefab is not assigned; wave was not spawned.", this);
+            return;
+        }
         int eliteCount = 0;
         if (useElites && eliteEnemyPrefabs != null && eliteEnemyPrefabs.Length > 0)
         {
@@ -178,17 +210,21 @@ public sealed class BossSceneWaveDirector : MonoBehaviour
             if (!eliteSlots.Contains(slot)) eliteSlots.Add(slot);
         }
 
+        int spawnedCount = 0;
         for (int i = 0; i < count; i++)
         {
             EnemyScript prefab = basicEnemyPrefab;
             bool elite = eliteSlots.Contains(i);
             if (elite) prefab = eliteEnemyPrefabs[Random.Range(0, eliteEnemyPrefabs.Length)];
-            if (!prefab) continue;
+            if (!prefab)
+            {
+                Debug.LogWarning("[BossSceneWaveDirector] Selected enemy prefab is missing; using the basic enemy for this slot.", this);
+                prefab = basicEnemyPrefab;
+            }
 
-            Transform cave = caveEntrances != null && caveEntrances.Length > 0
-                ? caveEntrances[nextCaveSpawnIndex++ % caveEntrances.Length]
-                : transform;
-            Vector3 position = GetCaveMouthPoint(cave, false);
+            if (!TryGetSpawnPoint(out Vector3 position))
+                continue;
+
             EnemyScript enemy = Instantiate(prefab, position, Quaternion.identity);
             if (useElites)
             {
@@ -197,28 +233,84 @@ public sealed class BossSceneWaveDirector : MonoBehaviour
             }
             enemy.Initialize(null);
             livingEnemies.Add(enemy);
+            spawnedCount++;
         }
+
+        if (spawnedCount < count)
+            Debug.LogWarning("[BossSceneWaveDirector] Spawned " + spawnedCount + " of " + count +
+                             " requested enemies. No valid ground/NavMesh point was found at any cave or the master spawner.", this);
     }
 
-    private Vector3 GetCaveMouthPoint(Transform cave, bool scatter)
+    private bool TryGetSpawnPoint(out Vector3 spawnPosition)
     {
+        spawnPosition = default;
+        if (caveEntrances != null && caveEntrances.Length > 0)
+        {
+            int firstCave = nextCaveSpawnIndex;
+            nextCaveSpawnIndex = (nextCaveSpawnIndex + 1) % caveEntrances.Length;
+            for (int offset = 0; offset < caveEntrances.Length; offset++)
+            {
+                Transform cave = caveEntrances[(firstCave + offset) % caveEntrances.Length];
+                if (TryGetCaveMouthPoint(cave, out spawnPosition))
+                    return true;
+            }
+        }
+
+        return TryGetCaveMouthPoint(transform, out spawnPosition);
+    }
+
+    private bool TryGetCaveMouthPoint(Transform cave, out Vector3 spawnPosition)
+    {
+        spawnPosition = default;
+        if (!cave) return false;
+
         Vector3 forward = cave.forward;
         forward.y = 0f;
         if (forward.sqrMagnitude < 0.01f) forward = Vector3.forward;
         forward.Normalize();
         Bounds bounds = new Bounds(cave.position, Vector3.zero);
         Renderer[] renderers = cave.GetComponentsInChildren<Renderer>();
+        if (renderers.Length == 0) return false;
         foreach (Renderer renderer in renderers) bounds.Encapsulate(renderer.bounds);
         float projectedExtent = Mathf.Abs(forward.x) * bounds.extents.x + Mathf.Abs(forward.z) * bounds.extents.z;
-        Vector3 point = bounds.center + forward * (projectedExtent + caveSpawnOffset);
-        if (scatter) point += Random.insideUnitSphere * 2f;
-        else point += Random.insideUnitSphere * caveSpawnScatter;
-        point.y = bounds.max.y + 10f;
-        if (Physics.Raycast(point, Vector3.down, out RaycastHit hit, 1000f, ~0, QueryTriggerInteraction.Ignore))
-            point = hit.point;
-        if (NavMesh.SamplePosition(point, out NavMeshHit navHit, 8f, NavMesh.AllAreas))
-            point = navHit.position;
-        return point;
+        Vector3 lateral = Vector3.Cross(Vector3.up, forward).normalized;
+
+        for (int attempt = 0; attempt < SpawnPositionAttempts; attempt++)
+        {
+            float lateralOffset = Random.Range(-caveSpawnScatter, caveSpawnScatter);
+            float outwardOffset = attempt * 0.5f;
+            Vector3 point = bounds.center + forward * (projectedExtent + caveSpawnOffset + outwardOffset) + lateral * lateralOffset;
+            Vector3 rayOrigin = new Vector3(point.x, bounds.max.y + spawnGroundRayHeight, point.z);
+            RaycastHit[] hits = Physics.RaycastAll(rayOrigin, Vector3.down, spawnGroundRayHeight + bounds.size.y + 100f,
+                spawnGroundMask, QueryTriggerInteraction.Ignore);
+            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+
+            foreach (RaycastHit hit in hits)
+            {
+                Transform hitTransform = hit.collider.transform;
+                if (IsCaveCollider(hitTransform) || hitTransform == transform || hitTransform.IsChildOf(transform))
+                    continue;
+
+                if (!NavMesh.SamplePosition(hit.point, out NavMeshHit navHit, navMeshSnapDistance, NavMesh.AllAreas))
+                    continue;
+                if (Mathf.Abs(navHit.position.y - hit.point.y) > maximumGroundToNavMeshHeightDifference)
+                    continue;
+
+                spawnPosition = navHit.position;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private bool IsCaveCollider(Transform candidate)
+    {
+        if (caveEntrances == null) return false;
+        foreach (Transform cave in caveEntrances)
+            if (cave && (candidate == cave || candidate.IsChildOf(cave)))
+                return true;
+        return false;
     }
 
     private Vector3 GetAmmoRingPoint()
@@ -277,17 +369,20 @@ public sealed class BossSceneWaveDirector : MonoBehaviour
         forward.y = 0f;
         if (forward.sqrMagnitude < 0.01f) forward = Vector3.forward;
         forward.Normalize();
+        Vector3 lateral = Vector3.Cross(Vector3.up, forward).normalized;
         float projectedExtent = Mathf.Abs(forward.x) * bounds.extents.x + Mathf.Abs(forward.z) * bounds.extents.z;
-        Vector3 worldCenter = bounds.center + forward * projectedExtent * 0.35f;
-        if (!cave.GetComponent<BoxCollider>())
-        {
-            BoxCollider blocker = cave.gameObject.AddComponent<BoxCollider>();
-            blocker.center = cave.InverseTransformPoint(worldCenter);
-            blocker.size = new Vector3(
-                bounds.size.x * 0.55f / Mathf.Max(0.01f, Mathf.Abs(scale.x)),
-                bounds.size.y * 0.55f / Mathf.Max(0.01f, Mathf.Abs(scale.y)),
-                0.5f / Mathf.Max(0.01f, Mathf.Abs(scale.z)));
-        }
+        float lateralExtent = Mathf.Abs(lateral.x) * bounds.extents.x + Mathf.Abs(lateral.z) * bounds.extents.z;
+        const float blockerDepth = 1f;
+        Vector3 worldCenter = bounds.center + forward * (projectedExtent - blockerDepth * 0.5f);
+        BoxCollider blocker = cave.GetComponent<BoxCollider>();
+        if (!blocker) blocker = cave.gameObject.AddComponent<BoxCollider>();
+        blocker.enabled = true;
+        blocker.isTrigger = false;
+        blocker.center = cave.InverseTransformPoint(worldCenter);
+        blocker.size = new Vector3(
+            (lateralExtent * 2f + 1f) / Mathf.Max(0.01f, Mathf.Abs(scale.x)),
+            (bounds.size.y + 2f) / Mathf.Max(0.01f, Mathf.Abs(scale.y)),
+            blockerDepth / Mathf.Max(0.01f, Mathf.Abs(scale.z)));
     }
 
     private void PruneTrackedObjects()
