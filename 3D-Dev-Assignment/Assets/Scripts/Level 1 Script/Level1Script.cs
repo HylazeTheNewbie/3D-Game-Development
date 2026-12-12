@@ -40,7 +40,7 @@ public class Level1Script : MonoBehaviour
     public string gateCloseTriggerName = "Close";
     public GameObject level2PortalTrigger;
 
-    [Header("Post Level 2 - Return Hub State")]
+    [Header("Boss Unlock NPC (After Level 2)")]
     public GameObject postLevel2NpcObject;
     public List<GameObject> postLevel2HideObjects = new List<GameObject>();
     public List<GameObject> postLevel2ShowObjects = new List<GameObject>();
@@ -65,19 +65,34 @@ public class Level1Script : MonoBehaviour
     bool appliedOpenedGateState;
     bool appliedLevel2CompletedState;
     bool appliedPostLevel2NpcState;
+    bool pendingInitialTaskSync;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void OnPlayModeStart()
+    {
+        ResetAllProgress();
+    }
 
     void Awake()
     {
         if (!level2Completed)
         {
             levelStarted = debugLevelStarted;
-            talkedToStarterNpc = false;
-            talkedToHelpNpc = false;
-            rescuedAllRedCells = false;
-            finishQuest1 = false;
-            hasGateKey = false;
-            openedFinalGate = false;
-            talkedToPostLevel2Npc = false;
+            if (levelStarted)
+            {
+                talkedToStarterNpc = debugTalkedToStarterNpc;
+                talkedToHelpNpc = debugTalkedToHelpNpc;
+                rescuedAllRedCells = debugRescuedAllRedCells;
+                finishQuest1 = debugFinishQuest1;
+                hasGateKey = debugHasGateKey;
+                openedFinalGate = debugOpenedFinalGate;
+                level2Completed = debugLevel2Completed;
+                talkedToPostLevel2Npc = debugTalkedToPostLevel2Npc;
+            }
+            else
+            {
+                ResetAllProgress();
+            }
         }
         else
         {
@@ -113,6 +128,7 @@ public class Level1Script : MonoBehaviour
         appliedOpenedGateState = false;
         appliedLevel2CompletedState = false;
         appliedPostLevel2NpcState = false;
+        pendingInitialTaskSync = true;
     }
 
     void Start()
@@ -163,21 +179,34 @@ public class Level1Script : MonoBehaviour
         SetObjectsActive(level3BlockedWalls, !talkedToPostLevel2Npc);
 
         if (gateKeyObject != null) gateKeyObject.SetActive(false);
-        if (level2PortalTrigger != null) level2PortalTrigger.SetActive(false);
         if (level3PortalTrigger != null) level3PortalTrigger.SetActive(talkedToPostLevel2Npc);
 
-        openedFinalGate = false;
-        debugOpenedFinalGate = false;
-        lastDebugOpenedGate = false;
-        appliedOpenedGateState = false;
-        SetGateCollidersEnabled(true);
+        hasGateKey = true;
+        debugHasGateKey = true;
+        lastDebugHasKey = true;
+        appliedHasKeyState = true;
+
+        openedFinalGate = true;
+        debugOpenedFinalGate = true;
+        lastDebugOpenedGate = true;
+        appliedOpenedGateState = true;
+        ApplyOpenedGateState(true);
+
+        if (level2PortalTrigger != null) level2PortalTrigger.SetActive(false);
 
         appliedLevel2CompletedState = true;
         appliedPostLevel2NpcState = talkedToPostLevel2Npc;
+        pendingInitialTaskSync = true;
     }
 
     void Update()
     {
+        if (pendingInitialTaskSync && TaskPanelScript.Instance != null)
+        {
+            pendingInitialTaskSync = false;
+            TaskPanelScript.Instance.SetTaskIndex(GetCurrentTaskIndex());
+        }
+
         SyncToggle(ref debugLevelStarted, ref lastDebugLevelStarted, ref levelStarted);
 
         if (levelStarted != appliedLevelStartedState)
@@ -188,20 +217,20 @@ public class Level1Script : MonoBehaviour
 
         if (!levelStarted) return;
 
-        SyncToggle(ref debugTalkedToStarterNpc, ref lastDebugStarter, ref talkedToStarterNpc);
-        SyncToggle(ref debugTalkedToHelpNpc, ref lastDebugHelp, ref talkedToHelpNpc);
+        SyncToggle(ref debugTalkedToStarterNpc, ref lastDebugStarter, ref talkedToStarterNpc, 1);
+        SyncToggle(ref debugTalkedToHelpNpc, ref lastDebugHelp, ref talkedToHelpNpc, 2);
 
         if (!rescuedAllRedCells && !debugRescuedAllRedCells && redBloodCells.Count > 0 && AreAllRedCellsRescued())
         {
             rescuedAllRedCells = true;
         }
-        SyncToggle(ref debugRescuedAllRedCells, ref lastDebugRescued, ref rescuedAllRedCells);
+        SyncToggle(ref debugRescuedAllRedCells, ref lastDebugRescued, ref rescuedAllRedCells, 3);
 
-        SyncToggle(ref debugFinishQuest1, ref lastDebugFinishQ1, ref finishQuest1);
+        SyncToggle(ref debugFinishQuest1, ref lastDebugFinishQ1, ref finishQuest1, 4);
         SyncToggle(ref debugHasGateKey, ref lastDebugHasKey, ref hasGateKey);
-        SyncToggle(ref debugOpenedFinalGate, ref lastDebugOpenedGate, ref openedFinalGate);
-        SyncToggle(ref debugLevel2Completed, ref lastDebugLevel2Completed, ref level2Completed);
-        SyncToggle(ref debugTalkedToPostLevel2Npc, ref lastDebugPostLevel2Npc, ref talkedToPostLevel2Npc);
+        SyncToggle(ref debugOpenedFinalGate, ref lastDebugOpenedGate, ref openedFinalGate, 5);
+        SyncToggle(ref debugLevel2Completed, ref lastDebugLevel2Completed, ref level2Completed, 6);
+        SyncToggle(ref debugTalkedToPostLevel2Npc, ref lastDebugPostLevel2Npc, ref talkedToPostLevel2Npc, 7);
 
         if (level2Completed != appliedLevel2CompletedState)
         {
@@ -219,6 +248,13 @@ public class Level1Script : MonoBehaviour
 
         if (level2Completed)
         {
+            if (openedFinalGate != appliedOpenedGateState)
+            {
+                appliedOpenedGateState = openedFinalGate;
+                ApplyOpenedGateState(openedFinalGate);
+                if (level2PortalTrigger != null) level2PortalTrigger.SetActive(false);
+            }
+
             if (talkedToPostLevel2Npc != appliedPostLevel2NpcState)
             {
                 appliedPostLevel2NpcState = talkedToPostLevel2Npc;
@@ -258,12 +294,28 @@ public class Level1Script : MonoBehaviour
         }
     }
 
-    void SyncToggle(ref bool debugBool, ref bool lastDebugBool, ref bool staticBool)
+    int GetCurrentTaskIndex()
+    {
+        if (talkedToPostLevel2Npc) return 7;
+        if (level2Completed) return 6;
+        if (openedFinalGate) return 5;
+        if (finishQuest1) return 4;
+        if (rescuedAllRedCells) return 3;
+        if (talkedToHelpNpc) return 2;
+        if (talkedToStarterNpc) return 1;
+        return 0;
+    }
+
+    void SyncToggle(ref bool debugBool, ref bool lastDebugBool, ref bool staticBool, int nextTaskIndex = -1)
     {
         if (debugBool != lastDebugBool)
         {
             staticBool = debugBool;
             lastDebugBool = debugBool;
+            if (debugBool && nextTaskIndex >= 0 && TaskPanelScript.Instance != null)
+            {
+                TaskPanelScript.Instance.SetTaskIndex(nextTaskIndex);
+            }
         }
         else if (staticBool != debugBool)
         {
@@ -336,6 +388,11 @@ public class Level1Script : MonoBehaviour
         talkedToPostLevel2Npc = true;
     }
 
+    public void SetTalkedToBossNpc()
+    {
+        SetTalkedToPostLevel2Npc();
+    }
+
     public static void ResetAllProgress()
     {
         levelStarted = false;
@@ -394,6 +451,11 @@ public class Level1Script : MonoBehaviour
             appliedPostLevel2NpcState = false;
 
             InitializeSceneState();
+
+            if (TaskPanelScript.Instance != null)
+            {
+                TaskPanelScript.Instance.SetTaskIndex(0);
+            }
         }
     }
 

@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
@@ -10,13 +11,15 @@ public class ScienceFactTriggerScript : MonoBehaviour
 
     [Header("Content & Duration")]
     [TextArea(3, 8)]
-    public string factContent = "Red blood cells carry oxygen throughout the body.";
+    public string factContent = "";
+    public float showDelay = 2f;
     public float showDuration = 4f;
 
     [Header("Trigger Settings")]
     public bool triggerOnce = true;
 
     private bool _hasTriggered;
+    private readonly HashSet<string> _triggeredFacts = new HashSet<string>();
     private static int _displayToken;
 
     private void Awake()
@@ -52,16 +55,35 @@ public class ScienceFactTriggerScript : MonoBehaviour
 
     public void ShowFact()
     {
-        ShowFact(factContent);
+        if (triggerOnce && _hasTriggered) return;
+        _hasTriggered = true;
+        TriggerFactRoutine(factContent);
     }
 
     public void ShowFact(string content)
     {
-        if (scienceFactPanel == null) return;
-        if (triggerOnce && _hasTriggered) return;
+        string key = content ?? string.Empty;
+        if (triggerOnce && _triggeredFacts.Contains(key)) return;
+        _triggeredFacts.Add(key);
+        TriggerFactRoutine(key);
+    }
 
-        _hasTriggered = true;
+    private void TriggerFactRoutine(string content)
+    {
+        if (scienceFactPanel == null) return;
+
         _displayToken++;
+        StartCoroutine(ShowAndHideRoutine(content, _displayToken));
+    }
+
+    private IEnumerator ShowAndHideRoutine(string content, int token)
+    {
+        if (showDelay > 0f)
+        {
+            yield return new WaitForSeconds(showDelay);
+        }
+
+        if (token != _displayToken || scienceFactPanel == null) yield break;
 
         if (contentText != null)
         {
@@ -69,11 +91,7 @@ public class ScienceFactTriggerScript : MonoBehaviour
         }
 
         scienceFactPanel.SetActive(true);
-        StartCoroutine(HideAfterDelayRoutine(_displayToken));
-    }
 
-    private IEnumerator HideAfterDelayRoutine(int token)
-    {
         yield return new WaitForSeconds(showDuration);
 
         if (token == _displayToken && scienceFactPanel != null)
