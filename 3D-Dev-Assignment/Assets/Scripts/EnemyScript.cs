@@ -2,7 +2,7 @@ using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.AI;
-
+using UnityEngine.Audio;
 public class EnemyScript : MonoBehaviour
 {
     public static float bodyDamage = 35f;
@@ -29,6 +29,7 @@ public class EnemyScript : MonoBehaviour
     public Vector3 dropOffset = new Vector3(0f, 0.5f, 0f);
 
     [Header("Audio")]
+    public AudioMixerGroup sfxGroup;
     public AudioClip attackHitSFX;
 
     float currentHealth;
@@ -63,6 +64,10 @@ public class EnemyScript : MonoBehaviour
 
         audioSource = GetComponent<AudioSource>();
         if (audioSource == null) audioSource = gameObject.AddComponent<AudioSource>();
+
+        audioSource.playOnAwake = false;
+        audioSource.spatialBlend = 0f;                 // use 1f if you want the sound to be 3D
+        audioSource.outputAudioMixerGroup = sfxGroup;  // goes through the SFX slider
     }
 
     void Start()

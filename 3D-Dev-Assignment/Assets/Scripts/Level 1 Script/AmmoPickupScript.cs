@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Audio;
 
 public class AmmoPickupScript : MonoBehaviour
 {
@@ -7,6 +8,7 @@ public class AmmoPickupScript : MonoBehaviour
     public float restorePercent = 0.3f;
 
     [Header("Audio")]
+    public AudioMixerGroup sfxGroup;
     public AudioClip pickupSound;
     [Range(0f, 1f)] public float pickupVolume = 0.8f;
 
@@ -69,7 +71,17 @@ public class AmmoPickupScript : MonoBehaviour
 
         if (pickupSound != null)
         {
-            AudioSource.PlayClipAtPoint(pickupSound, transform.position, pickupVolume);
+            GameObject go = new GameObject("PickupSound");
+            go.transform.position = transform.position;
+
+            AudioSource src = go.AddComponent<AudioSource>();
+            src.clip = pickupSound;
+            src.volume = pickupVolume;
+            src.spatialBlend = 0f;                      // 2D sound
+            src.outputAudioMixerGroup = sfxGroup;       // goes through the SFX slider
+            src.Play();
+
+            Destroy(go, pickupSound.length);
         }
 
         Destroy(gameObject);
