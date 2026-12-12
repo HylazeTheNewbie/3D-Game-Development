@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.VFX;
     
 /// <summary>
@@ -13,6 +14,17 @@ public sealed class SpawnerDeathEffect : MonoBehaviour
     [SerializeField] private HealthComponent health;
     [SerializeField] private Transform bloodScatterEffect;
     [SerializeField] private GameObject spawnerHealthBar;
+    [Header("Death SFX")]
+    [SerializeField] private AudioClip shrinkSound;
+    [SerializeField] private AudioClip explosionSound;
+    [SerializeField] private AudioMixerGroup sfxMixerGroup;
+    [SerializeField, Range(0f, 1f)] private float deathSoundVolume = 1f;
+    [Header("Death Reward")]
+    [SerializeField] private GameObject ammoPickupPrefab;
+    [SerializeField] private PlayerCombatHealth rewardPlayerHealth;
+    [SerializeField, Min(1)] private int minimumDeathAmmoPickups = 7;
+    [SerializeField, Min(1)] private int maximumDeathAmmoPickups = 10;
+    [SerializeField, Range(0f, 1f)] private float deathHealMaxHealthPercent = 0.5f;
     [SerializeField, Min(0.05f)] private float shrinkAndBlackenDuration = 0.8f;
     [SerializeField, Range(0f, 1f)] private float darkeningAmount = 0.6f;
     [SerializeField, Min(0f)] private float effectCleanupDelay = 4f;
@@ -20,6 +32,7 @@ public sealed class SpawnerDeathEffect : MonoBehaviour
     private readonly List<RendererColor> rendererColors = new List<RendererColor>();
     private Vector3 initialScale;
     private bool deathSequenceStarted;
+    private AudioSource deathAudioSource;
 
     private struct RendererColor
     {
@@ -33,6 +46,18 @@ public sealed class SpawnerDeathEffect : MonoBehaviour
     {
         if (health == null)
             health = GetComponent<HealthComponent>();
+
+        deathAudioSource = GetComponent<AudioSource>();
+        if (deathAudioSource == null)
+            deathAudioSource = gameObject.AddComponent<AudioSource>();
+        deathAudioSource.playOnAwake = false;
+        deathAudioSource.loop = false;
+        deathAudioSource.spatialBlend = 1f;
+        deathAudioSource.minDistance = 5f;
+        deathAudioSource.maxDistance = 35f;
+        deathAudioSource.volume = 1f;
+        if (sfxMixerGroup != null)
+            deathAudioSource.outputAudioMixerGroup = sfxMixerGroup;
 
         initialScale = transform.localScale;
 
@@ -80,6 +105,11 @@ public sealed class SpawnerDeathEffect : MonoBehaviour
         if (spawnerHealthBar != null)
             spawnerHealthBar.SetActive(false);
 
+        if (shrinkSound != null)
+            deathAudioSource.PlayOneShot(shrinkSound, deathSoundVolume);
+
+        GrantDeathReward();
+
         if (bloodScatterEffect != null)
         {
             bloodScatterEffect.SetParent(null, true);
@@ -87,6 +117,28 @@ public sealed class SpawnerDeathEffect : MonoBehaviour
         }
 
         StartCoroutine(PlayDeathSequence());
+    }
+
+    private void GrantDeathReward()
+    {
+        if (!rewardPlayerHealth)
+            rewardPlayerHealth = FindFirstObjectByType<PlayerCombatHealth>();
+
+        if (rewardPlayerHealth && rewardPlayerHealth.IsAlive)
+            rewardPlayerHealth.Heal(rewardPlayerHealth.MaxHealth * deathHealMaxHealthPercent);
+
+        if (!ammoPickupPrefab) return;
+
+        int count = Random.Range(minimumDeathAmmoPickups, maximumDeathAmmoPickups + 1);
+        for (int i = 0; i < count; i++)
+        {
+            Vector2 offset = Random.insideUnitCircle * 3f;
+            Vector3 origin = transform.position + new Vector3(offset.x, 100f, offset.y);
+            Vector3 position = Physics.Raycast(origin, Vector3.down, out RaycastHit hit, 500f, ~0, QueryTriggerInteraction.Ignore)
+                ? hit.point + Vector3.up * 0.5f
+                : transform.position + new Vector3(offset.x, 0.5f, offset.y);
+            Instantiate(ammoPickupPrefab, position, Quaternion.identity);
+        }
     }
 
     private IEnumerator PlayDeathSequence()
@@ -107,6 +159,9 @@ public sealed class SpawnerDeathEffect : MonoBehaviour
         transform.localScale = Vector3.zero;
         ApplyBlackening(darkeningAmount);
 
+        if (explosionSound != null)
+            deathAudioSource.PlayOneShot(explosionSound, deathSoundVolume);
+
         if (bloodScatterEffect != null)
         {
             bloodScatterEffect.gameObject.SetActive(true);
@@ -116,7 +171,7 @@ public sealed class SpawnerDeathEffect : MonoBehaviour
         }
 
         float cleanupElapsed = 0f;
-        while (cleanupElapsed < effectCleanupDelay)
+        while (cleanupElapsed < effectCleanupDelay || (deathAudioSource != null && deathAudioSource.isPlaying))
         {
             cleanupElapsed += Time.unscaledDeltaTime;
             yield return null;

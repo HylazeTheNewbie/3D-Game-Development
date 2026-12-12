@@ -34,14 +34,16 @@ public class AmmoPickupScript : MonoBehaviour
         ProceduralFPSWeaponScript weaponManager = other.GetComponentInParent<ProceduralFPSWeaponScript>();
         if (weaponManager != null)
         {
-            playerRoot = weaponManager.transform;
+            // The manager may live on the held weapon rather than on the player root.
+            // Resolve from the root so the pickup can find every weapon slot.
+            playerRoot = weaponManager.transform.root;
         }
         else
         {
             CharacterController cc = other.GetComponentInParent<CharacterController>();
             if (cc != null)
             {
-                playerRoot = cc.transform;
+                playerRoot = cc.transform.root;
             }
             else if (other.CompareTag("Player") || other.transform.root.CompareTag("Player"))
             {

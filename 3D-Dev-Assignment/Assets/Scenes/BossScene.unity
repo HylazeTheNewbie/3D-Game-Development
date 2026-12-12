@@ -1219,6 +1219,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8128668236925612103, guid: 1e32224645eb40043b652a35aa59f48f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 916372930}
+    - targetCorrespondingSourceObject: {fileID: 8128668236925612103, guid: 1e32224645eb40043b652a35aa59f48f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1201110000}
   m_SourcePrefab: {fileID: -5645937942226959685, guid: 1e32224645eb40043b652a35aa59f48f, type: 3}
 --- !u!1 &916372926 stripped
 GameObject:
@@ -1255,9 +1258,57 @@ MonoBehaviour:
   health: {fileID: 916372927}
   bloodScatterEffect: {fileID: 1265372083}
   spawnerHealthBar: {fileID: 1129240075}
+  shrinkSound: {fileID: 8300000, guid: 81eb1edde12986d4f95805f6f9ec213e, type: 3}
+  explosionSound: {fileID: 8300000, guid: b7c8785b17b776e47ad2c8318c2b9c96, type: 3}
+  sfxMixerGroup: {fileID: 1055291381192722830, guid: e3e8ae734ada1f241a0c511f69eb8f9c, type: 2}
+  deathSoundVolume: 1
+  ammoPickupPrefab: {fileID: 4686722330964314851, guid: 804c884a38cba6343a3fda6c07369d95, type: 3}
+  rewardPlayerHealth: {fileID: 466227077}
+  minimumDeathAmmoPickups: 7
+  maximumDeathAmmoPickups: 10
+  deathHealMaxHealthPercent: 0.5
   shrinkAndBlackenDuration: 3
   darkeningAmount: 0.6
   effectCleanupDelay: 4
+--- !u!114 &1201110000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 916372926}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c8c33790d1a4a1e9f483deecf5f9e30, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::BossSceneWaveDirector
+  spawnerHealth: {fileID: 916372927}
+  bossHealth: {fileID: 1623378862}
+  playerHealth: {fileID: 466227077}
+  basicEnemyPrefab: {fileID: 407143133587993595, guid: 87f4df09733ae69489245fb41aaddd58, type: 3}
+  eliteEnemyPrefabs:
+  - {fileID: 2140289338524457248, guid: b3b7b062430fe2442a5d91a628e9355c, type: 3}
+  - {fileID: 3236202563431586929, guid: 1b6c9ce78b7a0004cb39b21f265520a4, type: 3}
+  ammoPickupPrefab: {fileID: 4686722330964314851, guid: 804c884a38cba6343a3fda6c07369d95, type: 3}
+  caveEntrances: []
+  normalWaveInterval: 30
+  weakenedWaveMinInterval: 25
+  weakenedWaveMaxInterval: 30
+  normalWaveCount: 5
+  weakenedWaveMinCount: 5
+  weakenedWaveMaxCount: 6
+  eliteChance: 0.15
+  weakenedHealthMultiplier: 1.15
+  weakenedSpeedMultiplier: 1.15
+  bossWaveMinCount: 5
+  bossWaveMaxCount: 8
+  ammoDropMinInterval: 25
+  ammoDropMaxInterval: 30
+  maxTimedAmmoPickups: 5
+  ammoRingInnerRadius: 12
+  ammoRingOuterRadius: 22
+  caveSpawnOffset: 2
+  caveSpawnScatter: 3
 --- !u!135 &916372930
 SphereCollider:
   m_ObjectHideFlags: 0
