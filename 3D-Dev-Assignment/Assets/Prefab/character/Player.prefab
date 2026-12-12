@@ -3317,6 +3317,7 @@ MonoBehaviour:
   muzzlePoint: {fileID: 8177933117791419329}
   ammoText: {fileID: 6476132315860791117}
   weaponIconUI: {fileID: 7901982391323537918}
+  crosshairRect: {fileID: 0}
   playerState: {fileID: 5213257021135445274}
   isAutomatic: 0
   fireRate: 0.75
@@ -3334,6 +3335,9 @@ MonoBehaviour:
   recoilKickback: 0.8
   recoilUpAngle: 3.5
   recoilReturnSpeed: 10
+  adsCrosshairScale: 0.65
+  crosshairShootKick: 0.35
+  crosshairRecoverSpeed: 12
   magazineSize: 8
   reserveAmmo: 64
   maxReserveAmmo: 160
@@ -3350,7 +3354,7 @@ MonoBehaviour:
   muzzleFlash: {fileID: 78037858587168290, guid: 80c33b52fbdad2a4d84c4f01b4ddb51f, type: 3}
   muzzleSparks: {fileID: 7231278030376066769, guid: b6550e3f918fbe64dbafda91fd1f4aef, type: 3}
   muzzleSmoke: {fileID: 5634801870904566783, guid: e1be15720fa5c4c4a86fcd033021284a, type: 3}
-  sfxGroup: {fileID: 0}
+  sfxGroup: {fileID: 1055291381192722830, guid: e3e8ae734ada1f241a0c511f69eb8f9c, type: 2}
   shootSound: {fileID: 8300000, guid: 4af5b546bd7954d4d92b1126a34dbc10, type: 3}
   shootVolume: 0.7
   pitchVariation: 0.05
@@ -3495,6 +3499,7 @@ MonoBehaviour:
   muzzlePoint: {fileID: 5759410887388137534}
   ammoText: {fileID: 6476132315860791117}
   weaponIconUI: {fileID: 7628130245950230432}
+  crosshairRect: {fileID: 0}
   playerState: {fileID: 5213257021135445274}
   isAutomatic: 1
   fireRate: 0.11
@@ -3512,6 +3517,9 @@ MonoBehaviour:
   recoilKickback: 0.035
   recoilUpAngle: 0.8
   recoilReturnSpeed: 15
+  adsCrosshairScale: 0.65
+  crosshairShootKick: 0.35
+  crosshairRecoverSpeed: 12
   magazineSize: 30
   reserveAmmo: 180
   maxReserveAmmo: 360
@@ -3528,7 +3536,7 @@ MonoBehaviour:
   muzzleFlash: {fileID: 78037858587168290, guid: 80c33b52fbdad2a4d84c4f01b4ddb51f, type: 3}
   muzzleSparks: {fileID: 7231278030376066769, guid: b6550e3f918fbe64dbafda91fd1f4aef, type: 3}
   muzzleSmoke: {fileID: 5634801870904566783, guid: e1be15720fa5c4c4a86fcd033021284a, type: 3}
-  sfxGroup: {fileID: 0}
+  sfxGroup: {fileID: 1055291381192722830, guid: e3e8ae734ada1f241a0c511f69eb8f9c, type: 2}
   shootSound: {fileID: 8300000, guid: 91def27c7c98c9441a765f112c1df806, type: 3}
   shootVolume: 0.7
   pitchVariation: 0.05
@@ -4761,7 +4769,6 @@ MonoBehaviour:
   currentLevel: 1
   baseExpRequired: 100
   expIncreasePerLevel: 50
-  skillPointsPerLevel: 3
   currentExp: 0
   expFillImage: {fileID: 5264423607801994051}
   currentLevelText: {fileID: 8911351478470194673}
@@ -4999,6 +5006,7 @@ MonoBehaviour:
   muzzlePoint: {fileID: 1404512577445731195}
   ammoText: {fileID: 0}
   weaponIconUI: {fileID: 0}
+  crosshairRect: {fileID: 0}
   playerState: {fileID: 0}
   isAutomatic: 1
   fireRate: 0.1
@@ -5016,6 +5024,9 @@ MonoBehaviour:
   recoilKickback: 0.03
   recoilUpAngle: 1.5
   recoilReturnSpeed: 12
+  adsCrosshairScale: 0.65
+  crosshairShootKick: 0.35
+  crosshairRecoverSpeed: 12
   magazineSize: 30
   reserveAmmo: 90
   maxReserveAmmo: 90
@@ -5048,7 +5059,7 @@ AudioSource:
   m_GameObject: {fileID: 7875971090527267576}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 1055291381192722830, guid: e3e8ae734ada1f241a0c511f69eb8f9c, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 91def27c7c98c9441a765f112c1df806, type: 3}
   m_PlayOnAwake: 0
@@ -5279,6 +5290,7 @@ MonoBehaviour:
   muzzlePoint: {fileID: 8411262266961591470}
   ammoText: {fileID: 6476132315860791117}
   weaponIconUI: {fileID: 5992084140503909850}
+  crosshairRect: {fileID: 0}
   playerState: {fileID: 5213257021135445274}
   isAutomatic: 1
   fireRate: 0.07
@@ -5296,6 +5308,9 @@ MonoBehaviour:
   recoilKickback: 0.02
   recoilUpAngle: 0.6
   recoilReturnSpeed: 18
+  adsCrosshairScale: 0.65
+  crosshairShootKick: 0.35
+  crosshairRecoverSpeed: 12
   magazineSize: 40
   reserveAmmo: 120
   maxReserveAmmo: 240
@@ -5312,7 +5327,7 @@ MonoBehaviour:
   muzzleFlash: {fileID: 78037858587168290, guid: 80c33b52fbdad2a4d84c4f01b4ddb51f, type: 3}
   muzzleSparks: {fileID: 7231278030376066769, guid: b6550e3f918fbe64dbafda91fd1f4aef, type: 3}
   muzzleSmoke: {fileID: 5634801870904566783, guid: e1be15720fa5c4c4a86fcd033021284a, type: 3}
-  sfxGroup: {fileID: 0}
+  sfxGroup: {fileID: 1055291381192722830, guid: e3e8ae734ada1f241a0c511f69eb8f9c, type: 2}
   shootSound: {fileID: 8300000, guid: 91def27c7c98c9441a765f112c1df806, type: 3}
   shootVolume: 0.7
   pitchVariation: 0.05

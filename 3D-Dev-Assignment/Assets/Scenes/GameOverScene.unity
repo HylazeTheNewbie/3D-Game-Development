@@ -722,7 +722,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FadeSceneButton
   sceneName: MainMenu
-  startSound: {fileID: 8300000, guid: e2a29605dcf1f5946a7501091f9fb0d2, type: 3}
+  startSound: {fileID: 0}
 --- !u!95 &761589741
 Animator:
   serializedVersion: 7
