@@ -46,7 +46,9 @@ public class PlayerController : MonoBehaviour
 
         PlayerInput playerInput = GetComponent<PlayerInput>();
         actionsManagedByPlayerInput = playerInput != null && playerInput.actions != null;
-        InputActionAsset actionAsset = actionsManagedByPlayerInput ? playerInput.actions : InputSystem.actions;
+        // Use the scene's PlayerInput asset when present. Otherwise create local fallback
+        // bindings instead of inheriting a global action asset from merged project settings.
+        InputActionAsset actionAsset = actionsManagedByPlayerInput ? playerInput.actions : null;
 
         moveAction = actionAsset != null ? actionAsset.FindAction("Player/Move", false) : null;
         lookAction = actionAsset != null ? actionAsset.FindAction("Player/Look", false) : null;

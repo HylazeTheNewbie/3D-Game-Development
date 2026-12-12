@@ -166,7 +166,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   tracerLength: 30
   minLifetime: 0.06
-  maxLifetime: 2
+  maxLifetime: 6
   visualSpeed: 600
   pointBlankThreshold: 1.9
   replaceCloseDistance: 15

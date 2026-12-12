@@ -12,6 +12,7 @@ public sealed class BossSceneWaveDirector : MonoBehaviour
     [SerializeField] private EnemyScript[] eliteEnemyPrefabs;
     [SerializeField] private GameObject ammoPickupPrefab;
     [SerializeField] private Transform[] caveEntrances;
+    [SerializeField] private BoxCollider[] cavePlayerBlockers;
 
     [Header("Normal and weakened waves")]
     [SerializeField, Min(1f)] private float normalWaveInterval = 30f;
@@ -44,6 +45,8 @@ public sealed class BossSceneWaveDirector : MonoBehaviour
     [SerializeField, Min(0.05f)] private float maximumGroundToNavMeshHeightDifference = 0.75f;
 
     private const int SpawnPositionAttempts = 8;
+    private const string CavePlayerBlockerLayerName = "FibrinCavePlayerBlocker";
+    private const string PlayerLayerName = "Player";
 
     private readonly List<EnemyScript> livingEnemies = new List<EnemyScript>();
     private readonly List<GameObject> timedAmmoPickups = new List<GameObject>();
@@ -74,8 +77,38 @@ public sealed class BossSceneWaveDirector : MonoBehaviour
             }
             caveEntrances = found.ToArray();
         }
-        foreach (Transform cave in caveEntrances)
-            if (cave) EnsureCaveCollision(cave);
+        ConfigurePlayerOnlyCaveLayer();
+        ValidateCavePlayerBlockers();
+    }
+
+    private void ConfigurePlayerOnlyCaveLayer()
+    {
+        int blockerLayer = LayerMask.NameToLayer(CavePlayerBlockerLayerName);
+        int playerLayer = LayerMask.NameToLayer(PlayerLayerName);
+        if (blockerLayer < 0 || playerLayer < 0)
+        {
+            Debug.LogError("Fibrin cave collision requires the 'FibrinCavePlayerBlocker' and 'Player' layers.", this);
+            return;
+        }
+
+        GameObject player = GameObject.FindGameObjectWithTag("Player");
+        if (player) player.layer = playerLayer;
+
+        for (int otherLayer = 0; otherLayer < 32; otherLayer++)
+            Physics.IgnoreLayerCollision(blockerLayer, otherLayer, otherLayer != playerLayer);
+    }
+
+    private void ValidateCavePlayerBlockers()
+    {
+        if (cavePlayerBlockers == null || cavePlayerBlockers.Length == 0)
+        {
+            Debug.LogWarning("No editor-assigned fibrin cave player blockers are linked to the wave director.", this);
+            return;
+        }
+
+        foreach (BoxCollider blocker in cavePlayerBlockers)
+            if (!blocker || !blocker.enabled)
+                Debug.LogWarning("A fibrin cave player blocker is missing or disabled.", this);
     }
 
     private void OnEnable()
@@ -306,6 +339,11 @@ public sealed class BossSceneWaveDirector : MonoBehaviour
 
     private bool IsCaveCollider(Transform candidate)
     {
+        if (cavePlayerBlockers != null)
+            foreach (BoxCollider blocker in cavePlayerBlockers)
+                if (blocker && (candidate == blocker.transform || candidate.IsChildOf(blocker.transform)))
+                    return true;
+
         if (caveEntrances == null) return false;
         foreach (Transform cave in caveEntrances)
             if (cave && (candidate == cave || candidate.IsChildOf(cave)))
@@ -319,7 +357,10 @@ public sealed class BossSceneWaveDirector : MonoBehaviour
         float radius = Random.Range(ammoRingInnerRadius, Mathf.Max(ammoRingInnerRadius, ammoRingOuterRadius));
         Vector3 point = transform.position + new Vector3(Mathf.Cos(angle) * radius, 0f, Mathf.Sin(angle) * radius);
         point.y += 100f;
-        if (Physics.Raycast(point, Vector3.down, out RaycastHit hit, 500f, ~0, QueryTriggerInteraction.Ignore))
+        int groundMask = ~0;
+        int blockerLayer = LayerMask.NameToLayer(CavePlayerBlockerLayerName);
+        if (blockerLayer >= 0) groundMask &= ~(1 << blockerLayer);
+        if (Physics.Raycast(point, Vector3.down, out RaycastHit hit, 500f, groundMask, QueryTriggerInteraction.Ignore))
             return hit.point + Vector3.up * 0.5f;
         return transform.position + new Vector3(Mathf.Cos(angle) * radius, 0.5f, Mathf.Sin(angle) * radius);
     }
@@ -337,52 +378,6 @@ public sealed class BossSceneWaveDirector : MonoBehaviour
         return Physics.Raycast(point, Vector3.down, out RaycastHit hit, 500f, ~0, QueryTriggerInteraction.Ignore)
             ? hit.point + Vector3.up * 0.5f
             : center + new Vector3(offset.x, 0.5f, offset.y);
-    }
-
-    private void EnsureCaveCollision(Transform cave)
-    {
-        Renderer[] renderers = cave.GetComponentsInChildren<Renderer>();
-        if (renderers.Length == 0) return;
-        Bounds bounds = renderers[0].bounds;
-        for (int i = 1; i < renderers.Length; i++) bounds.Encapsulate(renderers[i].bounds);
-
-        foreach (MeshFilter meshFilter in cave.GetComponentsInChildren<MeshFilter>())
-        {
-            if (meshFilter.sharedMesh == null || meshFilter.GetComponent<Collider>()) continue;
-            MeshCollider meshCollider = meshFilter.gameObject.AddComponent<MeshCollider>();
-            meshCollider.sharedMesh = meshFilter.sharedMesh;
-            meshCollider.convex = false;
-        }
-
-        NavMeshObstacle navObstacle = cave.GetComponent<NavMeshObstacle>();
-        if (!navObstacle) navObstacle = cave.gameObject.AddComponent<NavMeshObstacle>();
-        Vector3 scale = cave.lossyScale;
-        navObstacle.shape = NavMeshObstacleShape.Box;
-        navObstacle.center = cave.InverseTransformPoint(bounds.center);
-        navObstacle.size = new Vector3(
-            bounds.size.x / Mathf.Max(0.01f, Mathf.Abs(scale.x)),
-            bounds.size.y / Mathf.Max(0.01f, Mathf.Abs(scale.y)),
-            bounds.size.z / Mathf.Max(0.01f, Mathf.Abs(scale.z)));
-        navObstacle.carving = true;
-
-        Vector3 forward = cave.forward;
-        forward.y = 0f;
-        if (forward.sqrMagnitude < 0.01f) forward = Vector3.forward;
-        forward.Normalize();
-        Vector3 lateral = Vector3.Cross(Vector3.up, forward).normalized;
-        float projectedExtent = Mathf.Abs(forward.x) * bounds.extents.x + Mathf.Abs(forward.z) * bounds.extents.z;
-        float lateralExtent = Mathf.Abs(lateral.x) * bounds.extents.x + Mathf.Abs(lateral.z) * bounds.extents.z;
-        const float blockerDepth = 1f;
-        Vector3 worldCenter = bounds.center + forward * (projectedExtent - blockerDepth * 0.5f);
-        BoxCollider blocker = cave.GetComponent<BoxCollider>();
-        if (!blocker) blocker = cave.gameObject.AddComponent<BoxCollider>();
-        blocker.enabled = true;
-        blocker.isTrigger = false;
-        blocker.center = cave.InverseTransformPoint(worldCenter);
-        blocker.size = new Vector3(
-            (lateralExtent * 2f + 1f) / Mathf.Max(0.01f, Mathf.Abs(scale.x)),
-            (bounds.size.y + 2f) / Mathf.Max(0.01f, Mathf.Abs(scale.y)),
-            blockerDepth / Mathf.Max(0.01f, Mathf.Abs(scale.z)));
     }
 
     private void PruneTrackedObjects()

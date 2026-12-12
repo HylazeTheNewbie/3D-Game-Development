@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
 
@@ -16,13 +17,13 @@ public sealed class PlayerShotDamageBridge : MonoBehaviour
     [SerializeField, Min(0f)] private float bossHeadshotDamage = 105f;
 
     private WeaponShootScript[] weapons;
-    private WeaponShootScript observedWeapon;
-    private int lastMagazineCount;
-    private bool hasMagazineCount;
+    private readonly Dictionary<WeaponShootScript, int> lastMagazineCounts = new Dictionary<WeaponShootScript, int>();
 
     private void Awake()
     {
         weapons = GetComponentsInChildren<WeaponShootScript>(true);
+        foreach (WeaponShootScript weapon in weapons)
+            if (weapon) lastMagazineCounts[weapon] = weapon.magazineSize;
 
         if (!bossHealth && GameObject.Find("BossMutant"))
             bossHealth = GameObject.Find("BossMutant").GetComponent<HealthComponent>();
@@ -35,28 +36,13 @@ public sealed class PlayerShotDamageBridge : MonoBehaviour
     private void LateUpdate()
     {
         WeaponShootScript weapon = FindActiveWeapon();
-        if (weapon != observedWeapon)
-        {
-            observedWeapon = weapon;
-            hasMagazineCount = TryReadMagazine(weapon, out lastMagazineCount);
-            return;
-        }
-
         if (!TryReadMagazine(weapon, out int magazineCount))
-        {
-            hasMagazineCount = false;
             return;
-        }
 
-        if (!hasMagazineCount)
-        {
-            lastMagazineCount = magazineCount;
-            hasMagazineCount = true;
-            return;
-        }
-
-        int shotsFired = lastMagazineCount - magazineCount;
-        lastMagazineCount = magazineCount;
+        if (!lastMagazineCounts.TryGetValue(weapon, out int previousCount))
+            previousCount = weapon.magazineSize;
+        int shotsFired = previousCount - magazineCount;
+        lastMagazineCounts[weapon] = magazineCount;
 
         for (int i = 0; i < shotsFired; i++)
             TryDamageFromShot(weapon);

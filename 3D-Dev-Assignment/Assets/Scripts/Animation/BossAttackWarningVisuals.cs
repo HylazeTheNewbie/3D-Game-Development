@@ -11,6 +11,9 @@ public sealed class BossAttackWarningVisuals : MonoBehaviour
     private Animator animator;
     private Transform warningMarker, impactMarker;
     private SpriteRenderer warningRenderer, impactRenderer;
+    private bool followTarget;
+    private float activeRadius;
+    private readonly RaycastHit[] groundHits = new RaycastHit[24];
 
     private void Awake()
     {
@@ -28,22 +31,44 @@ public sealed class BossAttackWarningVisuals : MonoBehaviour
             warningMarker.position = (head ? head.position : transform.position + Vector3.up*8f) + Vector3.up*warningHeight;
             if(Camera.main) warningMarker.forward = warningMarker.position-Camera.main.transform.position;
         }
+
+        if (impactRenderer && impactRenderer.enabled && followTarget && target)
+            PlaceImpactMarker(target.position);
     }
 
-    public void ShowWarning()
+    public void ShowWarning(float radius, bool followPlayer)
     {
-        warningRenderer.enabled = warningSprite;
-        if (!target || !impactRenderer || !impactTexture) return;
-        var point=target.position; float groundY=point.y;
-        var hits=Physics.RaycastAll(point+Vector3.up*100f,Vector3.down,200f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
-        foreach(var hit in hits)
-            if(!hit.transform.IsChildOf(transform)&&!hit.transform.IsChildOf(target)&&hit.point.y>=groundY) groundY=hit.point.y;
+        HideWarning();
+        followTarget = followPlayer;
+        activeRadius = Mathf.Max(.1f, radius);
+        if (warningRenderer) warningRenderer.enabled = warningSprite;
+        if (!impactRenderer || !impactTexture || (followPlayer && !target)) return;
+        PlaceImpactMarker(followPlayer ? target.position : transform.position);
+        impactRenderer.enabled = true;
+    }
+
+    public void ShowSignalOnly()
+    {
+        HideWarning();
+        if (warningRenderer) warningRenderer.enabled = warningSprite;
+    }
+
+    private void PlaceImpactMarker(Vector3 point)
+    {
+        float groundY=point.y;
+        int hitCount=Physics.RaycastNonAlloc(point+Vector3.up*100f,Vector3.down,groundHits,200f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+        for(int i=0;i<hitCount;i++)
+        {
+            var hit=groundHits[i];
+            if(!hit.transform.IsChildOf(transform)&&(!target||!hit.transform.IsChildOf(target))&&hit.point.y>=groundY) groundY=hit.point.y;
+        }
         impactMarker.position=new Vector3(point.x,groundY+.08f,point.z);
-        impactRenderer.enabled=true;
+        impactMarker.localScale=Vector3.one*activeRadius;
     }
 
     public void HideWarning()
     {
+        followTarget = false;
         if(warningRenderer) warningRenderer.enabled=false;
         if(impactRenderer) impactRenderer.enabled=false;
     }

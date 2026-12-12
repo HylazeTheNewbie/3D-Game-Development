@@ -4,7 +4,7 @@ using UnityEngine;
 public sealed class BossLaserVisual : MonoBehaviour
 {
     [SerializeField] private Transform target;
-    [SerializeField, Min(0f)] private float turnSpeed = 25f;
+    [SerializeField, Min(0f)] private float turnSpeed = 100f;
     [SerializeField, Min(1f)] private float beamLength = 40f;
     private LineRenderer beam;
     private Vector3 aimDirection;
@@ -15,7 +15,7 @@ public sealed class BossLaserVisual : MonoBehaviour
         if (!target && GameObject.Find("Player")) target = GameObject.Find("Player").transform;
         var go = new GameObject("BossLaserBeam"); go.transform.SetParent(transform, false);
         beam = go.AddComponent<LineRenderer>(); beam.positionCount = 2; beam.useWorldSpace = true;
-        beam.enabled = false; beam.startWidth = .3f; beam.endWidth = .18f;
+        beam.enabled = false; beam.startWidth = .75f; beam.endWidth = .55f;
         beam.alignment = LineAlignment.View; beam.textureMode = LineTextureMode.Stretch;
         var shader = Shader.Find("Sprites/Default");
         if (shader) beam.material = new Material(shader);
@@ -41,14 +41,14 @@ public sealed class BossLaserVisual : MonoBehaviour
         if (!target || !beam) return;
         aimDirection = (target.position + Vector3.up - Origin).normalized;
         tracking = false; beam.enabled = true;
-        beam.startWidth = .04f; beam.endWidth = .02f;
+        beam.startWidth = .12f; beam.endWidth = .08f;
     }
 
     public void StartBeam()
     {
         if (!beam) return;
         beam.enabled = true; tracking = true;
-        beam.startWidth = .3f; beam.endWidth = .18f;
+        beam.startWidth = .75f; beam.endWidth = .55f;
     }
 
     public bool TryGetBeamSegment(out Vector3 start, out Vector3 end) { start = Origin; end = Origin + aimDirection * beamLength; return IsActive; }

@@ -66,7 +66,7 @@ namespace SwitchbackGames.BulletTracers
         private float baseWidthMultiplier;
 
         private LineRenderer lineRenderer;
-        private Transform muzzle;
+        private Vector3 muzzleWorldPosition;
         private Vector3 targetPoint;
 
         private Camera viewCamera;
@@ -116,11 +116,11 @@ namespace SwitchbackGames.BulletTracers
         // transform, the point the shot landed, and the camera the player sees from.
         public void Initialize(Transform muzzleTransform, Vector3 endPoint, Camera cam)
         {
-            muzzle = muzzleTransform;
+            muzzleWorldPosition = muzzleTransform.position;
             targetPoint = endPoint;
             viewCamera = cam;
 
-            float shotDistance = Vector3.Distance(muzzle.position, targetPoint);
+            float shotDistance = Vector3.Distance(muzzleWorldPosition, targetPoint);
 
             if (shotDistance < pointBlankThreshold)
             {
@@ -157,7 +157,7 @@ namespace SwitchbackGames.BulletTracers
             // while long shots still get the full length
             activeTracerLength = Mathf.Min(tracerLength, shotDistance * 0.4f);
 
-            Vector3 direction = (targetPoint - muzzle.position).normalized;
+            Vector3 direction = (targetPoint - muzzleWorldPosition).normalized;
 
             shotDirection = direction;
             muzzleOffset = Random.Range(minMuzzleOffset, maxMuzzleOffset);
@@ -180,7 +180,7 @@ namespace SwitchbackGames.BulletTracers
 
             float randomHeadStart = Random.Range(minStart, maxStart);
 
-            tipPosition = muzzle.position + (direction * randomHeadStart);
+            tipPosition = muzzleWorldPosition + (direction * randomHeadStart);
 
             if (randomHeadStart >= activeTracerLength)
             {
@@ -203,7 +203,7 @@ namespace SwitchbackGames.BulletTracers
 
         void LateUpdate()
         {
-            if (!isInitialized || muzzle == null) return;
+            if (!isInitialized) return;
 
             timeAlive += Time.deltaTime;
 
@@ -260,7 +260,7 @@ namespace SwitchbackGames.BulletTracers
         // it's full length, the tail is pulled along to stay one length behind the tip.
         private Vector3 ResolveTailAnchor()
         {
-            Vector3 muzzlePos = muzzle.position;
+            Vector3 muzzlePos = muzzleWorldPosition;
             Vector3 toTip = tipPosition - muzzlePos;
             float muzzleToTip = toTip.magnitude;
             if (muzzleToTip < 0.001f) return muzzlePos;
