@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1001 &5325591474603738752
+--- !u!1001 &781451843296465742
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -22,15 +22,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f6da45c2d715a334fb7bb7f5aba1e1d8, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 123.66532
+      value: 147.58632
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f6da45c2d715a334fb7bb7f5aba1e1d8, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 10.8
+      value: 0.54
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f6da45c2d715a334fb7bb7f5aba1e1d8, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 905.14
+      value: 829.6572
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f6da45c2d715a334fb7bb7f5aba1e1d8, type: 3}
       propertyPath: m_LocalRotation.w
@@ -62,7 +62,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: f6da45c2d715a334fb7bb7f5aba1e1d8, type: 3}
       propertyPath: m_Name
-      value: Prop_Ammo
+      value: AmmoBox
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -70,63 +70,27 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: f6da45c2d715a334fb7bb7f5aba1e1d8, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 8715499184227520253}
+      addedObject: {fileID: 5581033015101900852}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: f6da45c2d715a334fb7bb7f5aba1e1d8, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 2337670889675323248}
+      addedObject: {fileID: 5573840157193919542}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: f6da45c2d715a334fb7bb7f5aba1e1d8, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 120179590376976669}
+      addedObject: {fileID: 4541521985637577747}
   m_SourcePrefab: {fileID: 100100000, guid: f6da45c2d715a334fb7bb7f5aba1e1d8, type: 3}
---- !u!1 &4983555055381117905 stripped
+--- !u!1 &439434795585351199 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: f6da45c2d715a334fb7bb7f5aba1e1d8, type: 3}
-  m_PrefabInstance: {fileID: 5325591474603738752}
+  m_PrefabInstance: {fileID: 781451843296465742}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &8715499184227520253
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4983555055381117905}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 485faade98556f541814f52e0a7286d1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AmmoPickupScript
-  restorePercent: 0.3
-  pickupSound: {fileID: 8300000, guid: d7363a82b4b7bbf4bb533038d27a4674, type: 3}
-  pickupVolume: 0.8
---- !u!65 &2337670889675323248
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4983555055381117905}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 1
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 0.5706621, y: 0.2819177, z: 0.72287023}
-  m_Center: {x: 0, y: 0.14945298, z: 0}
---- !u!95 &120179590376976669
+--- !u!95 &5581033015101900852
 Animator:
   serializedVersion: 7
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4983555055381117905}
+  m_GameObject: {fileID: 439434795585351199}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 9100000, guid: 5a9c2d6c70ab6d94096f5153c929b8b6, type: 2}
@@ -141,3 +105,39 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!65 &5573840157193919542
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 439434795585351199}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.5706621, y: 0.2819177, z: 0.72287023}
+  m_Center: {x: 0, y: 0.14945298, z: 0}
+--- !u!114 &4541521985637577747
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 439434795585351199}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 485faade98556f541814f52e0a7286d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AmmoPickupScript
+  restorePercent: 0.3
+  pickupSound: {fileID: 8300000, guid: 190b53d3271c3ee42bfd2ad42958cab0, type: 3}
+  pickupVolume: 0.8

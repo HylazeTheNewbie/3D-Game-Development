@@ -1,6 +1,7 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.UI;
 
 public class PlayerStateScript : MonoBehaviour
@@ -11,6 +12,14 @@ public class PlayerStateScript : MonoBehaviour
     public float maxHealth = 100f;
     public float currentHealth = 100f;
     public Image healthFillImage;
+
+    [Header("Hurt Audio Settings")]
+    public AudioMixerGroup sfxGroup;
+    public AudioClip hurtSound;
+    public AudioClip[] hurtSounds;
+    [Range(0f, 1f)] public float hurtVolume = 0.8f;
+    [Range(0f, 0.3f)] public float hurtPitchVariation = 0.05f;
+    public float hurtSoundCooldown = 0.25f;
 
     [Header("Level & Experience Settings")]
     public int maxLevel = 10;
@@ -23,6 +32,9 @@ public class PlayerStateScript : MonoBehaviour
     public TMP_Text currentLevelText;
     public TMP_Text currentExpText;
     public TMP_Text requiredExpText;
+
+    private AudioSource _hurtAudioSource;
+    private float _nextHurtSoundTime;
 
     private bool isDead;
     private float lastMaxHealth;
@@ -49,6 +61,11 @@ public class PlayerStateScript : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+
+        _hurtAudioSource = gameObject.AddComponent<AudioSource>();
+        _hurtAudioSource.playOnAwake = false;
+        _hurtAudioSource.spatialBlend = 0f;
+        _hurtAudioSource.outputAudioMixerGroup = sfxGroup;
 
         maxHealth = Mathf.Max(1f, maxHealth);
         currentHealth = Mathf.Clamp(currentHealth, 0f, maxHealth);
@@ -91,7 +108,12 @@ public class PlayerStateScript : MonoBehaviour
 
         if (!Mathf.Approximately(currentHealth, lastCurrentHealth))
         {
-            currentHealth = Mathf.Clamp(currentHealth, 0f, maxHealth);
+            float clampedHealth = Mathf.Clamp(currentHealth, 0f, maxHealth);
+            if (clampedHealth < lastCurrentHealth && !isDead)
+            {
+                PlayHurtSound();
+            }
+            currentHealth = clampedHealth;
             healthDirty = true;
         }
 
@@ -234,7 +256,14 @@ public class PlayerStateScript : MonoBehaviour
     {
         if (isDead) return;
 
+        float previousHealth = currentHealth;
         currentHealth = Mathf.Clamp(currentHealth - amount, 0f, maxHealth);
+
+        if (currentHealth < previousHealth)
+        {
+            PlayHurtSound();
+        }
+
         CacheInspectorValues();
         UpdateUI();
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
@@ -253,6 +282,42 @@ public class PlayerStateScript : MonoBehaviour
         CacheInspectorValues();
         UpdateUI();
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
+    }
+
+    private void PlayHurtSound()
+    {
+        if (Time.time < _nextHurtSoundTime) return;
+
+        AudioClip clipToPlay = GetHurtClip();
+        if (clipToPlay == null) return;
+
+        if (_hurtAudioSource == null)
+        {
+            _hurtAudioSource = gameObject.AddComponent<AudioSource>();
+            _hurtAudioSource.playOnAwake = false;
+            _hurtAudioSource.spatialBlend = 0f;
+        }
+
+        _hurtAudioSource.outputAudioMixerGroup = sfxGroup;
+        _hurtAudioSource.pitch = 1f + UnityEngine.Random.Range(-hurtPitchVariation, hurtPitchVariation);
+        _hurtAudioSource.PlayOneShot(clipToPlay, hurtVolume);
+
+        _nextHurtSoundTime = Time.time + Mathf.Max(0f, hurtSoundCooldown);
+    }
+
+    private AudioClip GetHurtClip()
+    {
+        if (hurtSounds != null && hurtSounds.Length > 0)
+        {
+            int startIndex = UnityEngine.Random.Range(0, hurtSounds.Length);
+            for (int i = 0; i < hurtSounds.Length; i++)
+            {
+                AudioClip candidate = hurtSounds[(startIndex + i) % hurtSounds.Length];
+                if (candidate != null) return candidate;
+            }
+        }
+
+        return hurtSound;
     }
 
     private void Die()
