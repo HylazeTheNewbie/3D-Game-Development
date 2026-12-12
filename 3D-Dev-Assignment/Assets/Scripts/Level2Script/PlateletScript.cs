@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -54,6 +55,25 @@ public class PlateletScript : MonoBehaviour
 
     public State CurrentState => state;
 
+    // ---- Counting platelets (used by PlateletTaskScript)
+    public static readonly List<PlateletScript> All = new List<PlateletScript>();
+
+    public static int TotalCount => All.Count;
+
+    // Every platelet that joined the player: following, walking to the wound, or already working
+    public static int RecruitedCount
+    {
+        get
+        {
+            int count = 0;
+            foreach (PlateletScript platelet in All)
+            {
+                if (platelet.state != State.Waiting) count++;
+            }
+            return count;
+        }
+    }
+
     void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
@@ -77,11 +97,13 @@ public class PlateletScript : MonoBehaviour
     // If a platelet is disabled or destroyed while working, the wound must stop counting it
     void OnDisable()
     {
+        All.Remove(this);
         if (state == State.Working && currentWound != null) currentWound.NotifyStoppedWorking(this);
     }
 
     void OnEnable()
     {
+        All.Add(this);
         if (state == State.Working && currentWound != null) currentWound.NotifyWorking(this);
     }
 
