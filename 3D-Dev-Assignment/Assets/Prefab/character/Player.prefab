@@ -1519,11 +1519,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TaskPanelScript
   taskPanel: {fileID: 1787746615865821065}
   taskDescriptionText: {fileID: 8054787819879475432}
-  tasks:
-  - description: Find platelet scattered around here.
-    targetCount: 3
-  - description: Heal the wound with the help of the platelets
-    targetCount: 1
+  tasks: []
   allCompletedText: All tasks completed
   hideWhenAllCompleted: 0
   showOnStart: 1

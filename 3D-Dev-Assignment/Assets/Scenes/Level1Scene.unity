@@ -12437,14 +12437,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Prop_Crate
       objectReference: {fileID: 0}
-    - target: {fileID: 5283307326965018792, guid: f956e8ffc2a4eda45bdfce57ea6ee248, type: 3}
-      propertyPath: ammoPrefab
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 5283307326965018792, guid: f956e8ffc2a4eda45bdfce57ea6ee248, type: 3}
-      propertyPath: healthPrefab
-      value: 
-      objectReference: {fileID: 0}
     - target: {fileID: 5540099811228235023, guid: f956e8ffc2a4eda45bdfce57ea6ee248, type: 3}
       propertyPath: m_LocalPosition.x
       value: -54.150658
@@ -18389,6 +18381,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 0}
+    - {fileID: 6191908649174852665, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
