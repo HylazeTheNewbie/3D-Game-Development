@@ -3741,7 +3741,7 @@ MonoBehaviour:
   muzzleFlash: {fileID: 78037858587168290, guid: 80c33b52fbdad2a4d84c4f01b4ddb51f, type: 3}
   muzzleSparks: {fileID: 7231278030376066769, guid: b6550e3f918fbe64dbafda91fd1f4aef, type: 3}
   muzzleSmoke: {fileID: 5634801870904566783, guid: e1be15720fa5c4c4a86fcd033021284a, type: 3}
-  sfxGroup: {fileID: 0}
+  sfxGroup: {fileID: 1055291381192722830, guid: e3e8ae734ada1f241a0c511f69eb8f9c, type: 2}
   shootSound: {fileID: 8300000, guid: 4af5b546bd7954d4d92b1126a34dbc10, type: 3}
   shootVolume: 0.7
   pitchVariation: 0.05
@@ -3923,7 +3923,7 @@ MonoBehaviour:
   muzzleFlash: {fileID: 78037858587168290, guid: 80c33b52fbdad2a4d84c4f01b4ddb51f, type: 3}
   muzzleSparks: {fileID: 7231278030376066769, guid: b6550e3f918fbe64dbafda91fd1f4aef, type: 3}
   muzzleSmoke: {fileID: 5634801870904566783, guid: e1be15720fa5c4c4a86fcd033021284a, type: 3}
-  sfxGroup: {fileID: 0}
+  sfxGroup: {fileID: 1055291381192722830, guid: e3e8ae734ada1f241a0c511f69eb8f9c, type: 2}
   shootSound: {fileID: 8300000, guid: 91def27c7c98c9441a765f112c1df806, type: 3}
   shootVolume: 0.7
   pitchVariation: 0.05
@@ -4981,6 +4981,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c2348ac9c8d1dbb408a940a0c6d7dc69, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2273437376961763243}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c2348ac9c8d1dbb408a940a0c6d7dc69, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6978038125767378558}
   m_SourcePrefab: {fileID: 100100000, guid: c2348ac9c8d1dbb408a940a0c6d7dc69, type: 3}
 --- !u!4 &696820669849505797 stripped
 Transform:
@@ -5209,6 +5212,20 @@ MonoBehaviour:
     rightHandGrip: {fileID: 9056328514645095033}
     leftHandGrip: {fileID: 6325531541062371158}
   equippedIndices: 0000000001000000i
+--- !u!114 &6978038125767378558
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6869845077773531287}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d6f5b6242b56eb4e85f448aff15c4f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameOverTrigger
+  gameOverScene: GameOverScene
+  delayBeforeFade: 1.5
 --- !u!1001 &7874641689559934030
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5438,7 +5455,7 @@ AudioSource:
   m_GameObject: {fileID: 7875971090527267576}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 1055291381192722830, guid: e3e8ae734ada1f241a0c511f69eb8f9c, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 91def27c7c98c9441a765f112c1df806, type: 3}
   m_PlayOnAwake: 0
@@ -5706,7 +5723,7 @@ MonoBehaviour:
   muzzleFlash: {fileID: 78037858587168290, guid: 80c33b52fbdad2a4d84c4f01b4ddb51f, type: 3}
   muzzleSparks: {fileID: 7231278030376066769, guid: b6550e3f918fbe64dbafda91fd1f4aef, type: 3}
   muzzleSmoke: {fileID: 5634801870904566783, guid: e1be15720fa5c4c4a86fcd033021284a, type: 3}
-  sfxGroup: {fileID: 0}
+  sfxGroup: {fileID: 1055291381192722830, guid: e3e8ae734ada1f241a0c511f69eb8f9c, type: 2}
   shootSound: {fileID: 8300000, guid: 91def27c7c98c9441a765f112c1df806, type: 3}
   shootVolume: 0.7
   pitchVariation: 0.05

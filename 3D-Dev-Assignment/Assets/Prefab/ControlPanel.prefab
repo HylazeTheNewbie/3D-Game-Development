@@ -434,7 +434,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Z - Skill 1 (Grenade)
+  m_text: 'K - Open skill panel
+
+    Z - Skill 1 (Grenade)
 
     X - Skill 2 (Fever)
 
