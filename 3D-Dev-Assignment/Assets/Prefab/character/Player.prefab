@@ -5274,9 +5274,6 @@ PrefabInstance:
       addedObject: {fileID: 1274306745713034565}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c2348ac9c8d1dbb408a940a0c6d7dc69, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 7360025253010147702}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c2348ac9c8d1dbb408a940a0c6d7dc69, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 2282663485964463813}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c2348ac9c8d1dbb408a940a0c6d7dc69, type: 3}
       insertIndex: -1
@@ -5539,27 +5536,6 @@ MonoBehaviour:
   activeSkill1Key: 40
   activeSkill2Key: 38
   activeSkill3Key: 17
---- !u!114 &7360025253010147702
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6869845077773531287}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c465d959db4a4214ba92068c77355243, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GrenadeScript
-  smokeParticlePrefab: {fileID: 1809762682892979932, guid: 3e318b909dfbae541848aec4e6a5520f, type: 3}
-  explosionSound: {fileID: 0}
-  explosionVolume: 1
-  sfxGroup: {fileID: 0}
-  damage: 120
-  explosionRadius: 5
-  hitLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
 --- !u!114 &2282663485964463813
 MonoBehaviour:
   m_ObjectHideFlags: 0
