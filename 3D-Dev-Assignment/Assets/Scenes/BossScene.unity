@@ -1955,7 +1955,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 7781343492914129523, guid: e3e8ae734ada1f241a0c511f69eb8f9c, type: 2}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 84d3871b52fd2d4449130a4d6dec94ee, type: 3}
+  m_Resource: {fileID: 8300000, guid: 38ba06203d07c6d4b95889d1ae5cc5c1, type: 3}
   m_PlayOnAwake: 1
   m_Volume: 1
   m_Pitch: 1
