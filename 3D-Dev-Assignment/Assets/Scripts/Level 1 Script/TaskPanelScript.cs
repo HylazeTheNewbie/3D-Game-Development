@@ -32,6 +32,7 @@ public class TaskPanelScript : MonoBehaviour
     private int _currentProgress;
     private string _lastDisplayedText = string.Empty;
     private bool _isStarted;
+    private readonly HashSet<string> _usedKeys = new HashSet<string>();
 
     private void Awake()
     {
@@ -82,6 +83,30 @@ public class TaskPanelScript : MonoBehaviour
         }
 
         RefreshDisplay(true);
+    }
+
+    public void UpdateTaskOnce(string key)
+    {
+        if (!TryUseKey(key)) return;
+        UpdateTask();
+    }
+
+    public void CompleteCurrentTaskOnce(string key)
+    {
+        if (!TryUseKey(key)) return;
+        CompleteCurrentTask();
+    }
+
+    public void ResetOnceKey(string key)
+    {
+        if (string.IsNullOrEmpty(key)) return;
+        _usedKeys.Remove(key);
+    }
+
+    private bool TryUseKey(string key)
+    {
+        if (string.IsNullOrEmpty(key)) return true;
+        return _usedKeys.Add(key);
     }
 
     public void CompleteCurrentTask()
