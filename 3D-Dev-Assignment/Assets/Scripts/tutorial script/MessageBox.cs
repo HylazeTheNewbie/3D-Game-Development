@@ -13,6 +13,12 @@ public class MessageBox : MonoBehaviour
 
     public static MessageBox Instance;
 
+    // True while a dialogue is on screen
+    public bool IsPlaying => running != null;
+
+    // Fired when a dialogue finishes showing all of its lines
+    public event System.Action OnDialogueFinished;
+
     void Awake()
     {
         Instance = this;
@@ -60,5 +66,6 @@ public class MessageBox : MonoBehaviour
 
         messagePanel.SetActive(false);
         running = null;
+        OnDialogueFinished?.Invoke();
     }
 }
