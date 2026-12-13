@@ -495,11 +495,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5656157678173658258, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
       propertyPath: damage
-      value: 150
+      value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 5656157678173658258, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
       propertyPath: pelletsPerShot
-      value: 15
+      value: 20
       objectReference: {fileID: 0}
     - target: {fileID: 5656157678173658258, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
       propertyPath: hitLayers.m_Bits
@@ -2785,16 +2785,16 @@ MonoBehaviour:
   bossBodyFallClip: {fileID: 8300000, guid: 02d3574eac8272a4591b9f6f24687187, type: 3}
   playerHealth: {fileID: 0}
   damageGracePeriod: 0.5
-  punchDamage: 15
-  stabDamage: 25
-  projectileDamage: 20
-  stompDamage: 20
-  laserDamage: 5
-  punchRange: 6
-  stabRange: 7
-  stompRadius: 5
-  projectileRadius: 2.5
-  laserWidth: 1.2
+  punchDamage: 25
+  stabDamage: 50
+  projectileDamage: 35
+  stompDamage: 40
+  laserDamage: 8
+  punchRange: 10
+  stabRange: 13
+  stompRadius: 25
+  projectileRadius: 3.5
+  laserWidth: 1.4
 --- !u!114 &1623378865
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2810,10 +2810,10 @@ MonoBehaviour:
   playerTarget: {fileID: 466227058}
   animator: {fileID: 1623378861}
   health: {fileID: 1623378862}
-  punchRange: 6
-  stabRange: 7
-  stompRange: 13
-  laserMinRange: 10
+  punchRange: 10
+  stabRange: 13
+  stompRange: 30
+  laserMinRange: 15
   leftPunchCooldown: 4
   rightPunchCooldown: 4
   stabCooldown: 20
@@ -2848,7 +2848,7 @@ NavMeshAgent:
   m_AgentTypeID: 0
   m_Radius: 1.5
   m_Speed: 45
-  m_Acceleration: 12
+  m_Acceleration: 5
   avoidancePriority: 50
   m_AngularSpeed: 360
   m_StoppingDistance: 4
@@ -2905,23 +2905,23 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1497621753}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 40a5fefc74845e941985fc31b6c5169b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossAttackDamageController
   player: {fileID: 466227077}
   laserVisual: {fileID: 1623378870}
-  punchDamage: 12
-  stabDamage: 20
-  projectileDamage: 16
-  stompDamage: 22
-  laserDamage: 4
-  punchRange: 6
-  stabRange: 7
-  stompRadius: 5
-  projectileRadius: 2.5
-  laserWidth: 1.2
+  punchDamage: 25
+  stabDamage: 50
+  projectileDamage: 35
+  stompDamage: 40
+  laserDamage: 8
+  punchRange: 10
+  stabRange: 10
+  stompRadius: 25
+  projectileRadius: 3
+  laserWidth: 1.4
   playerAimHeight: 1
   damageGracePeriod: 0.65
   laserTickInterval: 0.65

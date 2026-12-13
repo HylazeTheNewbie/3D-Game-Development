@@ -516,7 +516,7 @@ public class WeaponShootScript : MonoBehaviour
 
             bool isBossHeadshot = health.gameObject.name == "BossMutant" && hit.collider == health.GetComponent<SphereCollider>();
             // Shotgun damage is applied per pellet to BossScene health targets.
-            float healthDamage = pelletsPerShot > 1 ? 10f : damage * GetPlayerStateDamageMultiplier();
+            float healthDamage = pelletsPerShot > 1 ? damage : damage * GetPlayerStateDamageMultiplier();
             if (isBossHeadshot && pelletsPerShot <= 1) healthDamage *= headshotMultiplier;
             if (CheatModeScript.IsActive) healthDamage = CheatModeScript.CheatDamage;
             health.TakeDamage(healthDamage);
