@@ -403,6 +403,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   raycastHeight: 10
+  spawnHeightOffset: 0.1
 --- !u!224 &83048995 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 3842026376675017692, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
@@ -4923,6 +4924,11 @@ PrefabInstance:
       addedObject: {fileID: 675821799}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: b1843b1c023a7ca4584acc60d029c576, type: 3}
+--- !u!1 &377467699 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2273238636698430579, guid: 35208fd72b13a254680170a2fbc65b2e, type: 3}
+  m_PrefabInstance: {fileID: 6132434624397578554}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &393918017
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14837,6 +14843,19 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1497441182797149897, guid: 35208fd72b13a254680170a2fbc65b2e, type: 3}
   m_PrefabInstance: {fileID: 6132434624397578554}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1077893785
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 377467699}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa77d0b876011644c9d4d49ca59bd00d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NewGameScript
+  alsoResetLevelProgress: 1
 --- !u!4 &1097454288 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7222069277836960515, guid: 0971aaf1025373746bada682488aa672, type: 3}
@@ -21487,6 +21506,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   raycastHeight: 10
+  spawnHeightOffset: 0.1
 --- !u!4 &1722753451
 Transform:
   m_ObjectHideFlags: 0
@@ -27001,9 +27021,53 @@ PrefabInstance:
     m_TransformParent: {fileID: 774515124}
     m_Modifications:
     - target: {fileID: 619225259953201633, guid: 35208fd72b13a254680170a2fbc65b2e, type: 3}
+      propertyPath: options.Array.data[0].onPress.m_PersistentCalls.m_Calls.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 619225259953201633, guid: 35208fd72b13a254680170a2fbc65b2e, type: 3}
+      propertyPath: options.Array.data[0].onPress.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 619225259953201633, guid: 35208fd72b13a254680170a2fbc65b2e, type: 3}
+      propertyPath: options.Array.data[0].onPress.m_PersistentCalls.m_Calls.Array.data[1].m_Mode
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 619225259953201633, guid: 35208fd72b13a254680170a2fbc65b2e, type: 3}
       propertyPath: options.Array.data[0].onPress.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
+      objectReference: {fileID: 1077893785}
+    - target: {fileID: 619225259953201633, guid: 35208fd72b13a254680170a2fbc65b2e, type: 3}
+      propertyPath: options.Array.data[0].onPress.m_PersistentCalls.m_Calls.Array.data[1].m_Target
+      value: 
       objectReference: {fileID: 372601112}
+    - target: {fileID: 619225259953201633, guid: 35208fd72b13a254680170a2fbc65b2e, type: 3}
+      propertyPath: options.Array.data[0].onPress.m_PersistentCalls.m_Calls.Array.data[1].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 619225259953201633, guid: 35208fd72b13a254680170a2fbc65b2e, type: 3}
+      propertyPath: options.Array.data[0].onPress.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: StartNewGame
+      objectReference: {fileID: 0}
+    - target: {fileID: 619225259953201633, guid: 35208fd72b13a254680170a2fbc65b2e, type: 3}
+      propertyPath: options.Array.data[0].onPress.m_PersistentCalls.m_Calls.Array.data[1].m_MethodName
+      value: LoadScene
+      objectReference: {fileID: 0}
+    - target: {fileID: 619225259953201633, guid: 35208fd72b13a254680170a2fbc65b2e, type: 3}
+      propertyPath: options.Array.data[0].onPress.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: NewGameScript, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 619225259953201633, guid: 35208fd72b13a254680170a2fbc65b2e, type: 3}
+      propertyPath: options.Array.data[0].onPress.m_PersistentCalls.m_Calls.Array.data[1].m_TargetAssemblyTypeName
+      value: SceneLoader, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 619225259953201633, guid: 35208fd72b13a254680170a2fbc65b2e, type: 3}
+      propertyPath: options.Array.data[0].onPress.m_PersistentCalls.m_Calls.Array.data[1].m_Arguments.m_StringArgument
+      value: Level1Scene
+      objectReference: {fileID: 0}
+    - target: {fileID: 619225259953201633, guid: 35208fd72b13a254680170a2fbc65b2e, type: 3}
+      propertyPath: options.Array.data[0].onPress.m_PersistentCalls.m_Calls.Array.data[1].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
     - target: {fileID: 1497441182797149897, guid: 35208fd72b13a254680170a2fbc65b2e, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -27051,7 +27115,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2273238636698430579, guid: 35208fd72b13a254680170a2fbc65b2e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1077893785}
   m_SourcePrefab: {fileID: 100100000, guid: 35208fd72b13a254680170a2fbc65b2e, type: 3}
 --- !u!1001 &6745813118040215227
 PrefabInstance:

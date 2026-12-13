@@ -2,10 +2,11 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Put this on the main menu's Start button, next to FadeSceneButton.
-/// When the button is clicked, a NEW game begins: skills and skill points go back to the start.
+/// Resets skills and skill points for a NEW game. Two ways to use it:
+/// 1. On a UI Button (like the main menu's Start button): it hooks the button's click by itself.
+/// 2. On any other object (like an Interactable portal): call StartNewGame() from a UnityEvent,
+///    for example Interactable > Options > On Press, BEFORE the scene loader.
 /// </summary>
-[RequireComponent(typeof(Button))]
 public class NewGameScript : MonoBehaviour
 {
     [Tooltip("Also resets the quest progress that Level1Script keeps, and the DNA counter.")]
@@ -13,7 +14,9 @@ public class NewGameScript : MonoBehaviour
 
     void Awake()
     {
-        GetComponent<Button>().onClick.AddListener(StartNewGame);
+        // Only if this object is a UI Button
+        Button button = GetComponent<Button>();
+        if (button != null) button.onClick.AddListener(StartNewGame);
     }
 
     public void StartNewGame()
