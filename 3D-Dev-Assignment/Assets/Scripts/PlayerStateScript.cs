@@ -38,6 +38,10 @@ public class PlayerStateScript : MonoBehaviour
     public ParticleSystem levelUpEffect;
     public float levelUpEffectDuration = 2f;
 
+    private static bool _hasSavedLevel;
+    private static int _savedLevel;
+    private static float _savedExp;
+
     private AudioSource _hurtAudioSource;
     private float _nextHurtSoundTime;
     private Coroutine _levelUpEffectRoutine;
@@ -64,9 +68,29 @@ public class PlayerStateScript : MonoBehaviour
     public event Action<int> OnLevelUp;
     public event Action<float, float> OnExpChanged;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticOnPlay()
+    {
+        ResetSavedLevel();
+    }
+
+    // Call this when a NEW game starts (e.g. the Start button in the main menu)
+    public static void ResetSavedLevel()
+    {
+        _hasSavedLevel = false;
+        _savedLevel = 1;
+        _savedExp = 0f;
+    }
+
     private void Awake()
     {
         Instance = this;
+
+        if (_hasSavedLevel)
+        {
+            currentLevel = _savedLevel;
+            currentExp = _savedExp;
+        }
 
         _hurtAudioSource = gameObject.AddComponent<AudioSource>();
         _hurtAudioSource.playOnAwake = false;
@@ -195,6 +219,10 @@ public class PlayerStateScript : MonoBehaviour
         lastBaseExpRequired = baseExpRequired;
         lastExpIncreasePerLevel = expIncreasePerLevel;
         lastCurrentExp = currentExp;
+
+        _savedLevel = currentLevel;
+        _savedExp = currentExp;
+        _hasSavedLevel = true;
     }
 
     public float GetExpRequiredForLevel(int level)

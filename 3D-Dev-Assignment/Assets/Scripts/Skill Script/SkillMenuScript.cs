@@ -13,6 +13,9 @@ public class SkillMenuScript : MonoBehaviour
     [Tooltip("Drag PlayerController and WeaponShootScript here. They are switched off while the menu is open, " +
              "so the camera does not spin and clicking Unlock does not shoot.")]
     public MonoBehaviour[] disableWhileOpen;
+    [Tooltip("Drag other panels / HUD / cameras here. They are hidden while the menu is open " +
+             "and go back to how they were when it closes.")]
+    public GameObject[] hideWhileOpen;
 
     [Header("Icons")]
     public SkillIconScript[] icons;
@@ -26,6 +29,7 @@ public class SkillMenuScript : MonoBehaviour
 
     SkillIconScript selected;
     bool isOpen;
+    bool[] wasActive;
 
     void OnEnable()
     {
@@ -39,7 +43,11 @@ public class SkillMenuScript : MonoBehaviour
             SkillManagerScript.Instance.OnChanged -= Refresh;
 
         // Never leave the game frozen if the scene changes while the menu is open
-        if (isOpen) Time.timeScale = 1f;
+        if (isOpen)
+        {
+            Time.timeScale = 1f;
+            ShowHidden();
+        }
     }
 
     void Start()
@@ -79,8 +87,33 @@ public class SkillMenuScript : MonoBehaviour
             if (m != null) m.enabled = !open;
         }
 
+        if (open) HideOthers();
+        else ShowHidden();
+
         if (!open) selected = null;
         Refresh();
+    }
+
+    void HideOthers()
+    {
+        wasActive = new bool[hideWhileOpen.Length];
+        for (int i = 0; i < hideWhileOpen.Length; i++)
+        {
+            if (hideWhileOpen[i] == null) continue;
+            wasActive[i] = hideWhileOpen[i].activeSelf;
+            hideWhileOpen[i].SetActive(false);
+        }
+    }
+
+    void ShowHidden()
+    {
+        if (wasActive == null) return;   // nothing was hidden yet
+
+        for (int i = 0; i < hideWhileOpen.Length && i < wasActive.Length; i++)
+        {
+            if (hideWhileOpen[i] != null) hideWhileOpen[i].SetActive(wasActive[i]);
+        }
+        wasActive = null;
     }
 
     public void Select(SkillIconScript icon)
