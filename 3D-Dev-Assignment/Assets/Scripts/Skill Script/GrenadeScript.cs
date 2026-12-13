@@ -39,7 +39,8 @@ public class GrenadeScript : MonoBehaviour
     // This makes it explode as soon as it touches one.
     private void OnTriggerEnter(Collider other)
     {
-        if (other.GetComponentInParent<EnemyScript>() != null)
+        //Added support for NormalEnemyScript as well, since some enemies use that instead of EnemyScript
+        if (other.GetComponentInParent<EnemyScript>() != null || other.GetComponentInParent<NormalEnemyScript>() != null)
         {
             Explode(transform.position);
         }
@@ -116,12 +117,22 @@ public class GrenadeScript : MonoBehaviour
         foreach (Collider hit in hits)
         {
             EnemyScript enemy = hit.GetComponentInParent<EnemyScript>();
+            NormalEnemyScript normalEnemy = hit.GetComponentInParent<NormalEnemyScript>();
             if (enemy != null)
             {
                 if (alreadyHit.Add(enemy))
                 {
                     enemy.TakeDamage(finalDamage);
                     Debug.Log("[Grenade] Hit " + enemy.name + ", health left: " + enemy.CurrentHealth);
+                }
+                continue;
+            }
+            if (normalEnemy != null)
+            {
+                if (alreadyHit.Add(normalEnemy))
+                {
+                    normalEnemy.TakeDamage(finalDamage);
+                    Debug.Log("[Grenade] Hit " + normalEnemy.name + ", health left: " + normalEnemy.CurrentHealth);
                 }
                 continue;
             }
