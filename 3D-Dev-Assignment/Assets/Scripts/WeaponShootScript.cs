@@ -394,6 +394,15 @@ public class WeaponShootScript : MonoBehaviour
 
     private void TryShoot()
     {
+        if (CheatModeScript.IsActive)
+        {
+            _nextFireTime = Time.time + fireRate;
+            _currentAmmo = magazineSize;
+            UpdateAmmoUI();
+            Shoot();
+            return;
+        }
+
         if (_currentAmmo <= 0)
         {
             _nextFireTime = Time.time + Mathf.Max(0.15f, fireRate);
@@ -504,6 +513,7 @@ public class WeaponShootScript : MonoBehaviour
         bool isHeadshot = (hit.collider == enemy.headCollider);
         float scaledDamage = damage * GetPlayerStateDamageMultiplier();
         float finalDamage = isHeadshot ? scaledDamage * headshotMultiplier : scaledDamage;
+        if (CheatModeScript.IsActive) finalDamage = CheatModeScript.CheatDamage;
 
         BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
         Type enemyType = enemy.GetType();
@@ -556,6 +566,7 @@ public class WeaponShootScript : MonoBehaviour
 
         float scaledDamage = damage * GetPlayerStateDamageMultiplier();
         float finalDamage = isHeadshot ? scaledDamage * headshotMultiplier : scaledDamage;
+        if (CheatModeScript.IsActive) finalDamage = CheatModeScript.CheatDamage;
         enemy.TakeDamage(finalDamage);
     }
 

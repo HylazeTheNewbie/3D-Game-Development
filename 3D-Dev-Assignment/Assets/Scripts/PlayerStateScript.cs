@@ -296,6 +296,7 @@ public class PlayerStateScript : MonoBehaviour
     public void TakeDamage(float amount)
     {
         if (isDead) return;
+        if (CheatModeScript.IsActive) return;
 
         float previousHealth = currentHealth;
         currentHealth = Mathf.Clamp(currentHealth - amount, 0f, maxHealth);
