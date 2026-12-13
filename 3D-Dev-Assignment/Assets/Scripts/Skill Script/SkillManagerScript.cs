@@ -296,6 +296,20 @@ public class SkillManagerScript : MonoBehaviour
         Debug.Log("<color=lime>[Skills] Healed " + amount + " HP</color>");
         return true;
     }
+    //Call this when a NEW game starts (e.g. the Start button in the main menu).
+    //Works even if the manager does not exist yet (it is created later, in the first level).
+    public static void StartNewGame()
+    {
+        if (Instance != null)
+        {
+            Instance.ResetAll();
+        }
+        else
+        {
+            PlayerPrefs.DeleteKey("skills");   //the next manager finds no save and starts from the starting points
+            PlayerPrefs.Save();
+        }
+    }
 
     [ContextMenu("Reset All Skills")]
     public void ResetAll()

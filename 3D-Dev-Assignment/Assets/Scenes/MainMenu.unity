@@ -688,6 +688,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6466211904214049137, guid: 3fbf8a05aaa271a40a8ef56b5d878c09, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2110004973}
+    - targetCorrespondingSourceObject: {fileID: 6466211904214049137, guid: 3fbf8a05aaa271a40a8ef56b5d878c09, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2110004974}
   m_SourcePrefab: {fileID: 100100000, guid: 3fbf8a05aaa271a40a8ef56b5d878c09, type: 3}
 --- !u!224 &1068911244 stripped
 RectTransform:
@@ -1558,6 +1561,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FadeSceneButton
   sceneName: TutorialScene
   startSound: {fileID: 0}
+--- !u!114 &2110004974
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1068911245}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa77d0b876011644c9d4d49ca59bd00d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NewGameScript
+  alsoResetLevelProgress: 1
 --- !u!1001 &1466358859378230049
 PrefabInstance:
   m_ObjectHideFlags: 0
