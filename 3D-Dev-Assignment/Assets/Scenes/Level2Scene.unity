@@ -281,6 +281,71 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   raycastHeight: 10
+--- !u!1 &98248816
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 98248818}
+  - component: {fileID: 98248817}
+  - component: {fileID: 98248819}
+  m_Layer: 0
+  m_Name: ScienceFactTrigger
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &98248817
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 98248816}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25051c9558be67d4983df1b9e07b276a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ScienceFactTriggerScript
+  scienceFactPanel: {fileID: 1385253562}
+  contentText: {fileID: 1385253561}
+  factContent: 
+  showDelay: 0
+  showDuration: 6
+  triggerOnce: 1
+--- !u!4 &98248818
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 98248816}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 272.3819, y: 1.40998, z: 223.61705}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &98248819
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 98248816}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 609daa98cbdc3f04d891c108357c3563, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlateletFactScript
+  fact: {fileID: 98248817}
+  factText: Platelets (also called thrombocytes) are tiny, colorless cell fragments in your blood that clump together to form clots and stop bleeding when a blood vessel gets injured.
 --- !u!1001 &175526811
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2636,6 +2701,22 @@ PrefabInstance:
       propertyPath: tasks.Array.size
       value: 2
       objectReference: {fileID: 0}
+    - target: {fileID: 6191908649174852665, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
+      propertyPath: tasks.Array.data[0].description
+      value: Find and collect platelets scatter around here.
+      objectReference: {fileID: 0}
+    - target: {fileID: 6191908649174852665, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
+      propertyPath: tasks.Array.data[0].targetCount
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 6191908649174852665, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
+      propertyPath: tasks.Array.data[1].description
+      value: Find and let platelets close the wound.
+      objectReference: {fileID: 0}
+    - target: {fileID: 6191908649174852665, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
+      propertyPath: tasks.Array.data[1].targetCount
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 6869845077773531287, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
       propertyPath: m_Name
       value: Player
@@ -2645,6 +2726,22 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
+--- !u!114 &1385253561 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 72807490326896098, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
+  m_PrefabInstance: {fileID: 1385253560}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!1 &1385253562 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 9063737257791046876, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
+  m_PrefabInstance: {fileID: 1385253560}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1392822565
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4024,3 +4121,4 @@ SceneRoots:
   - {fileID: 597077160}
   - {fileID: 1176534172}
   - {fileID: 1515463238}
+  - {fileID: 98248818}

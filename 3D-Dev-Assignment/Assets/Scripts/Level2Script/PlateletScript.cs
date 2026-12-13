@@ -57,6 +57,7 @@ public class PlateletScript : MonoBehaviour
 
     // ---- Counting platelets (used by PlateletTaskScript)
     public static readonly List<PlateletScript> All = new List<PlateletScript>();
+    public static event System.Action<PlateletScript> OnRecruited;   // fires when a platelet starts following the player
 
     public static int TotalCount => All.Count;
 
@@ -140,6 +141,7 @@ public class PlateletScript : MonoBehaviour
         {
             state = State.Following;
             Debug.Log("[Platelet] " + name + " is following the player.");
+            OnRecruited?.Invoke(this);
         }
     }
 
