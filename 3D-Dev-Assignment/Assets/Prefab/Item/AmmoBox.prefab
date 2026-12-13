@@ -2440,6 +2440,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AmmoPickupScript
   restorePercent: 0.3
+  sfxGroup: {fileID: 1055291381192722830, guid: e3e8ae734ada1f241a0c511f69eb8f9c, type: 2}
   pickupSound: {fileID: 8300000, guid: 190b53d3271c3ee42bfd2ad42958cab0, type: 3}
   pickupVolume: 0.8
 --- !u!4 &960110264395494565 stripped
