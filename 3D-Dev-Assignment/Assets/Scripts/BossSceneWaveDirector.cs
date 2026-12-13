@@ -151,7 +151,9 @@ public sealed class BossSceneWaveDirector : MonoBehaviour
     private void Update()
     {
         PruneTrackedObjects();
-        if (!spawnerDead && Time.time >= nextSpawnerWaveTime)
+
+        // No new waves once the boss is dead, so the player can clear the rest
+        if (!spawnerDead && !bossDead && Time.time >= nextSpawnerWaveTime)
         {
             bool weakened = spawnerHealth && spawnerHealth.HealthPercentage <= 0.5f;
             int count = weakened
