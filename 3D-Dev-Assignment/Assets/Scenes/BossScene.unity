@@ -499,7 +499,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5656157678173658258, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
       propertyPath: pelletsPerShot
-      value: 25
+      value: 15
       objectReference: {fileID: 0}
     - target: {fileID: 5656157678173658258, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
       propertyPath: hitLayers.m_Bits
@@ -720,7 +720,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 466227057}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7b38485758ad6de47b69f07ec97716ba, type: 3}
   m_Name: 

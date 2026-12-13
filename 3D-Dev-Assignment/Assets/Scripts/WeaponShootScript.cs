@@ -467,7 +467,8 @@ public class WeaponShootScript : MonoBehaviour
                 EnemyScript enemy = hits[i].collider.GetComponentInParent<EnemyScript>();
                 NormalEnemyScript normalEnemy = enemy == null ? hits[i].collider.GetComponentInParent<NormalEnemyScript>() : null;
                 if (normalEnemy != null && normalEnemy.IsDead) continue;
-                if (hits[i].collider.isTrigger && enemy == null && normalEnemy == null) continue;
+                HealthComponent health = hits[i].collider.GetComponentInParent<HealthComponent>();
+                if (hits[i].collider.isTrigger && enemy == null && normalEnemy == null && health == null) continue;
 
                 targetPoint = hits[i].point;
                 TriggerHitEffect(hits[i]);
@@ -508,7 +509,19 @@ public class WeaponShootScript : MonoBehaviour
 
     private void OnHit(RaycastHit hit, EnemyScript enemy)
     {
-        if (enemy == null) return;
+        if (enemy == null)
+        {
+            HealthComponent health = hit.collider.GetComponentInParent<HealthComponent>();
+            if (health == null) return;
+
+            bool isBossHeadshot = health.gameObject.name == "BossMutant" && hit.collider == health.GetComponent<SphereCollider>();
+            // Shotgun damage is applied per pellet to BossScene health targets.
+            float healthDamage = pelletsPerShot > 1 ? 10f : damage * GetPlayerStateDamageMultiplier();
+            if (isBossHeadshot && pelletsPerShot <= 1) healthDamage *= headshotMultiplier;
+            if (CheatModeScript.IsActive) healthDamage = CheatModeScript.CheatDamage;
+            health.TakeDamage(healthDamage);
+            return;
+        }
 
         bool isHeadshot = (hit.collider == enemy.headCollider);
         float scaledDamage = damage * GetPlayerStateDamageMultiplier();

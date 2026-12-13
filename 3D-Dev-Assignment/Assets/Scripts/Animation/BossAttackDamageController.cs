@@ -6,6 +6,7 @@ public sealed class BossAttackDamageController : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private PlayerCombatHealth player;
+    private PlayerStateScript playerState;
     [SerializeField] private BossLaserVisual laserVisual;
 
     [Header("Damage")]
@@ -35,6 +36,14 @@ public sealed class BossAttackDamageController : MonoBehaviour
     {
         if (!player && GameObject.FindGameObjectWithTag("Player"))
             player = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerCombatHealth>();
+
+        if (!playerState && player)
+        {
+            playerState = player.GetComponent<PlayerStateScript>();
+            if (!playerState) playerState = player.GetComponentInParent<PlayerStateScript>();
+            if (!playerState) playerState = player.GetComponentInChildren<PlayerStateScript>(true);
+        }
+        if (!playerState) playerState = PlayerStateScript.Instance;
         if (!laserVisual) laserVisual = GetComponent<BossLaserVisual>();
     }
 
@@ -94,8 +103,8 @@ public sealed class BossAttackDamageController : MonoBehaviour
 
     private void ApplyDamage(float amount)
     {
-        if (!player || !player.IsAlive || Time.time < nextDamageTime) return;
+        if (!playerState || playerState.IsDead || (player && !player.IsAlive) || Time.time < nextDamageTime) return;
         nextDamageTime = Time.time + damageGracePeriod;
-        player.TakeDamage(amount);
+        playerState.TakeDamage(amount);
     }
 }

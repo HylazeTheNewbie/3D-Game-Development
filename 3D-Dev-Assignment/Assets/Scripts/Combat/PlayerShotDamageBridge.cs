@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using UnityEngine;
 using TMPro;
 
@@ -15,6 +16,8 @@ public sealed class PlayerShotDamageBridge : MonoBehaviour
     [Header("Damage")]
     [SerializeField, Min(0f)] private float bodyDamage = 35f;
     [SerializeField, Min(0f)] private float bossHeadshotDamage = 105f;
+
+    private static readonly FieldInfo CurrentAmmoField = typeof(WeaponShootScript).GetField("_currentAmmo", BindingFlags.Instance | BindingFlags.NonPublic);
 
     private WeaponShootScript[] weapons;
     private readonly Dictionary<WeaponShootScript, int> lastMagazineCounts = new Dictionary<WeaponShootScript, int>();
@@ -62,7 +65,16 @@ public sealed class PlayerShotDamageBridge : MonoBehaviour
     private static bool TryReadMagazine(WeaponShootScript weapon, out int count)
     {
         count = 0;
-        if (!weapon || !weapon.ammoText) return false;
+        if (!weapon) return false;
+
+        // Read the weapon's actual magazine state first; the HUD can be missing, shared, or temporarily show Reloading.
+        if (CurrentAmmoField != null)
+        {
+            count = (int)CurrentAmmoField.GetValue(weapon);
+            return true;
+        }
+
+        if (!weapon.ammoText) return false;
 
         string display = weapon.ammoText.text;
         int i = 0;
@@ -99,9 +111,11 @@ public sealed class PlayerShotDamageBridge : MonoBehaviour
 
             if (target && (target == bossHealth || target == spawnerHealth))
             {
-                float damage = target == bossHealth && hit.collider == bossHeadCollider
-                    ? bossHeadshotDamage
-                    : bodyDamage;
+                float damage = CheatModeScript.IsActive
+                    ? CheatModeScript.CheatDamage
+                    : target == bossHealth && hit.collider == bossHeadCollider
+                        ? bossHeadshotDamage
+                        : bodyDamage;
                 target.TakeDamage(damage);
             }
 
