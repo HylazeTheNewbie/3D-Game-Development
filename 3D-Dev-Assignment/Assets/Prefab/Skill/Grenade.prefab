@@ -156,7 +156,7 @@ MonoBehaviour:
   smokeParticlePrefab: {fileID: 1809762682892979932, guid: 3e318b909dfbae541848aec4e6a5520f, type: 3}
   explosionSound: {fileID: 8300000, guid: 28931d773fbdaa84d9f6d0ce7f308568, type: 3}
   explosionVolume: 1
-  sfxGroup: {fileID: 0}
+  sfxGroup: {fileID: 1055291381192722830, guid: e3e8ae734ada1f241a0c511f69eb8f9c, type: 2}
   damage: 120
   explosionRadius: 15
   hitLayers:
