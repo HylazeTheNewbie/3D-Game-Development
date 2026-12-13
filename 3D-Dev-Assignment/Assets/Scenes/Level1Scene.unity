@@ -18662,6 +18662,10 @@ PrefabInstance:
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 1099957267570582101, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
+      propertyPath: field of view
+      value: 60
+      objectReference: {fileID: 0}
+    - target: {fileID: 1099957267570582101, guid: 7760baaac3c6cb04d809371e1c9745ed, type: 3}
       propertyPath: m_BackGroundColor.b
       value: 0.03508832
       objectReference: {fileID: 0}
@@ -20384,15 +20388,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6460005271194040770, guid: b1843b1c023a7ca4584acc60d029c576, type: 3}
       propertyPath: m_LocalScale.x
-      value: 2
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 6460005271194040770, guid: b1843b1c023a7ca4584acc60d029c576, type: 3}
       propertyPath: m_LocalScale.z
-      value: 2
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 6460005271194040770, guid: b1843b1c023a7ca4584acc60d029c576, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 49.779053
+      value: 39.58
       objectReference: {fileID: 0}
     - target: {fileID: 6460005271194040770, guid: b1843b1c023a7ca4584acc60d029c576, type: 3}
       propertyPath: m_LocalPosition.y
@@ -20400,7 +20404,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6460005271194040770, guid: b1843b1c023a7ca4584acc60d029c576, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 16.977005
+      value: 21.73
       objectReference: {fileID: 0}
     - target: {fileID: 6460005271194040770, guid: b1843b1c023a7ca4584acc60d029c576, type: 3}
       propertyPath: m_LocalRotation.w
@@ -20478,14 +20482,14 @@ MonoBehaviour:
           m_CallState: 2
         - m_Target: {fileID: 2017109677}
           m_TargetAssemblyTypeName: TaskPanelScript, Assembly-CSharp
-          m_MethodName: UpdateTask
-          m_Mode: 1
+          m_MethodName: UpdateTaskOnce
+          m_Mode: 5
           m_Arguments:
             m_ObjectArgument: {fileID: 0}
             m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
             m_IntArgument: 0
             m_FloatArgument: 0
-            m_StringArgument: 
+            m_StringArgument: Open Gate
             m_BoolArgument: 0
           m_CallState: 2
 --- !u!4 &2143439748 stripped
@@ -20633,11 +20637,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8719290353432940392, guid: 1f066566ea0ca7148ade53a69c2830b1, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -28.2
+      value: -23.89
       objectReference: {fileID: 0}
     - target: {fileID: 8719290353432940392, guid: 1f066566ea0ca7148ade53a69c2830b1, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -2.7
+      value: -1.34
       objectReference: {fileID: 0}
     - target: {fileID: 8719290353432940392, guid: 1f066566ea0ca7148ade53a69c2830b1, type: 3}
       propertyPath: m_LocalPosition.z

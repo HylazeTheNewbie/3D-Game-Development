@@ -12,6 +12,10 @@ public class NewGameScript : MonoBehaviour
     [Tooltip("Also resets the quest progress that Level1Script keeps, and the DNA counter.")]
     public bool alsoResetLevelProgress = true;
 
+    [Header("Player Start Values")]
+    [Min(1)] public int startLevel = 1;
+    [Min(1f)] public float startHealth = 100f;
+
     void Awake()
     {
         // Only if this object is a UI Button
@@ -22,6 +26,17 @@ public class NewGameScript : MonoBehaviour
     public void StartNewGame()
     {
         SkillManagerScript.StartNewGame();
+        PlayerStateScript.ResetSavedLevel();
+        ProceduralFPSWeaponScript.ResetSavedWeapons();
+
+        // If a player already exists in this scene, reset it too
+        PlayerStateScript player = PlayerStateScript.Instance;
+        if (player != null)
+        {
+            player.currentLevel = startLevel;
+            player.currentExp = 0f;
+            player.currentHealth = startHealth;
+        }
 
         if (alsoResetLevelProgress)
         {

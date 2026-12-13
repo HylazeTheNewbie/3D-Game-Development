@@ -46,6 +46,10 @@ public class ProceduralFPSWeaponScript : MonoBehaviour
     private Transform _autoLeftHint;
     private int _activeSlot = 0;
 
+    private static bool _hasSavedWeapons;
+    private static int[] _savedEquippedIndices;
+    private static int _savedActiveSlot;
+
     public int ActiveSlot => _activeSlot;
 
     public string CurrentWeaponName
@@ -78,6 +82,44 @@ public class ProceduralFPSWeaponScript : MonoBehaviour
         return "None";
     }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticOnPlay()
+    {
+        ResetSavedWeapons();
+    }
+
+    // Call this when a NEW game starts (e.g. the Start button in the main menu)
+    public static void ResetSavedWeapons()
+    {
+        _hasSavedWeapons = false;
+        _savedEquippedIndices = null;
+        _savedActiveSlot = 0;
+    }
+
+    private void SaveWeapons()
+    {
+        _savedEquippedIndices = (int[])equippedIndices.Clone();
+        _savedActiveSlot = _activeSlot;
+        _hasSavedWeapons = true;
+    }
+
+    private void LoadSavedWeapons()
+    {
+        if (!_hasSavedWeapons || _savedEquippedIndices == null) return;
+        if (allWeapons == null || allWeapons.Length == 0) return;
+
+        for (int i = 0; i < equippedIndices.Length && i < _savedEquippedIndices.Length; i++)
+        {
+            int idx = _savedEquippedIndices[i];
+            if (idx >= 0 && idx < allWeapons.Length)
+            {
+                equippedIndices[i] = idx;
+            }
+        }
+
+        _activeSlot = Mathf.Clamp(_savedActiveSlot, 0, equippedIndices.Length - 1);
+    }
+
     private void Start()
     {
         AutoFindHandBones();
@@ -91,7 +133,8 @@ public class ProceduralFPSWeaponScript : MonoBehaviour
 
         if (allWeapons != null && allWeapons.Length > 0)
         {
-            EquipSlot(0);
+            LoadSavedWeapons();
+            EquipSlot(_activeSlot);
         }
     }
 
@@ -116,6 +159,7 @@ public class ProceduralFPSWeaponScript : MonoBehaviour
         if (slot < 0 || slot >= equippedIndices.Length) return;
         _activeSlot = slot;
         ActivateWeaponByPoolIndex(equippedIndices[_activeSlot]);
+        SaveWeapons();
     }
 
     public void ReplaceCurrentWeapon(int weaponPoolIndex)
@@ -133,6 +177,7 @@ public class ProceduralFPSWeaponScript : MonoBehaviour
 
         equippedIndices[_activeSlot] = weaponPoolIndex;
         ActivateWeaponByPoolIndex(weaponPoolIndex);
+        SaveWeapons();
     }
 
     private void ActivateWeaponByPoolIndex(int poolIndex)

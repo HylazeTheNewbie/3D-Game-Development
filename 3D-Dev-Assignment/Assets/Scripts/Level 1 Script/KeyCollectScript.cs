@@ -20,12 +20,38 @@ public class KeyCollectScript : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
+        TryCollectFrom(other);
+    }
+
+    void OnTriggerStay(Collider other)
+    {
+        TryCollectFrom(other);
+    }
+
+    void TryCollectFrom(Collider other)
+    {
         if (!collectOnTrigger || isCollected) return;
 
-        if (other.CompareTag(playerTag))
+        if (IsPlayerCollider(other))
         {
             CollectKey();
         }
+    }
+
+    bool IsPlayerCollider(Collider other)
+    {
+        if (other.CompareTag(playerTag)) return true;
+
+        if (other.attachedRigidbody != null && other.attachedRigidbody.CompareTag(playerTag)) return true;
+
+        Transform t = other.transform.parent;
+        while (t != null)
+        {
+            if (t.CompareTag(playerTag)) return true;
+            t = t.parent;
+        }
+
+        return false;
     }
 
     public void CollectKey()
