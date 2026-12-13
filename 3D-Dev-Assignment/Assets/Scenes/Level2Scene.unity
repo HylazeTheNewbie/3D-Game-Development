@@ -2446,6 +2446,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9b199f326988ea84c96df7280e0d0eb6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneLoader
+  spawnPointId: finish 2
 --- !u!4 &1272224852
 Transform:
   m_ObjectHideFlags: 0
@@ -3730,7 +3731,11 @@ PrefabInstance:
       objectReference: {fileID: 1272224851}
     - target: {fileID: 619225259953201633, guid: 35208fd72b13a254680170a2fbc65b2e, type: 3}
       propertyPath: options.Array.data[0].onPress.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
-      value: LoadScene
+      value: LoadSceneAtSpawn
+      objectReference: {fileID: 0}
+    - target: {fileID: 619225259953201633, guid: 35208fd72b13a254680170a2fbc65b2e, type: 3}
+      propertyPath: options.Array.data[0].onPress.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_StringArgument
+      value: Level1Scene
       objectReference: {fileID: 0}
     - target: {fileID: 1497441182797149897, guid: 35208fd72b13a254680170a2fbc65b2e, type: 3}
       propertyPath: m_LocalPosition.x
